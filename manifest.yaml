@@ -2,10 +2,12 @@ manifest:
   projects:
     - name: roboto_origin
       url: git@github.com:Roboparty/roboto_origin.git
-      revsion: d94afba
+      revision: d94afba
+
     - name: humanoid-lab
       url: git@github.com:machinekind/humanoid-lab.git
       revision: cc3f923
+
     - name: humanoid-construction
       url: git@github.com:machinekind/humanoid-construction.git
       revision: f8b4a50
