@@ -14,7 +14,8 @@ Distinguish implemented, measured, unsupported and unvalidated behaviour.
 ## Update the manifest
 
 Update `manifest.yaml` on `master` when a set of revisions is known to work
-together, for example after it has run on the robot.
+together, for example after it has run on the robot. Record each update in
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## Record hardware changes
 

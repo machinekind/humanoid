@@ -13,7 +13,9 @@ development.
 
 [`manifest.yaml`](manifest.yaml) pins the revision of each repository Czesio is
 built from. Together, the pinned revisions form the configuration in which the
-robot is deployed, so they must be consistent with one another.
+robot is deployed, so they must be consistent with one another. The
+[changelog](CHANGELOG.md) keeps the history of these configurations, so the last
+working one can be found when an update causes problems.
 
 ## Licence
 
