@@ -15,3 +15,9 @@ Distinguish implemented, measured, unsupported and unvalidated behaviour.
 
 Update `manifest.yaml` on `master` when a set of revisions is known to work
 together, for example after it has run on the robot.
+
+## Record hardware changes
+
+Record every replaced component and mechanical alteration in the
+[hardware log](docs/hardware-log.md): the date, what changed, why, and any
+problems it caused or fixed.

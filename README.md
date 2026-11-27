@@ -5,6 +5,10 @@ Czesio is a humanoid robot based on the open-source
 with custom modifications and components. The project is in an early stage of
 development.
 
+| Task | Guide |
+| --- | --- |
+| Track component replacements, mechanical alterations and faults | [Hardware log](docs/hardware-log.md) |
+
 ## Manifest
 
 [`manifest.yaml`](manifest.yaml) pins the revision of each repository Czesio is
