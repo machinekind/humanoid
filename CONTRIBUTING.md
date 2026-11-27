@@ -10,3 +10,8 @@ Keep one current reference for shared facts; link it instead of copying it into
 several guides.
 
 Distinguish implemented, measured, unsupported and unvalidated behaviour.
+
+## Update the manifest
+
+Update `manifest.yaml` on `master` when a set of revisions is known to work
+together, for example after it has run on the robot.

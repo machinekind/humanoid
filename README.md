@@ -5,6 +5,12 @@ Czesio is a humanoid robot based on the open-source
 with custom modifications and components. The project is in an early stage of
 development.
 
+## Manifest
+
+[`manifest.yaml`](manifest.yaml) pins the revision of each repository Czesio is
+built from. Together, the pinned revisions form the configuration in which the
+robot is deployed, so they must be consistent with one another.
+
 ## Licence
 
 This repository is licensed under the [MIT License](LICENSE).
