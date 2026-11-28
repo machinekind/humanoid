@@ -20,6 +20,33 @@ torques of both ankle joints are computed outside the motors, at 250 Hz. While
 the policy runs, the ankle motors get only torques. During the slow move to
 the default pose, they get target angles like the other motors.
 
+## Motors
+
+The motors are Damiao drives set to MIT mode: DM10010L in the hips, knees and
+waist, DM4340P in the ankles and arms. Each command carries five values: a
+target angle, a target velocity, a stiffness Kp, a damping Kd and a
+feed-forward torque. The motor turns them into a torque:
+
+τ = Kp · (target angle − angle) + Kd · (target velocity − velocity) +
+feed-forward torque
+
+The values select the behaviour of the motor. With Kp and Kd above zero, the
+motor acts as a spring with a damper around the target angle. With Kp at zero,
+Kd holds the target velocity. With both gains at zero, the motor gives the
+feed-forward torque alone. The hips, knees, waist and arms use the spring with
+zero target velocity and zero feed-forward torque. The ankles use the
+feed-forward torque alone while the policy runs.
+
+Each motor replies to every command with its angle, velocity and torque, the
+temperatures of its driver and coil, and its state. The state is enabled,
+disabled or an error: overvoltage, undervoltage, overcurrent, driver or coil
+overheating, lost communication or overload. An error disables the motor.
+
+Other commands enable the motor, disable it, set its current angle as zero and
+clear an error. A disabled motor gives no torque. The motor disables itself
+when no command arrives within the timeout stored in it. Besides MIT mode, the
+motor offers position, velocity and position-with-torque-limit modes.
+
 ## Control architecture
 
 Control runs in two loops, shown in Figure 1. The policy turns the IMU
