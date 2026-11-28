@@ -38,3 +38,19 @@ sudo ./build.sh all
 ```
 
 The image appears in `deploy/`.
+
+Write the image to a microSD card of at least 16 GB:
+
+```bash
+unzip rdk-x5-ubuntu22-preinstalled-desktop-<image-version>-arm64.zip
+sudo dd if=rdk-x5-ubuntu22-preinstalled-desktop-<image-version>-arm64.img \
+  of=/dev/<card-device> bs=4M status=progress conv=fsync
+```
+
+The card can also be written in the RDK X5. Connect the USB 2.0 Type-C port
+to a computer and hold the Sleep button while turning the RDK X5 on. The card
+then appears as a USB disk. After writing, turn the RDK X5 off.
+
+Insert the card, press the emergency stop and turn the RDK X5 on with the
+switch on the backplate. The emergency stop cuts power to the motors only. The
+green LED is on during boot and turns off or blinks when the system is ready.
