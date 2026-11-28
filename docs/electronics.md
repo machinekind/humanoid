@@ -108,23 +108,22 @@ drive the ankle through rods.
 
 ## Free interfaces
 
-New components connect to the RDK X5, which has more interfaces than the
-stock robot uses. Table 2 lists them together with their current use. Three
-of the four USB 3.0 ports are taken by the USB-to-CAN link, the IMU and the
-gamepad receiver. The camera, network and display interfaces are all unused.
-On the `RBE_Board`, the spare XT30 48 V output and the two GH1.25 5 V
-connectors are free; the latter draw from the 5 V budget described in
+Table 2 lists the interfaces of the RDK X5 and the `RBE_Board` with their
+current use. The GH1.25 connectors draw from the 5 V budget described in
 [Power](#power).
 
 *Table 2. Interfaces and their use.*
 
 | Interface | Board | Use |
 | --- | --- | --- |
-| USB 3.0 Type-A ×4 | RDK X5 | `USB2CAN`, IMU, gamepad receiver; one free |
+| USB 3.0 Type-A ×4 | RDK X5 | `USB2CAN`, IMU, gamepad receiver, one free |
+| USB 2.0 Type-C | RDK X5 | Free, device mode by default, host with a jumper |
 | MIPI CSI, 4-lane ×2 | RDK X5 | Free |
 | Gigabit Ethernet with PoE | RDK X5 | Free |
+| Wi-Fi, Bluetooth | RDK X5 | Free |
 | 40-pin GPIO | RDK X5 | Free |
 | HDMI, MIPI DSI | RDK X5 | Free |
+| Audio jack, input and output | RDK X5 | Free |
 | CAN FD | RDK X5 | Free, named `can4` by the udev rules |
 | XT30 48 V | `RBE_Board` | Free, behind the emergency stop |
 | GH1.25 5 V ×2 | `RBE_Board` | Free, intended for fans |
