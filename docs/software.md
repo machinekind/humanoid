@@ -17,3 +17,14 @@ Two files configure the robot. `robot.yaml` describes the hardware: motors,
 IMU, joint gains and the mapping of joints to motors, with the direction and
 zero offset of each motor. Each file in `configs/` describes one policy: its
 model, inputs, default pose, limits and the order of its joints.
+
+## Threads
+
+`inference_node` runs the two control loops in two real-time threads. The
+policy thread runs the policy at 50 Hz with ONNX Runtime on the CPU. The
+command thread runs joint control at 250 Hz. It takes the PD gains from
+`robot.yaml` and sends the commands on all four CAN buses at once. It has the
+higher priority of the two threads, so a long policy step does not delay the
+commands. The IMU sends its orientation and angular velocity over a serial port
+at 500 Hz. A receive thread for the IMU port and for each CAN bus keeps the
+latest values, so neither thread waits for a sensor.
