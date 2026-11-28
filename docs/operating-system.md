@@ -96,3 +96,17 @@ scp -r roboto_origin/modules/roboparty_deploy sunrise@192.168.127.10:
 
 Skip the ROS 2 Humble installation and the `limits.conf` step. The image
 already has ROS 2 Humble and the real-time limits.
+
+## Sources
+
+- `roboto_origin/modules/roboparty_firmware/x5-rdk-gen`: image contents,
+  default accounts, real-time limits.
+- D-Robotics RDK X5
+  [flashing](https://d-robotics.github.io/rdk_doc/en/Quick_start/install_os/rdk_x5/system_burn)
+  and [first boot](https://d-robotics.github.io/rdk_doc/en/Quick_start/install_os/rdk_x5/boot_system)
+  guides: card size, writing the card in the RDK X5, boot LED.
+- D-Robotics
+  [remote login guide](https://d-robotics.github.io/rdk_doc/en/Quick_start/remote_login):
+  Ethernet address, Wi-Fi connection.
+- [RoboParty RDK X5 guide](https://roboparty.com/documents/roboto-origin?doc=feishu-article-%E8%90%9D%E5%8D%9A%E5%A4%B4%E5%8E%9F%E5%9E%8B%E6%9C%BAroboparty-roboto-originrdkx5%E7%83%A7%E5%BD%95%E5%8F%8A%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%9B%B6%E7%82%B9%E6%A0%87%E5%AE%9A%E4%B8%8E%E5%90%AF%E5%8A%A8&lang=zh)
+  (Chinese): Ethernet addresses, the card as a USB disk.
