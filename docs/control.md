@@ -3,23 +3,6 @@
 Czesio is controlled by a neural-network policy trained in simulation. The
 [software](software.md) describes the process that runs it.
 
-## Joints
-
-The policy sets the target angles of 23 joints, moved by 23 motors. Each joint
-acts as a spring with a damper that pulls it towards its target angle. The PD
-gains of the joint set the stiffness of the spring and the damping. The ankle
-joints are driven through rods, all other joints directly.
-
-Each joint of the hips, knees, waist and arms has its own motor. The motor
-angle is the joint angle. The motor gets the target angle and the PD gains of
-the joint and computes the spring torque itself.
-
-Each ankle has two joints, pitch and roll, driven together by two motors
-through rods. The motor angles are therefore not the joint angles. The spring
-torques of both ankle joints are computed outside the motors, at 250 Hz. While
-the policy runs, the ankle motors get only torques. During the slow move to
-the default pose, they get target angles like the other motors.
-
 ## Motors
 
 The motors are Damiao drives set to MIT mode: DM10010L in the hips, knees and
@@ -47,6 +30,31 @@ clear an error. A disabled motor gives no torque. The motor disables itself
 when no command arrives within the timeout stored in it. Besides MIT mode, the
 motor offers position, velocity and position-with-torque-limit modes.
 
+## Joints
+
+The policy sets the target angles of 23 joints, moved by 23 motors. Each joint
+acts as a spring with a damper that pulls it towards its target angle. The PD
+gains of the joint set the stiffness of the spring and the damping. The ankle
+joints are driven through rods, all other joints directly.
+
+Each joint of the hips, knees, waist and arms has its own motor. The motor
+angle is the joint angle. The motor gets the target angle and the PD gains of
+the joint and computes the spring torque itself.
+
+Each ankle has two joints, pitch and roll, driven together by two motors
+through rods. The motor angles are therefore not the joint angles. The spring
+torques of both ankle joints are computed outside the motors, at 250 Hz. While
+the policy runs, the ankle motors get only torques. During the slow move to
+the default pose, they get target angles like the other motors.
+
+## Policy
+
+A walking policy sees the angular velocity and the direction of gravity from
+the IMU, the velocity command, the joint angles and velocities, and its own
+previous action, over the last few steps. The policy returns an offset from
+the default pose for each joint, which becomes the target angle. No state
+estimator runs. The policy works directly from the measurements.
+
 ## Control architecture
 
 Control runs in two loops, shown in Figure 1. The policy turns the IMU
@@ -59,12 +67,6 @@ the joint springs, gravity and the contact with the ground.
 ![Control architecture](control.svg)
 
 *Figure 1. Control architecture.*
-
-A walking policy sees the angular velocity and the direction of gravity from
-the IMU, the velocity command, the joint angles and velocities, and its own
-previous action, over the last few steps. The policy returns an offset from
-the default pose for each joint, which becomes the target angle. No state
-estimator runs. The policy works directly from the measurements.
 
 Joint control sends each motor its command. For the ankles, it converts the
 two motor angles into the pitch and roll angles with a model of the linkage,
