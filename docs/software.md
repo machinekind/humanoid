@@ -28,3 +28,21 @@ higher priority of the two threads, so a long policy step does not delay the
 commands. The IMU sends its orientation and angular velocity over a serial port
 at 500 Hz. A receive thread for the IMU port and for each CAN bus keeps the
 latest values, so neither thread waits for a sensor.
+
+## Policies
+
+`roboparty_deploy` contains the policies listed in Table 1. In some of them,
+the LB button switches from walking to a second behaviour. Czesio has no depth
+camera and no elevation map, so it can use the first five.
+
+*Table 1. Policies.*
+
+| Configuration | Behaviour |
+| --- | --- |
+| `default` | Walking on velocity commands. |
+| `amp` | Walking in a style learned from human motion. |
+| `interrupt` | Walking. LB hands the arms over to external targets. |
+| `beyondmimic` | Walking. LB plays a recorded motion: waving or a dance. |
+| `getup` | Walking. LB gets the robot up from the ground. |
+| `parkour` | Walking over obstacles. Needs a depth camera. |
+| `attn_enc` | Walking over terrain. Needs an elevation map. |
