@@ -11,6 +11,7 @@ rather than in a monorepo.
   [CONTRIBUTING](CONTRIBUTING.md#update-the-manifest). It uses the west
   manifest format; this project does not use west.
 - `pixi.toml` defines the Pixi workspace.
+- Before committing, run the checks CI runs, defined in `.github/workflows/`.
 - This repository is intended to be public. Never commit credentials or the
   identity of private infrastructure: passwords, tokens, keys; hostnames, IPs,
   logins, or port maps of private machines; personal emails or aliases. Such
