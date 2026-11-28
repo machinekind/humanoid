@@ -3,8 +3,9 @@
 Czesio uses the stock electronics of `ROBOTO_ORIGIN` V2.0 with an RDK X5 as the
 main computer. At the centre of the system is the `RBE_Board` V2.0, which
 combines three functions on one PCB: 48 V power distribution, a 48 V to 5 V
-converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5 and
-all motors connect to this board. Figure 1 shows its connectors.
+converter and a four-channel USB-to-CAN adapter. Figure 1 shows its
+connectors. The battery, the RDK X5 and all 23 Damiao motors connect to this
+board. The RDK X5 also reads an IMU and a gamepad receiver over USB.
 
 ![RBE_Board V2.0 top view](https://raw.githubusercontent.com/Roboparty/roboto_origin/d94afba/modules/rpo_hardware/V2.0/roboto_origin_pcb/00_Docs/Images/RBE_Board_v2.0_interface_top.PNG)
 
