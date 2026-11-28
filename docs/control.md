@@ -16,9 +16,7 @@ feed-forward torque
 The values select the behaviour of the motor. With Kp and Kd above zero, the
 motor acts as a spring with a damper around the target angle. With Kp at zero,
 Kd holds the target velocity. With both gains at zero, the motor gives the
-feed-forward torque alone. The hips, knees, waist and arms use the spring with
-zero target velocity and zero feed-forward torque. The ankles use the
-feed-forward torque alone while the policy runs.
+feed-forward torque alone.
 
 Each motor replies to every command with its angle, velocity and torque, the
 temperatures of its driver and coil, and its state. The state is enabled,
@@ -34,18 +32,23 @@ motor offers position, velocity and position-with-torque-limit modes.
 
 The policy sets the target angles of 23 joints, moved by 23 motors. Each joint
 acts as a spring with a damper that pulls it towards its target angle. The PD
-gains of the joint set the stiffness of the spring and the damping. The ankle
-joints are driven through rods, all other joints directly.
+gains of the joint set the stiffness of the spring and the damping. The hips,
+knees and waist are stiffer than the ankles and arms. The ankle joints are
+driven through rods, all other joints directly.
 
 Each joint of the hips, knees, waist and arms has its own motor. The motor
 angle is the joint angle. The motor gets the target angle and the PD gains of
-the joint and computes the spring torque itself.
+the joint, with zero target velocity and zero feed-forward torque, and
+computes the spring torque itself.
 
 Each ankle has two joints, pitch and roll, driven together by two motors
-through rods. The motor angles are therefore not the joint angles. The spring
-torques of both ankle joints are computed outside the motors, at 250 Hz. While
-the policy runs, the ankle motors get only torques. During the slow move to
-the default pose, they get target angles like the other motors.
+through rods. The motor angles are therefore not the joint angles. A model of
+the linkage converts the two motor angles into the pitch and roll angles. The
+spring torques of both ankle joints are computed outside the motors, at
+250 Hz, and converted into the torques of the two motors. While the policy
+runs, the ankle motors get only the feed-forward torque, with both gains at
+zero. During the slow move to the default pose, they get target angles like
+the other motors.
 
 ## Policy
 
@@ -68,14 +71,9 @@ the joint springs, gravity and the contact with the ground.
 
 *Figure 1. Control architecture.*
 
-Joint control sends each motor its command. For the ankles, it converts the
-two motor angles into the pitch and roll angles with a model of the linkage,
-computes the spring torques of both joints and converts them into the torques
-of the two motors. The PD gains set the stiffness and damping of each spring.
-The hips, knees and waist are stiffer than the ankles and arms. Each motor
-returns its angle, velocity and torque in the reply to every command, so the
-joint angles and velocities update only while commands go out. Joint control
-uses each target angle five times before the next policy step.
+The joint angles and velocities come from the motor replies, so they update
+only while commands go out. Joint control uses each target angle five times
+before the next policy step.
 
 ## Sources
 
