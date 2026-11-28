@@ -70,3 +70,12 @@ Table 2 lists the other gamepad buttons.
 | LB | Switches to the second behaviour of the policy. |
 | RB | Selects the recorded motion in `beyondmimic`. |
 | Right stick, LT, RT | Walking and turning. |
+
+## Safety
+
+The policy thread stops `inference_node` when the robot tilts too far or a
+joint leaves its limits. The command thread stops it when a motor stops
+replying. `inference_node` then turns the motors off, and the robot falls. The
+checks run only while the policy runs. `inference_node` keeps the last
+velocity command until a new one arrives, so the robot keeps walking if the
+commands stop.
