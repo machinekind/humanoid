@@ -68,34 +68,7 @@ The IMU, a HiPNUC `HI14M0-USB`, appears as `/dev/ttyUSB0`. It is set to
 `robots/rpo/robot.yaml` must match the setting of the IMU. The gamepad
 receiver plugs into another USB port of the RDK X5.
 
-```mermaid
-flowchart TB
-    imu["IMU<br/>HiPNUC HI14M0-USB"]
-    pad["Gamepad receiver"]
-    rdk["RDK X5"]
-
-    subgraph board["RBE_Board V2.0"]
-        usb2can["USB2CAN"]
-    end
-
-    subgraph limbs["Motors"]
-        direction LR
-        ll["Left leg"]
-        rl["Right leg"]
-        waist["Waist"]
-        la["Left arm"]
-        ra["Right arm"]
-    end
-
-    imu -->|USB| rdk
-    pad -->|USB| rdk
-    rdk -->|"USB-A to Type-C"| usb2can
-    usb2can -->|CAN0| ll
-    usb2can -->|CAN1| rl
-    rl --- waist
-    usb2can -->|CAN2| la
-    usb2can -->|CAN3| ra
-```
+![Communication](electronics-communication.svg)
 
 *Figure 2. Communication.*
 
