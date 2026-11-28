@@ -68,8 +68,7 @@ The udev rules in
 of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
 bring the channels up as classic CAN at 1 Mbit/s. The rules match only the
 RDK X5 port with the USB path `1-1.2`. In any other port, the channels stay
-down. The rules rename the CAN FD interface of the
-RDK X5 to `can4`.
+down. The rules rename the CAN FD interface of the RDK X5 to `can4`.
 
 The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
 HiPNUC `HI14M0-USB`, is set to 921600 baud and 500 Hz. Its rate must stay
