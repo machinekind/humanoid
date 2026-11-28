@@ -6,10 +6,40 @@ combines three functions on one PCB: 48 V power distribution, a 48 V to 5 V
 converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5 and
 all motors connect to this board.
 
+## Power
+
+The robot is powered by a 48 V, 15 Ah (720 Wh) lithium-ion pack in the torso.
+The pack connects to the `RBE_Board` with an XT60 connector. It is charged
+through a socket on the backplate, which is wired directly to the pack.
+Recharge the pack when it drops below 50 V. Below that, the undervoltage
+protection can make the robot behave erratically.
+
+The board splits the power into two paths, shown in Figure 1.
+
+The motor path goes through the emergency stop to four XT30 (2+2) connectors,
+one per limb, and to a spare XT30 output. Pressing the emergency stop cuts
+power to all of them. If the emergency stop is not connected, they get no
+power at all.
+
+The 5 V path branches off before the emergency stop, so the RDK X5 keeps
+running when the motors are off. The 48 V to 5 V converter delivers up to
+8 A. The RDK X5 needs 5 A, which leaves about 3 A for other devices. The power
+switch on the backplate turns only the RDK X5 on and off. Two GH1.25
+connectors for fans sit before the switch and are unused. A voltmeter,
+connected before the emergency stop, shows the battery voltage.
+
+No switch disconnects the pack. To cut all power, unplug the XT60. The board
+has no fuse. Overcurrent protection relies only on the pack's BMS, and its
+limits are not documented.
+
+![Power distribution](electronics-power.svg)
+
+*Figure 1. Power distribution.*
+
 ## Communication
 
 The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
-USB, as shown in Figure 1.
+USB, as shown in Figure 2.
 
 A single USB cable connects the RDK X5 to the USB-to-CAN part of the
 `RBE_Board`. Behind it, the board provides four CAN channels, `CAN0` to
@@ -51,7 +81,7 @@ flowchart TB
     usb2can -->|CAN3| ra
 ```
 
-*Figure 1. Communication.*
+*Figure 2. Communication.*
 
 ## Motor buses
 
@@ -78,5 +108,7 @@ each ID are defined in `robots/rpo/robot.yaml` of
   (Chinese): harnesses for each link, chain order, CAN assignment.
 - [`RBE_Board` V2.0](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/rpo_hardware/V2.0/roboto_origin_pcb/README.md):
   connectors, schematic, interface drawings.
+- [RDK X5 hardware](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5):
+  interfaces and power requirements.
 - [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/README.md):
   CAN interface mapping and udev rules.
