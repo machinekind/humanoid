@@ -14,6 +14,18 @@ through a socket on the backplate, which is wired directly to the pack.
 Recharge the pack when it drops below 50 V. Below that, the undervoltage
 protection can make the robot behave erratically.
 
+> [!WARNING]
+> A fully charged pack can exceed the voltage limit of the motors.
+> `ROBOTO_ORIGIN` does not document the cell configuration or the charge
+> voltage of the pack. A typical 48 V lithium-ion pack has 13 cells in series
+> and charges to 54.6 V. Braking motors push the voltage even higher. Damiao
+> recommends setting the overvoltage protection (`OV_Value`) of the 48 V
+> DM-J4340P-2EC to at most 52 V (manual V1.0). The DM-J10010L-2EC is rated
+> for 24–48 V (manual V1.0). Check the charger voltage and the `OV_Value` of
+> every motor before charging the pack fully. Damiao also advises against
+> hot-plugging above 36 V (DM-J4340P-2EC manual V1.2). Press the emergency
+> stop before connecting a motor harness.
+
 The board splits the power into two paths, shown in Figure 1.
 
 The motor path goes through the emergency stop to four XT30 (2+2) connectors,
@@ -112,3 +124,7 @@ each ID are defined in `robots/rpo/robot.yaml` of
   interfaces and power requirements.
 - [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/README.md):
   CAN interface mapping and udev rules.
+- [DM-J4340P-2EC manual V1.0](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/),
+  [V1.2](https://wiki.aifitlab.com/damiao-docs/dm-j4340p-2ec-v11-motor-instruction-manual)
+  and [DM-J10010L-2EC manual V1.0](https://f.foxtech.com/manual/DM-J10010L-2EC-V1.0.pdf):
+  motor supply voltage and protection limits.
