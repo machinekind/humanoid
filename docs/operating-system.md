@@ -82,3 +82,17 @@ Wi-Fi and note its new address for later logins:
 sudo wifi_connect "<ssid>" "<password>"
 ip -4 addr show wlan0
 ```
+
+## Robot software
+
+Install the robot software following
+`roboto_origin/modules/roboparty_deploy/README.md`. The README says to clone
+the latest `roboparty_deploy`. Copy `roboparty_deploy` from `roboto_origin`
+instead:
+
+```bash
+scp -r roboto_origin/modules/roboparty_deploy sunrise@192.168.127.10:
+```
+
+Skip the ROS 2 Humble installation and the `limits.conf` step. The image
+already has ROS 2 Humble and the real-time limits.
