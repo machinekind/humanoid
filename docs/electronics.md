@@ -57,20 +57,26 @@ limits are not documented.
 The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
 USB, as shown in Figure 3.
 
-A single USB cable connects the RDK X5 to the `RBE_Board`. Behind it, the
-board has four USB-to-CAN adapters, one per channel, `CAN0` to `CAN3`. The CAN
-lines leave the board in the same XT30 (2+2) connectors as the motor supply,
-so one harness brings both power and communication to a limb.
+A USB cable connects the RDK X5 to the `USB2CAN` connector of the
+`RBE_Board`. A USB hub on the board feeds four USB-to-CAN adapters, `CAN0` to
+`CAN3`. Each channel leaves the board in an XT30 (2+2) connector together with
+the motor supply.
 
-The udev rules of `roboparty_deploy` name the channels `can0` to `can3` by the
-USB port each adapter sits on and bring them up as classic CAN at 1 Mbit/s.
-They rename the RDK X5's own CAN FD interface to `can4` so that it does not
-take one of these names.
+The udev rules in
+[`99-auto-up-devs-sunrise.rules`](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules)
+of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
+bring the channels up as classic CAN at 1 Mbit/s. The rules expect the
+`USB2CAN` cable in the RDK X5 port given in the wiring guide. In any other
+port, the channels stay down. The rules rename the CAN FD interface of the
+RDK X5 to `can4`.
 
-The IMU, a HiPNUC `HI14M0-USB`, appears as `/dev/ttyUSB0`. It is set to
-921600 baud and 500 Hz; its rate must stay above 200 Hz. The baud rate in
-`robots/rpo/robot.yaml` must match the setting of the IMU. The gamepad
-receiver plugs into another USB port of the RDK X5.
+The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
+HiPNUC `HI14M0-USB`, is set to 921600 baud and 500 Hz. Its rate must stay
+above 200 Hz. The baud rate in `robots/rpo/robot.yaml` of
+[`roboparty_inference`](https://github.com/Roboparty/roboparty_inference) must
+match the IMU. The udev rules name the IMU `/dev/ttyUSB0`. They match any
+CP210x USB-to-UART bridge, the chip the IMU uses. A second CP210x device
+conflicts with the IMU.
 
 ![Communication](electronics-communication.svg)
 
@@ -83,8 +89,7 @@ chain. The chain starts at the board and runs from the joint closest to the
 torso outwards, so the IDs in Table 1 also give the physical order of the
 motors. The waist motor has no bus of its own; it is attached to the first
 motor of the right leg and shares `CAN1` with it. The joint and motor model for
-each ID are defined in `robots/rpo/robot.yaml` of
-[`roboparty_inference`](https://github.com/Roboparty/roboparty_inference).
+each ID are defined in `robots/rpo/robot.yaml`.
 
 *Table 1. Motor buses.*
 
