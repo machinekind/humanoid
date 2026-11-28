@@ -79,3 +79,10 @@ replying. `inference_node` then turns the motors off, and the robot falls. The
 checks run only while the policy runs. `inference_node` keeps the last
 velocity command until a new one arrives, so the robot keeps walking if the
 commands stop.
+
+## Sources
+
+- `roboto_origin/modules/roboparty_deploy/README.md`: components, start script,
+  gamepad buttons, policies.
+- `roboto_origin/modules/roboparty_deploy/src`: threads, states, safety checks.
+- `roboto_origin/modules/roboparty_train/README.md`: training of the policies.
