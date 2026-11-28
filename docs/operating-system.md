@@ -54,3 +54,31 @@ then appears as a USB disk. After writing, turn the RDK X5 off.
 Insert the card, press the emergency stop and turn the RDK X5 on with the
 switch on the backplate. The emergency stop cuts power to the motors only. The
 green LED is on during boot and turns off or blinks when the system is ready.
+
+## First login
+
+Connect a computer to the Ethernet port of the RDK X5 and set the computer's
+address to `192.168.127.1/24`. The RDK X5 is at `192.168.127.10`. The default
+passwords for `sunrise` and `root` are in
+`roboto_origin/modules/roboparty_firmware/x5-rdk-gen/hobot_customize_rootfs.sh`.
+Log in as `sunrise`:
+
+```bash
+ssh sunrise@192.168.127.10
+```
+
+`sunrise` and `root` accept SSH logins, and their passwords are public. Change
+both passwords:
+
+```bash
+passwd
+sudo passwd root
+```
+
+Installing the robot software needs internet access. Connect the RDK X5 to
+Wi-Fi and note its new address for later logins:
+
+```bash
+sudo wifi_connect "<ssid>" "<password>"
+ip -4 addr show wlan0
+```
