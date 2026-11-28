@@ -1,0 +1,45 @@
+# Control
+
+Czesio is controlled by a neural-network policy trained in simulation.
+
+## Joints
+
+The policy sets the angles of 23 joints. Each joint acts as a spring with a
+damper that pulls it towards its target angle from the policy. The joints are
+of two kinds.
+
+Each joint of the hips, knees, waist and arms has its own motor, whose angle
+depends on that joint alone. The motor gets the target angle and the PD gains
+of the joint and computes the spring torque itself.
+
+Each ankle has two joints, pitch and roll, driven together by two motors
+through rods. The motor angles are therefore not the joint angles. The ankle
+motors get only torques.
+
+## Control architecture
+
+Control runs in two loops, shown in Figure 1. The policy turns the IMU
+readings and the joint angles and velocities into target angles at 50 Hz.
+Joint control converts between the joints and the motors at 250 Hz. It turns
+the motor angles, velocities and torques into joint angles and velocities, and
+the target angles into motor commands. The motion of the robot follows from
+the joint springs, gravity and the contact with the ground.
+
+![Control architecture](control.svg)
+
+*Figure 1. Control architecture.*
+
+A walking policy sees the angular velocity and the direction of gravity from
+the IMU, the velocity command, the joint angles and velocities, and its own
+previous action, over the last few steps. The policy returns an offset from
+the default pose for each joint, which becomes the target angle. No state
+estimator runs. The policy works directly from the measurements.
+
+Joint control sends each motor its command. For the ankles, it converts the
+two motor angles into the pitch and roll angles with a model of the linkage,
+computes the spring torques of both joints and converts them into the torques
+of the two motors. The PD gains set the stiffness and damping of each spring.
+The hips, knees and waist are stiffer than the ankles and arms. Each motor
+returns its angle, velocity and torque in the reply to every command, so the
+joint angles and velocities update only while commands go out. Joint control
+uses each target angle five times before the next policy step.
