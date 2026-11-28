@@ -111,7 +111,7 @@
   <text x="180" y="505" text-anchor="end" class="detail">XT30, free</text>
   <circle class="dot" cx="430" cy="297" r="4.5"/>
   <rect class="pin" x="526" y="293" width="8" height="8"/>
-  <text x="540" y="289" class="detail">Type-C</text>
+  <text x="540" y="289" class="detail">USB-C</text>
   <rect class="box" x="615" y="275" width="100" height="44" rx="6"/>
   <text x="665" y="294" text-anchor="middle">RDK X5</text>
   <text x="665" y="310" text-anchor="middle" class="detail">5 A</text>
