@@ -46,3 +46,27 @@ camera and no elevation map, so it can use the first five.
 | `getup` | Walking. LB gets the robot up from the ground. |
 | `parkour` | Walking over obstacles. Needs a depth camera. |
 | `attn_enc` | Walking over terrain. Needs an elevation map. |
+
+## Operation
+
+`roboparty_deploy/tools/start_robot.sh` starts `inference_node` with the
+selected policy and the gamepad node. The X, A and B buttons move the robot
+between the states in Figure 1. The usual sequence is X, A, B. X turns the
+motors off in any state. A moves the joints slowly to the default pose, and B
+starts or pauses the policy, whenever the motors are on. The robot falls when
+the motors are turned off.
+
+![States of the robot](software-states.svg)
+
+*Figure 1. States of the robot.*
+
+Table 2 lists the other gamepad buttons.
+
+*Table 2. Other gamepad buttons.*
+
+| Button | Action |
+| --- | --- |
+| Y | Switches the velocity command between the gamepad and `/cmd_vel`. |
+| LB | Switches to the second behaviour of the policy. |
+| RB | Selects the recorded motion in `beyondmimic`. |
+| Right stick, LT, RT | Walking and turning. |
