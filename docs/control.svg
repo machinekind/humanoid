@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="265" viewBox="0 0 1040 265" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <style>
+    .wire { fill: none; stroke: #24292f; stroke-width: 2; }
+    .box { fill: #f6f8fa; stroke: #24292f; stroke-width: 1.5; }
+    .head { fill: #24292f; }
+    .policy { stroke: #0969da; }
+    .policy-head { fill: #0969da; }
+    .joint { stroke: #bc4c00; }
+    .joint-head { fill: #bc4c00; }
+    text { fill: #24292f; }
+    .detail { fill: #57606a; font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      .wire { stroke: #e6edf3; }
+      .box { fill: #161b22; stroke: #e6edf3; }
+      .head { fill: #e6edf3; }
+      .policy { stroke: #4493f8; }
+      .policy-head { fill: #4493f8; }
+      .joint { stroke: #f0883e; }
+      .joint-head { fill: #f0883e; }
+      text { fill: #e6edf3; }
+      .detail { fill: #8b949e; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="arrow-policy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="policy-head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="arrow-joint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="joint-head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <g transform="translate(5,5)">
+  <!-- Forward path -->
+  <line class="wire" x1="120" y1="45" x2="233" y2="45" marker-end="url(#arrow)"/>
+  <text x="177" y="35" text-anchor="middle" class="detail">velocity command</text>
+
+  <line class="wire policy" x1="345" y1="45" x2="458" y2="45" marker-end="url(#arrow-policy)"/>
+  <text x="402" y="35" text-anchor="middle" class="detail">target angles</text>
+
+  <line class="wire joint" x1="570" y1="45" x2="683" y2="45" marker-end="url(#arrow-joint)"/>
+  <text x="627" y="35" text-anchor="middle" class="detail">motor commands</text>
+
+  <line class="wire" x1="795" y1="45" x2="908" y2="45" marker-end="url(#arrow)"/>
+  <text x="852" y="35" text-anchor="middle" class="detail">torques</text>
+
+  <!-- Feedback through the motors -->
+  <path class="wire" d="M945,67 V110 H760 V69" marker-end="url(#arrow)"/>
+  <text x="852" y="126" text-anchor="middle" class="detail">joint motion</text>
+
+  <path class="wire joint" d="M720,67 V110 H535 V69" marker-end="url(#arrow-joint)"/>
+  <text x="627" y="126" text-anchor="middle" class="detail">motor angles,</text>
+  <text x="627" y="140" text-anchor="middle" class="detail">velocities, torques</text>
+
+  <path class="wire policy" d="M495,67 V110 H310 V69" marker-end="url(#arrow-policy)"/>
+  <text x="402" y="126" text-anchor="middle" class="detail">joint angles,</text>
+  <text x="402" y="140" text-anchor="middle" class="detail">velocities</text>
+
+  <!-- Feedback through the IMU -->
+  <path class="wire" d="M985,67 V212 H797" marker-end="url(#arrow)"/>
+  <text x="890" y="228" text-anchor="middle" class="detail">body motion</text>
+
+  <path class="wire policy" d="M685,212 H270 V69" marker-end="url(#arrow-policy)"/>
+  <text x="477" y="228" text-anchor="middle" class="detail">angular velocity, gravity direction</text>
+
+  <!-- Legend -->
+  <line class="wire policy" x1="10" y1="175" x2="45" y2="175"/>
+  <text x="55" y="179">Policy loop, 50 Hz</text>
+  <line class="wire joint" x1="10" y1="200" x2="45" y2="200"/>
+  <text x="55" y="204">Joint control loop, 250 Hz</text>
+
+  <!-- Blocks -->
+  <rect class="box" x="10" y="23" width="110" height="44" rx="6"/>
+  <text x="65" y="50" text-anchor="middle">Gamepad</text>
+
+  <rect class="box" x="235" y="23" width="110" height="44" rx="6"/>
+  <text x="290" y="50" text-anchor="middle">Policy</text>
+
+  <rect class="box" x="460" y="23" width="110" height="44" rx="6"/>
+  <text x="515" y="50" text-anchor="middle">Joint control</text>
+
+  <rect class="box" x="685" y="23" width="110" height="44" rx="6"/>
+  <text x="740" y="50" text-anchor="middle">Motors</text>
+
+  <rect class="box" x="910" y="23" width="110" height="44" rx="6"/>
+  <text x="965" y="42" text-anchor="middle">Robot body</text>
+  <text x="965" y="58" text-anchor="middle" class="detail">gravity, ground</text>
+
+  <rect class="box" x="685" y="190" width="110" height="44" rx="6"/>
+  <text x="740" y="217" text-anchor="middle">IMU</text>
+  </g>
+</svg>
