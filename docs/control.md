@@ -1,6 +1,7 @@
 # Control
 
-Czesio is controlled by a neural-network policy trained in simulation.
+Czesio is controlled by a neural-network policy trained in simulation. The
+[software](software.md) describes the process that runs it.
 
 ## Joints
 
