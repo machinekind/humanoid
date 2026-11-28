@@ -81,3 +81,8 @@ uses each target angle five times before the next policy step.
 - `roboto_origin/modules/roboparty_deploy/src/inference/robots/rpo`: gains,
   inputs of the walking policy.
 - `roboto_origin/modules/roboparty_train/README.md`: training of the policy.
+- `roboto_origin/modules/roboparty_deploy/src/motors`: motor models,
+  commands used.
+- Damiao DM-J4340P-2EC
+  [manual](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf)
+  (Chinese): MIT mode, reply contents, states, protections, other modes.
