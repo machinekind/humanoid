@@ -82,17 +82,11 @@ conflicts with the IMU.
 
 *Figure 3. Communication.*
 
-## Motor buses
-
-Each limb has its own CAN bus. The motors on a bus are connected in a daisy
-chain. The chain starts at the board and runs outwards from the motor closest
-to the torso, so the IDs in Table 1 also give the order of the motors in the
-chain. The waist motor `0x0D` is the exception. It is connected to the first
-motor of the right leg, `0x07`, and shares `CAN1` with it.
+## Motors
 
 The robot has 23 Damiao motors of two models. Table 1 lists them by bus.
 
-*Table 1. Motor buses.*
+*Table 1. Motors by bus.*
 
 | Bus | Limb | DM-J10010L-2EC | DM-J4340P-2EC |
 | --- | --- | --- | --- |
@@ -101,8 +95,12 @@ The robot has 23 Damiao motors of two models. Table 1 lists them by bus.
 | `CAN2` | Left arm | — | `0x0E`–`0x12` |
 | `CAN3` | Right arm | — | `0x13`–`0x17` |
 
-Figure 4 shows where the motors sit on the robot. The two ankle motors of each
-leg sit on the lower leg and drive the ankle through rods.
+Each limb has its own CAN bus, as shown in Figure 4. The motors on a bus are
+connected in a daisy chain. The chain starts at the board and runs outwards
+from the motor closest to the torso. The waist motor `0x0D` is the exception.
+It is connected to the first motor of the right leg, `0x07`, and shares `CAN1`
+with it. The two ankle motors of each leg are mounted on the lower leg and
+drive the ankle through rods.
 
 ![Motors](electronics-motors.svg)
 
@@ -141,6 +139,8 @@ connectors are free; the latter draw from the 5 V budget described in
   interfaces and power requirements.
 - [`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml):
   motor IDs, buses and models, IMU settings.
+- [`rpo_description`](https://github.com/Roboparty/roboto_origin/tree/d94afba/modules/rpo_description):
+  URDF and render, motor locations.
 - [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/README.md):
   CAN interface mapping and udev rules.
 - [DM-J4340P-2EC manual V1.0](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/),
