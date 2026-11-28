@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="670" viewBox="0 0 560 670" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <style>
+    .wire { fill: none; stroke: #24292f; stroke-width: 2; }
+    .body { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .box { fill: #f6f8fa; stroke: #24292f; stroke-width: 1.5; }
+    .m1 { fill: #57606a; stroke: #24292f; stroke-width: 1.5; }
+    .m2 { fill: #ffffff; stroke: #24292f; stroke-width: 1.5; }
+    text { fill: #24292f; }
+    .id { font-size: 12px; }
+    .t1 { fill: #ffffff; }
+    .detail { fill: #57606a; font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      .wire { stroke: #e6edf3; }
+      .body { fill: #161b22; stroke: #30363d; }
+      .box { fill: #161b22; stroke: #e6edf3; }
+      .m1 { fill: #c9d1d9; stroke: #e6edf3; }
+      .m2 { fill: #0d1117; stroke: #e6edf3; }
+      text { fill: #e6edf3; }
+      .t1 { fill: #0d1117; }
+      .detail { fill: #8b949e; }
+    }
+  </style>
+
+  <!-- body outline, viewed from behind -->
+  <rect class="body" x="190" y="30" width="180" height="200" rx="10"/>
+  <rect class="body" x="185" y="270" width="190" height="40" rx="10"/>
+  <rect class="body" x="128" y="48" width="44" height="222" rx="14"/>
+  <rect class="body" x="388" y="48" width="44" height="222" rx="14"/>
+  <rect class="body" x="200" y="310" width="40" height="290" rx="12"/>
+  <rect class="body" x="320" y="310" width="40" height="290" rx="12"/>
+  <rect class="body" x="192" y="598" width="56" height="16" rx="6"/>
+  <rect class="body" x="312" y="598" width="56" height="16" rx="6"/>
+
+  <!-- CAN chains -->
+  <polyline class="wire" points="245,160 245,262 220,262 220,540"/>
+  <polyline class="wire" points="315,160 315,262 340,262 340,540"/>
+  <polyline class="wire" points="280,250 280,290 340,290"/>
+  <polyline class="wire" points="245,116 245,65 150,65 150,245"/>
+  <polyline class="wire" points="315,116 315,65 410,65 410,245"/>
+
+  <rect class="box" x="230" y="116" width="100" height="44" rx="6"/>
+  <text x="280" y="143" text-anchor="middle">RBE_Board</text>
+  <text x="240" y="186" text-anchor="end" class="detail">CAN0</text>
+  <text x="320" y="186" class="detail">CAN1</text>
+  <text x="240" y="100" text-anchor="end" class="detail">CAN2</text>
+  <text x="320" y="100" class="detail">CAN3</text>
+
+  <!-- waist -->
+  <rect class="m1" x="256" y="239" width="48" height="22" rx="4"/>
+  <text x="280" y="254" text-anchor="middle" class="id t1">0x0D</text>
+
+  <!-- left leg, CAN0 -->
+  <rect class="m1" x="196" y="279" width="48" height="22" rx="4"/>
+  <text x="220" y="294" text-anchor="middle" class="id t1">0x01</text>
+  <rect class="m1" x="196" y="314" width="48" height="22" rx="4"/>
+  <text x="220" y="329" text-anchor="middle" class="id t1">0x02</text>
+  <rect class="m1" x="196" y="349" width="48" height="22" rx="4"/>
+  <text x="220" y="364" text-anchor="middle" class="id t1">0x03</text>
+  <rect class="m1" x="196" y="444" width="48" height="22" rx="4"/>
+  <text x="220" y="459" text-anchor="middle" class="id t1">0x04</text>
+  <rect class="m2" x="196" y="494" width="48" height="22" rx="4"/>
+  <text x="220" y="509" text-anchor="middle" class="id">0x05</text>
+  <rect class="m2" x="196" y="529" width="48" height="22" rx="4"/>
+  <text x="220" y="544" text-anchor="middle" class="id">0x06</text>
+
+  <!-- right leg, CAN1 -->
+  <rect class="m1" x="316" y="279" width="48" height="22" rx="4"/>
+  <text x="340" y="294" text-anchor="middle" class="id t1">0x07</text>
+  <rect class="m1" x="316" y="314" width="48" height="22" rx="4"/>
+  <text x="340" y="329" text-anchor="middle" class="id t1">0x08</text>
+  <rect class="m1" x="316" y="349" width="48" height="22" rx="4"/>
+  <text x="340" y="364" text-anchor="middle" class="id t1">0x09</text>
+  <rect class="m1" x="316" y="444" width="48" height="22" rx="4"/>
+  <text x="340" y="459" text-anchor="middle" class="id t1">0x0A</text>
+  <rect class="m2" x="316" y="494" width="48" height="22" rx="4"/>
+  <text x="340" y="509" text-anchor="middle" class="id">0x0B</text>
+  <rect class="m2" x="316" y="529" width="48" height="22" rx="4"/>
+  <text x="340" y="544" text-anchor="middle" class="id">0x0C</text>
+
+  <!-- left arm, CAN2 -->
+  <rect class="m2" x="126" y="54" width="48" height="22" rx="4"/>
+  <text x="150" y="69" text-anchor="middle" class="id">0x0E</text>
+  <rect class="m2" x="126" y="94" width="48" height="22" rx="4"/>
+  <text x="150" y="109" text-anchor="middle" class="id">0x0F</text>
+  <rect class="m2" x="126" y="139" width="48" height="22" rx="4"/>
+  <text x="150" y="154" text-anchor="middle" class="id">0x10</text>
+  <rect class="m2" x="126" y="189" width="48" height="22" rx="4"/>
+  <text x="150" y="204" text-anchor="middle" class="id">0x11</text>
+  <rect class="m2" x="126" y="234" width="48" height="22" rx="4"/>
+  <text x="150" y="249" text-anchor="middle" class="id">0x12</text>
+
+  <!-- right arm, CAN3 -->
+  <rect class="m2" x="386" y="54" width="48" height="22" rx="4"/>
+  <text x="410" y="69" text-anchor="middle" class="id">0x13</text>
+  <rect class="m2" x="386" y="94" width="48" height="22" rx="4"/>
+  <text x="410" y="109" text-anchor="middle" class="id">0x14</text>
+  <rect class="m2" x="386" y="139" width="48" height="22" rx="4"/>
+  <text x="410" y="154" text-anchor="middle" class="id">0x15</text>
+  <rect class="m2" x="386" y="189" width="48" height="22" rx="4"/>
+  <text x="410" y="204" text-anchor="middle" class="id">0x16</text>
+  <rect class="m2" x="386" y="234" width="48" height="22" rx="4"/>
+  <text x="410" y="249" text-anchor="middle" class="id">0x17</text>
+
+  <!-- legend -->
+  <rect class="m1" x="120" y="634" width="28" height="16" rx="3"/>
+  <text x="156" y="647">DM-J10010L-2EC</text>
+  <rect class="m2" x="320" y="634" width="28" height="16" rx="3"/>
+  <text x="356" y="647">DM-J4340P-2EC</text>
+</svg>

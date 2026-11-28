@@ -72,9 +72,9 @@ RDK X5 to `can4`.
 
 The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
 HiPNUC `HI14M0-USB`, is set to 921600 baud and 500 Hz. Its rate must stay
-above 200 Hz. The baud rate in `robots/rpo/robot.yaml` of
-[`roboparty_inference`](https://github.com/Roboparty/roboparty_inference) must
-match the IMU. The udev rules name the IMU `/dev/ttyUSB0`. They match any
+above 200 Hz. The baud rate in
+[`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml)
+must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`. They match any
 CP210x USB-to-UART bridge, the chip the IMU uses. A second CP210x device
 conflicts with the IMU.
 
@@ -84,21 +84,29 @@ conflicts with the IMU.
 
 ## Motor buses
 
-Each limb forms its own CAN bus, on which the motors are connected in a daisy
-chain. The chain starts at the board and runs from the joint closest to the
-torso outwards, so the IDs in Table 1 also give the physical order of the
-motors. The waist motor has no bus of its own; it is attached to the first
-motor of the right leg and shares `CAN1` with it. The joint and motor model for
-each ID are defined in `robots/rpo/robot.yaml`.
+Each limb has its own CAN bus. The motors on a bus are connected in a daisy
+chain. The chain starts at the board and runs outwards from the motor closest
+to the torso, so the IDs in Table 1 also give the order of the motors in the
+chain. The waist motor `0x0D` is the exception. It is connected to the first
+motor of the right leg, `0x07`, and shares `CAN1` with it.
+
+The robot has 23 Damiao motors of two models. Table 1 lists them by bus.
 
 *Table 1. Motor buses.*
 
-| Bus | Limb | Motor IDs |
-| --- | --- | --- |
-| `CAN0` | Left leg | `0x01`–`0x06` |
-| `CAN1` | Right leg, waist | `0x07`–`0x0C`, `0x0D` attached to `0x07` |
-| `CAN2` | Left arm | `0x0E`–`0x12` |
-| `CAN3` | Right arm | `0x13`–`0x17` |
+| Bus | Limb | DM-J10010L-2EC | DM-J4340P-2EC |
+| --- | --- | --- | --- |
+| `CAN0` | Left leg | `0x01`–`0x04` | `0x05`–`0x06` |
+| `CAN1` | Right leg, waist | `0x07`–`0x0A`, `0x0D` | `0x0B`–`0x0C` |
+| `CAN2` | Left arm | — | `0x0E`–`0x12` |
+| `CAN3` | Right arm | — | `0x13`–`0x17` |
+
+Figure 4 shows where the motors sit on the robot. The two ankle motors of each
+leg sit on the lower leg and drive the ankle through rods.
+
+![Motors](electronics-motors.svg)
+
+*Figure 4. Motors, viewed from behind.*
 
 ## Free interfaces
 
@@ -131,6 +139,8 @@ connectors are free; the latter draw from the 5 V budget described in
   connectors, schematic, interface drawings.
 - [RDK X5 hardware](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5):
   interfaces and power requirements.
+- [`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml):
+  motor IDs, buses and models, IMU settings.
 - [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/README.md):
   CAN interface mapping and udev rules.
 - [DM-J4340P-2EC manual V1.0](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/),
