@@ -44,3 +44,10 @@ The hips, knees and waist are stiffer than the ankles and arms. Each motor
 returns its angle, velocity and torque in the reply to every command, so the
 joint angles and velocities update only while commands go out. Joint control
 uses each target angle five times before the next policy step.
+
+## Sources
+
+- `roboto_origin/modules/roboparty_deploy/src`: joints, control loops.
+- `roboto_origin/modules/roboparty_deploy/src/inference/robots/rpo`: gains,
+  inputs of the walking policy.
+- `roboto_origin/modules/roboparty_train/README.md`: training of the policy.
