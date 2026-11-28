@@ -1,0 +1,82 @@
+# Electronics
+
+Czesio uses the stock electronics of `ROBOTO_ORIGIN` V2.0 with an RDK X5 as the
+main computer. At the centre of the system is the `RBE_Board` V2.0, which
+combines three functions on one PCB: 48 V power distribution, a 48 V to 5 V
+converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5 and
+all motors connect to this board.
+
+## Communication
+
+The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
+USB, as shown in Figure 1.
+
+A single USB cable connects the RDK X5 to the USB-to-CAN part of the
+`RBE_Board`. Behind it, the board provides four CAN channels, `CAN0` to
+`CAN3`, each with its own controller. The CAN lines leave the board in the
+same XT30 (2+2) connectors as the motor supply, so one harness brings both
+power and communication to a limb. The udev rules of `roboparty_deploy` name the channels
+`can0` to `can3` according to the USB port they appear on, and disable the
+RDK X5's own CAN FD interface so that it does not take one of these names.
+
+The IMU, a HiPNUC `HI14M0-USB`, and the receiver of the gamepad plug directly
+into USB ports of the RDK X5.
+
+```mermaid
+flowchart TB
+    imu["IMU<br/>HiPNUC HI14M0-USB"]
+    pad["Gamepad receiver"]
+    rdk["RDK X5"]
+
+    subgraph board["RBE_Board V2.0"]
+        usb2can["USB2CAN"]
+    end
+
+    subgraph limbs["Motors"]
+        direction LR
+        ll["Left leg"]
+        rl["Right leg"]
+        waist["Waist"]
+        la["Left arm"]
+        ra["Right arm"]
+    end
+
+    imu -->|USB| rdk
+    pad -->|USB| rdk
+    rdk -->|"USB-A to Type-C"| usb2can
+    usb2can -->|CAN0| ll
+    usb2can -->|CAN1| rl
+    rl --- waist
+    usb2can -->|CAN2| la
+    usb2can -->|CAN3| ra
+```
+
+*Figure 1. Communication.*
+
+## Motor buses
+
+Each limb forms its own CAN bus, on which the motors are connected in a daisy
+chain. The chain starts at the board and runs from the joint closest to the
+torso outwards, so the IDs in Table 1 also give the physical order of the
+motors. The waist motor has no bus of its own; it is attached to the first
+motor of the right leg and shares `CAN1` with it. The joint and motor model for
+each ID are defined in `robots/rpo/robot.yaml` of
+[`roboparty_inference`](https://github.com/Roboparty/roboparty_inference).
+
+*Table 1. Motor buses.*
+
+| Bus | Limb | Motor IDs |
+| --- | --- | --- |
+| `CAN0` | Left leg | `0x01`–`0x06` |
+| `CAN1` | Right leg, waist | `0x07`–`0x0C`, `0x0D` attached to `0x07` |
+| `CAN2` | Left arm | `0x0E`–`0x12` |
+| `CAN3` | Right arm | `0x13`–`0x17` |
+
+## Sources
+
+- [Wiring guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs/Roboto_origin%E8%B5%B0%E7%BA%BF%E8%AF%B4%E6%98%8E.pdf)
+  (Chinese): harnesses for each link, chain order, CAN assignment.
+- [`RBE_Board` V2.0](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/rpo_hardware/V2.0/roboto_origin_pcb/README.md):
+  connectors, schematic, interface drawings.
+- [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba/modules/roboparty_deploy/README.md):
+  CAN interface mapping and udev rules.
