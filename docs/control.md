@@ -71,6 +71,12 @@ the joint springs, gravity and the contact with the ground.
 
 *Figure 1. Control architecture.*
 
+The velocity command from the gamepad sets the walking velocity. The gamepad
+sends commands at its own pace, unrelated to the policy steps. The last
+command received is kept, and each policy step, every 20 ms, reads it. One
+command can therefore serve several policy steps. When several commands arrive
+within one step, the policy uses only the last.
+
 The joint angles and velocities come from the motor replies, so they update
 only while commands go out. Joint control uses each target angle five times
 before the next policy step.
