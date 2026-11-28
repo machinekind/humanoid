@@ -4,7 +4,11 @@ Czesio uses the stock electronics of `ROBOTO_ORIGIN` V2.0 with an RDK X5 as the
 main computer. At the centre of the system is the `RBE_Board` V2.0, which
 combines three functions on one PCB: 48 V power distribution, a 48 V to 5 V
 converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5 and
-all motors connect to this board.
+all motors connect to this board. Figure 1 shows its connectors.
+
+![RBE_Board V2.0 top view](https://raw.githubusercontent.com/Roboparty/roboto_origin/d94afba/modules/rpo_hardware/V2.0/roboto_origin_pcb/00_Docs/Images/RBE_Board_v2.0_interface_top.PNG)
+
+*Figure 1. `RBE_Board` V2.0 connectors. Image: RoboParty.*
 
 ## Power
 
@@ -26,7 +30,7 @@ protection can make the robot behave erratically.
 > hot-plugging above 36 V (DM-J4340P-2EC manual V1.2). Press the emergency
 > stop before connecting a motor harness.
 
-The board splits the power into two paths, shown in Figure 1.
+The board splits the power into two paths, shown in Figure 2.
 
 The motor path goes through the emergency stop to four XT30 (2+2) connectors,
 one per limb, and to a spare XT30 output. Pressing the emergency stop cuts
@@ -46,12 +50,12 @@ limits are not documented.
 
 ![Power distribution](electronics-power.svg)
 
-*Figure 1. Power distribution.*
+*Figure 2. Power distribution.*
 
 ## Communication
 
 The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
-USB, as shown in Figure 2.
+USB, as shown in Figure 3.
 
 A single USB cable connects the RDK X5 to the `RBE_Board`. Behind it, the
 board has four USB-to-CAN adapters, one per channel, `CAN0` to `CAN3`. The CAN
@@ -70,7 +74,7 @@ receiver plugs into another USB port of the RDK X5.
 
 ![Communication](electronics-communication.svg)
 
-*Figure 2. Communication.*
+*Figure 3. Communication.*
 
 ## Motor buses
 
