@@ -53,16 +53,20 @@ limits are not documented.
 The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
 USB, as shown in Figure 2.
 
-A single USB cable connects the RDK X5 to the USB-to-CAN part of the
-`RBE_Board`. Behind it, the board provides four CAN channels, `CAN0` to
-`CAN3`, each with its own controller. The CAN lines leave the board in the
-same XT30 (2+2) connectors as the motor supply, so one harness brings both
-power and communication to a limb. The udev rules of `roboparty_deploy` name the channels
-`can0` to `can3` according to the USB port they appear on, and disable the
-RDK X5's own CAN FD interface so that it does not take one of these names.
+A single USB cable connects the RDK X5 to the `RBE_Board`. Behind it, the
+board has four USB-to-CAN adapters, one per channel, `CAN0` to `CAN3`. The CAN
+lines leave the board in the same XT30 (2+2) connectors as the motor supply,
+so one harness brings both power and communication to a limb.
 
-The IMU, a HiPNUC `HI14M0-USB`, and the receiver of the gamepad plug directly
-into USB ports of the RDK X5.
+The udev rules of `roboparty_deploy` name the channels `can0` to `can3` by the
+USB port each adapter sits on and bring them up as classic CAN at 1 Mbit/s.
+They rename the RDK X5's own CAN FD interface to `can4` so that it does not
+take one of these names.
+
+The IMU, a HiPNUC `HI14M0-USB`, appears as `/dev/ttyUSB0`. It is set to
+921600 baud and 500 Hz; its rate must stay above 200 Hz. The baud rate in
+`robots/rpo/robot.yaml` must match the setting of the IMU. The gamepad
+receiver plugs into another USB port of the RDK X5.
 
 ```mermaid
 flowchart TB
@@ -133,7 +137,7 @@ connectors are free; the latter draw from the 5 V budget described in
 | Gigabit Ethernet with PoE | RDK X5 | Free |
 | 40-pin GPIO | RDK X5 | Free |
 | HDMI, MIPI DSI | RDK X5 | Free |
-| CAN FD | RDK X5 | Disabled by the udev rules |
+| CAN FD | RDK X5 | Free, named `can4` by the udev rules |
 | XT30 48 V | `RBE_Board` | Free, behind the emergency stop |
 | GH1.25 5 V ×2 | `RBE_Board` | Free, intended for fans |
 
