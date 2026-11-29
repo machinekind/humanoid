@@ -46,14 +46,30 @@ elevation map, so it can use the first five.
 | `parkour` | Walking over obstacles. Needs a depth camera. |
 | `attn_enc` | Walking over terrain. Needs an elevation map. |
 
-## Operation
+## Start and drive the robot
 
-`roboparty_deploy/tools/start_robot.sh` starts `inference_node` with the
-selected policy and the gamepad node. The X, A and B buttons move the robot
-between its states. The usual sequence is X, A, B. X turns the motors off in any
-state. A moves the joints slowly to the default pose, and B starts or pauses the
-policy, whenever the motors are on. The robot falls when the motors are turned
-off.
+On the RDK X5, start the robot software with a configuration name from
+[Policies](#policies):
+
+```bash
+~/roboparty_deploy/tools/start_robot.sh --policy default
+```
+
+The
+[script](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/tools/start_robot.sh)
+builds `roboparty_deploy` with colcon. It then starts `inference_node` and the
+gamepad node, `joy_node`, each in its own `screen` session in the background.
+To follow the log of `inference_node`, attach to its session. Ctrl+A, D
+detaches again:
+
+```bash
+screen -r inference_session
+```
+
+The X, A and B buttons move the robot between its states. The usual sequence
+is X, A, B. X turns the motors on, and turns them off again in any state. A
+moves the joints slowly to the default pose, and B starts or pauses the policy,
+whenever the motors are on. The robot falls when the motors are turned off.
 
 ![States of the robot](images/software-states.svg)
 
@@ -65,6 +81,13 @@ The other gamepad buttons are:
 | LB | Switches to the second behaviour of the policy. |
 | RB | Selects the recorded motion in `beyondmimic`. |
 | Right stick, LT, RT | Walking and turning. |
+
+To stop the robot software, end both sessions:
+
+```bash
+screen -S inference_session -X quit
+screen -S joy_session -X quit
+```
 
 ## Safety
 
