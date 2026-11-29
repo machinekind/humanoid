@@ -5,7 +5,9 @@ Czesio is controlled by a neural-network policy trained in simulation. The
 
 ## Motors
 
-The motors are Damiao drives set to MIT mode. Each command carries five
+The motors are Damiao drives set to
+[MIT mode](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf).
+Each command carries five
 values: a target angle, a target velocity, a stiffness Kp, a damping Kd and a
 feed-forward torque. The motor turns them into a torque:
 
@@ -76,17 +78,3 @@ step, the policy uses only the last.
 The joint angles and velocities come from the motor replies, so they update
 only while commands go out. Joint control uses each target angle five times
 before the next policy step.
-
-## Sources
-
-- [`roboparty_deploy/src`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src):
-  joints, control loops.
-- [`roboparty_deploy/src/inference/robots/rpo`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo):
-  gains, inputs of the walking policy.
-- [Training guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md):
-  training of the policy.
-- [`roboparty_deploy/src/motors`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/motors):
-  commands used.
-- Damiao DM-J4340P-2EC
-  [manual](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf)
-  (Chinese): MIT mode, reply contents, states, protections, other modes.

@@ -1,11 +1,13 @@
 # Electronics
 
-Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0 with an RDK X5 as the
-main computer. At the centre of the system is the RBE_Board V2.0, which
-combines three functions on one PCB: 48 V power distribution, a 48 V to 5 V
-converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5 and all
-23 Damiao motors connect to this board. The RDK X5 also reads an IMU and a
-gamepad receiver over USB.
+Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0 with an
+[RDK X5](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5)
+as the main computer. At the centre of the system is the
+[RBE_Board V2.0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb),
+which combines three functions on one PCB: 48 V power distribution, a 48 V to
+5 V converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5
+and all 23 Damiao motors connect to this board. The RDK X5 also reads an IMU
+and a gamepad receiver over USB.
 
 ![RBE_Board V2.0 top view](https://raw.githubusercontent.com/Roboparty/roboto_origin/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb/00_Docs/Images/RBE_Board_v2.0_interface_top.PNG)
 
@@ -27,15 +29,19 @@ protection can make the robot behave erratically.
 > ROBOTO_ORIGIN does not document the cell configuration or the charge
 > voltage of the pack. A typical 48 V lithium-ion pack has 13 cells in series
 > and charges to 54.6 V. Braking motors push the voltage even higher. Damiao
-> recommends an `OV_Value` of at most 52 V for the 48 V DM-J4340P-2EC. The
-> DM-J10010L-2EC is rated for 24–48 V.
+> recommends an `OV_Value` of at most 52 V for the 48 V
+> [DM-J4340P-2EC](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/).
+> The [DM-J10010L-2EC](https://f.foxtech.com/manual/DM-J10010L-2EC-V1.0.pdf) is
+> rated for 24–48 V.
 
 The board splits the power into two paths.
 
 The motor path goes through the emergency stop to four XT30 (2+2) connectors,
 one per limb, and to a spare XT30 output. Pressing the emergency stop cuts
 power to all of them. If the emergency stop is not connected, they get no
-power at all. Damiao advises against hot-plugging the motors above 36 V.
+power at all. Damiao
+[advises](https://wiki.aifitlab.com/damiao-docs/dm-j4340p-2ec-v11-motor-instruction-manual)
+against hot-plugging the motors above 36 V.
 Press the emergency stop before connecting a motor harness.
 
 The 5 V path branches off before the emergency stop, so the RDK X5 keeps
@@ -96,7 +102,9 @@ Each limb has its own CAN bus. On each bus, the motors are connected in a
 daisy chain. It starts at the board and runs outwards from the motor closest to
 the torso. Only the waist motor `0x0D` breaks this order. It is connected to
 the first motor of the right leg, `0x07`, and shares `CAN1` with it. Both ankle
-motors of each leg are mounted on the lower leg.
+motors of each leg are mounted on the lower leg. The RoboParty
+[wiring guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs/Roboto_origin%E8%B5%B0%E7%BA%BF%E8%AF%B4%E6%98%8E.pdf),
+in Chinese, shows the chain of every limb.
 
 ![Motors](images/electronics-motors.svg)
 
@@ -119,23 +127,3 @@ The GH1.25 connectors draw from the 5 V budget described in [Power](#power).
 | CAN FD | RDK X5 | Free, named `can4` by the udev rules |
 | XT30 48 V | RBE_Board | Free, behind the emergency stop |
 | GH1.25 5 V ×2 | RBE_Board | Free, intended for fans |
-
-## Sources
-
-- [Wiring guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_mechanic/00_Docs/Roboto_origin%E8%B5%B0%E7%BA%BF%E8%AF%B4%E6%98%8E.pdf)
-  (Chinese): chain order, waist connection, CAN assignment.
-- [RBE_Board V2.0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb):
-  specifications, schematic, interface drawings.
-- [RDK X5 hardware](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5):
-  interfaces and power requirements.
-- [`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml):
-  motor IDs, buses and models, IMU settings.
-- [`rpo_description`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_description):
-  URDF and render, motor locations.
-- [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/README.md)
-  and [udev rules](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules):
-  IMU settings, CAN channel names and bitrate.
-- [DM-J4340P-2EC manual V1.0](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/),
-  [V1.1](https://wiki.aifitlab.com/damiao-docs/dm-j4340p-2ec-v11-motor-instruction-manual)
-  and [DM-J10010L-2EC manual V1.0](https://f.foxtech.com/manual/DM-J10010L-2EC-V1.0.pdf):
-  motor supply voltage and protection limits.
