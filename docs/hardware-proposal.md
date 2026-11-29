@@ -63,3 +63,10 @@ network as the Raspberry Pi 5 and the camera. The ports of the Ethernet board
 are separate network interfaces, so the Raspberry Pi 5 has to bridge them to
 form that network. The module draws 10–25 W, or up to 40 W in the MAXN Super
 mode. Its power supply is not decided yet.
+
+## Sources
+
+- [Raspberry Pi 5](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html)
+- [PCIe to 4-CH Gigabit ETH Board (B)](https://www.waveshare.com/pcie-to-4-ch-gigabit-eth-board-b.htm)
+- [OAK 4 D](https://docs.luxonis.com/hardware/products/OAK%204%20D)
+- [Jetson Orin](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/)
