@@ -14,8 +14,8 @@ gamepad receiver over USB.
 ## Power
 
 The robot is powered by a 48 V, 15 Ah (720 Wh) lithium-ion pack in the torso.
-The pack connects to the board with an XT60 connector. It is charged
-through a socket on the backplate, which is wired directly to the pack.
+It connects to the board with an XT60 connector. Charging goes through a
+socket on the backplate, which is wired directly to the pack.
 Recharge the pack when it drops below 50 V. Below that, the undervoltage
 protection can make the robot behave erratically.
 
@@ -39,11 +39,11 @@ power at all. Damiao advises against hot-plugging the motors above 36 V.
 Press the emergency stop before connecting a motor harness.
 
 The 5 V path branches off before the emergency stop, so the RDK X5 keeps
-running when the motors are off. The 48 V to 5 V converter delivers up to
-8 A. The RDK X5 needs 5 A, which leaves about 3 A for other devices. The power
-switch on the backplate turns only the RDK X5 on and off. Two GH1.25
-connectors for fans sit before the switch and are unused. A voltmeter,
-connected before the emergency stop, shows the battery voltage.
+running when the motors are off. On this path, the 48 V to 5 V converter
+delivers up to 8 A. Of that, the RDK X5 needs 5 A, which leaves about 3 A for
+other devices. On the backplate, the power switch turns only the RDK X5 on and
+off. Two GH1.25 connectors for fans sit before the switch and are unused. A
+voltmeter, connected before the emergency stop, shows the battery voltage.
 
 No switch disconnects the pack. To cut all power, unplug the XT60. The board
 has no fuse. Overcurrent protection relies only on the pack's BMS, and its
@@ -57,24 +57,24 @@ The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
 USB.
 
 A USB cable connects the RDK X5 to the `USB2CAN` connector of the
-board. A USB hub on the board feeds four USB-to-CAN adapters, `CAN0` to
+board. On the board, a USB hub feeds four USB-to-CAN adapters, `CAN0` to
 `CAN3`. Each channel leaves the board in an XT30 (2+2) connector together with
 the motor supply.
 
 The udev rules in
 [`99-auto-up-devs-sunrise.rules`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules)
 of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
-bring the channels up as classic CAN at 1 Mbit/s. The rules match only the
-RDK X5 port with the USB path `1-1.2`. In any other port, the channels stay
-down. The rules rename the CAN FD interface of the RDK X5 to `can4`.
+bring the channels up as classic CAN at 1 Mbit/s. They match only the RDK X5
+port with the USB path `1-1.2`. In any other port, the channels stay down.
+They also rename the CAN FD interface of the RDK X5 to `can4`.
 
 The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
 HiPNUC HI14M0-USB, is set to 921600 baud and 500 Hz. Its rate must stay
-above 200 Hz. The baud rate in
-[`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml)
-must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`. They match any
-CP210x USB-to-UART bridge, the chip the IMU uses. A second CP210x device
-conflicts with the IMU.
+above 200 Hz. In
+[`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml),
+the baud rate must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`.
+They match any CP210x USB-to-UART bridge, the chip the IMU uses. A second
+CP210x device conflicts with the IMU.
 
 ![Communication](images/electronics-communication.svg)
 
@@ -89,11 +89,11 @@ The robot has 23 Damiao motors of two models.
 | `CAN2` | Left arm | — | `0x0E`–`0x12` |
 | `CAN3` | Right arm | — | `0x13`–`0x17` |
 
-Each limb has its own CAN bus. The motors on a bus are connected in a daisy
-chain. The chain starts at the board and runs outwards from the motor closest to
-the torso. The waist motor `0x0D` is the exception. It is connected to the first
-motor of the right leg, `0x07`, and shares `CAN1` with it. The two ankle motors
-of each leg are mounted on the lower leg.
+Each limb has its own CAN bus. On each bus, the motors are connected in a
+daisy chain. It starts at the board and runs outwards from the motor closest to
+the torso. Only the waist motor `0x0D` breaks this order. It is connected to
+the first motor of the right leg, `0x07`, and shares `CAN1` with it. Both ankle
+motors of each leg are mounted on the lower leg.
 
 ![Motors](images/electronics-motors.svg)
 
