@@ -1,8 +1,8 @@
 # Contributing to Czesio
 
-Start with the [README](README.md). Read [AGENTS.md](AGENTS.md) before
-changing the repository. Do not commit credentials or private machine
-identities.
+Start with the [documentation home](docs/README.md). Read
+[AGENTS.md](AGENTS.md) before changing the repository. Do not commit
+credentials or private machine identities.
 
 ## Write for a reader with a task
 
