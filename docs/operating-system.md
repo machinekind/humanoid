@@ -4,7 +4,7 @@ The RDK X5 is the robot's [main computer](electronics.md). It runs
 RoboParty's Ubuntu 22.04 image: the D-Robotics image plus a real-time kernel
 and ROS 2 Humble. The [robot software](software.md) needs both.
 
-## Installation
+## Get the image
 
 In `manifest.yaml`, the `revision` field of `roboto_origin` is the commit that
 the robot uses. Clone `roboto_origin` and check out that commit:
@@ -41,6 +41,8 @@ sudo ./build.sh all
 
 The image appears in `deploy/`.
 
+## Write the card and boot
+
 Write the image to a microSD card of at least 16 GB:
 
 ```bash
@@ -57,7 +59,7 @@ Insert the card, press the emergency stop and turn the RDK X5 on with the
 switch on the backplate. The green LED is on during boot and turns off or
 blinks when the system is ready.
 
-## First login
+## Log in
 
 Connect a computer to the Ethernet port of the RDK X5 and set the computer's
 address to `192.168.127.1/24`. The RDK X5 is at `192.168.127.10`. The default
@@ -85,7 +87,7 @@ sudo wifi_connect "<ssid>" "<password>"
 ip -4 addr show wlan0
 ```
 
-## Robot software
+## Install the robot software
 
 Install the robot software following the
 [`roboparty_deploy` README](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/README.md).
