@@ -103,6 +103,9 @@ scp -r roboto_origin/modules/roboparty_deploy sunrise@192.168.127.10:
 Skip the ROS 2 Humble installation and the `limits.conf` step. The image
 already has ROS 2 Humble and the real-time limits.
 
+Once installed, the robot software starts as described in
+[Software](software.md#start-and-drive-the-robot).
+
 ## Use another control computer
 
 [Roboto Origin Runtime](https://github.com/AntonVynohradov/Roboto-Origin-Runtime/tree/0900fafe73df4e77cf58cca8e9c419d990acdbbc)
