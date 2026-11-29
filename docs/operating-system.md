@@ -56,8 +56,9 @@ to a computer and hold the Sleep button while turning the RDK X5 on. The card
 then appears as a USB disk. After writing, turn the RDK X5 off.
 
 Insert the card, press the emergency stop and turn the RDK X5 on with the
-switch on the backplate. The green LED is on during boot and turns off or
-blinks when the system is ready.
+switch on the backplate. The emergency stop cuts only the
+[motor power](electronics.md#power). The green LED is on during boot and turns
+off or blinks when the system is ready.
 
 ## Log in
 
