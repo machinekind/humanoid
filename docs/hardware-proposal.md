@@ -64,6 +64,28 @@ are separate network interfaces, so the Raspberry Pi 5 has to bridge them to
 form that network. The module draws 10–25 W, or up to 40 W in the MAXN Super
 mode. Its power supply is not decided yet.
 
+## Communication
+
+The Raspberry Pi 5 connects to the IMU, the gamepad receiver, the disk and the
+`RBE_Board` over USB, and to the OAK 4 D and the Jetson through the Ethernet
+board, as shown in Figure 1. A dashed outline marks a part that is not decided
+yet.
+
+![Proposed connections](images/proposal-connections.svg)
+
+*Figure 1. Proposed connections.*
+
+## Power
+
+The Raspberry Pi 5 takes its power from the 5 V path of the `RBE_Board` and
+powers the Ethernet board and the disk, as shown in Figure 2. The supplies of
+the OAK 4 D and the Jetson are not decided yet. Open wire ends and a dashed
+outline mark them.
+
+![Proposed power supply](images/proposal-power.svg)
+
+*Figure 2. Proposed power supply.*
+
 ## Sources
 
 - [Raspberry Pi 5](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html)
