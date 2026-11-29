@@ -22,7 +22,10 @@ working one can be found when an update causes problems.
 
 ## Licence
 
-This repository is licensed under the [MIT License](LICENSE).
+This repository is licensed under the [MIT License](LICENSE), except
+`scripts/check_docs.py`, which comes from
+[Wojtek](https://github.com/machinekind/w01-tek) and is licensed under the
+[Apache License 2.0](LICENSES/Apache-2.0.txt).
 
 Czesio is built on components that carry their own licences, which are not
 changed by this repository's licence. Each project listed in
