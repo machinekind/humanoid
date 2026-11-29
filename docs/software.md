@@ -31,11 +31,9 @@ for a sensor.
 
 ## Policies
 
-`roboparty_deploy` contains the policies listed in Table 1. In some of them,
-the LB button switches from walking to a second behaviour. Czesio has no depth
-camera and no elevation map, so it can use the first five.
-
-*Table 1. Policies.*
+`roboparty_deploy` contains seven policies. In some of them, the LB button
+switches from walking to a second behaviour. Czesio has no depth camera and no
+elevation map, so it can use the first five.
 
 | Configuration | Behaviour |
 | --- | --- |
@@ -51,18 +49,14 @@ camera and no elevation map, so it can use the first five.
 
 `roboparty_deploy/tools/start_robot.sh` starts `inference_node` with the
 selected policy and the gamepad node. The X, A and B buttons move the robot
-between the states in Figure 1. The usual sequence is X, A, B. X turns the
-motors off in any state. A moves the joints slowly to the default pose, and B
-starts or pauses the policy, whenever the motors are on. The robot falls when
-the motors are turned off.
+between its states. The usual sequence is X, A, B. X turns the motors off in any
+state. A moves the joints slowly to the default pose, and B starts or pauses the
+policy, whenever the motors are on. The robot falls when the motors are turned
+off.
 
 ![States of the robot](images/software-states.svg)
 
-*Figure 1. States of the robot.*
-
-Table 2 lists the other gamepad buttons.
-
-*Table 2. Other gamepad buttons.*
+The other gamepad buttons are:
 
 | Button | Action |
 | --- | --- |
