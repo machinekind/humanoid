@@ -51,9 +51,11 @@ sudo dd if=rdk-x5-ubuntu22-preinstalled-desktop-<image-version>-arm64.img \
   of=/dev/<card-device> bs=4M status=progress conv=fsync
 ```
 
-The card can also be written in the RDK X5. Connect the USB 2.0 Type-C port
-to a computer and hold the Sleep button while turning the RDK X5 on. The card
-then appears as a USB disk. After writing, turn the RDK X5 off.
+The card can also be written in the RDK X5, as the D-Robotics
+[flashing guide](https://d-robotics.github.io/rdk_doc/en/Quick_start/install_os/rdk_x5/system_burn)
+describes. Connect the USB 2.0 Type-C port to a computer and hold the Sleep
+button while turning the RDK X5 on. The card then appears as a USB disk.
+After writing, turn the RDK X5 off.
 
 Insert the card, press the emergency stop and turn the RDK X5 on with the
 switch on the backplate. The emergency stop cuts only the
@@ -118,17 +120,3 @@ described in [Communication](electronics.md#communication). The container
 builds `roboparty_deploy` from its own repository at `DEPLOY_REF` in `.env`,
 which defaults to the latest revision. The project is unofficial and has not
 yet been tested on the robot.
-
-## Sources
-
-- [`roboparty_firmware/x5-rdk-gen`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_firmware/x5-rdk-gen):
-  image contents, default accounts, real-time limits.
-- D-Robotics RDK X5
-  [flashing](https://d-robotics.github.io/rdk_doc/en/Quick_start/install_os/rdk_x5/system_burn)
-  and [first boot](https://d-robotics.github.io/rdk_doc/en/Quick_start/install_os/rdk_x5/boot_system)
-  guides: card size, writing the card in the RDK X5, boot LED.
-- D-Robotics
-  [remote login guide](https://d-robotics.github.io/rdk_doc/en/Quick_start/remote_login):
-  Ethernet address, Wi-Fi connection.
-- [RoboParty RDK X5 guide](https://roboparty.com/documents/roboto-origin?doc=feishu-article-%E8%90%9D%E5%8D%9A%E5%A4%B4%E5%8E%9F%E5%9E%8B%E6%9C%BAroboparty-roboto-originrdkx5%E7%83%A7%E5%BD%95%E5%8F%8A%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%9B%B6%E7%82%B9%E6%A0%87%E5%AE%9A%E4%B8%8E%E5%90%AF%E5%8A%A8&lang=zh)
-  (Chinese): Ethernet addresses, the card as a USB disk.

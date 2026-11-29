@@ -4,8 +4,9 @@ The robot software is
 [`roboparty_deploy`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy)
 from `roboto_origin`. One process, `inference_node`, runs
 the [control](control.md) of the robot. Its policy is trained with
-`roboparty_train`. `roboparty_deploy` needs a real-time kernel and ROS 2
-Humble, which the [operating system](operating-system.md) provides.
+[`roboparty_train`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md).
+`roboparty_deploy` needs a real-time kernel and ROS 2 Humble, which the
+[operating system](operating-system.md) provides.
 
 ## Components
 
@@ -96,12 +97,3 @@ joint leaves its limits. The command thread stops it when a motor stops
 replying. `inference_node` then turns the motors off, and the robot falls. The
 checks run only while the policy runs. If the commands stop, the robot keeps
 walking on the [last velocity command](control.md#control-architecture).
-
-## Sources
-
-- [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/README.md):
-  components, start script, gamepad buttons, policies.
-- [`roboparty_deploy/src`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src):
-  threads, states, safety checks.
-- [Training guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md):
-  training of the policies.
