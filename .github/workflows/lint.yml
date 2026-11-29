@@ -17,3 +17,4 @@ jobs:
         with:
           pixi-version: v0.81.0
       - run: pixi run lint
+      - run: pixi run check-links
