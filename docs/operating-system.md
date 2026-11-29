@@ -16,8 +16,8 @@ git -C roboto_origin checkout <revision>
 
 The checked-out commit contains the file
 [`roboparty_firmware/x5-rdk-gen/VERSION`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_firmware/x5-rdk-gen/VERSION).
-The `VERSION` file gives the image version: the version number of the image
-that the robot needs.
+The `VERSION` file gives the image version that the robot needs, written
+`<image-version>` in the commands below.
 
 There are two ways to get the image: download it or build it. No release
 has the image version yet, so the image has to be built.
