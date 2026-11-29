@@ -80,7 +80,10 @@ CP210x device conflicts with the IMU.
 
 ## Motors
 
-The robot has 23 Damiao motors of two models.
+The robot has 23 Damiao motors of two models. The large DM-J10010L-2EC drives
+the hips, the knees and the waist. The smaller and weaker DM-J4340P-2EC drives
+the ankles and the arms. The software encodes commands differently for each
+model, so `robot.yaml` names the model of every motor.
 
 | Bus | Limb | DM-J10010L-2EC | DM-J4340P-2EC |
 | --- | --- | --- | --- |
