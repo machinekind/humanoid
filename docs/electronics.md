@@ -20,23 +20,23 @@ Recharge the pack when it drops below 50 V. Below that, the undervoltage
 protection can make the robot behave erratically.
 
 > [!WARNING]
-> A fully charged pack can exceed the voltage limit of the motors.
+> A fully charged pack can exceed the voltage limit of the motors. Before
+> charging the pack fully, check the charger voltage and the overvoltage
+> protection (`OV_Value`) of every motor.
+>
 > ROBOTO_ORIGIN does not document the cell configuration or the charge
 > voltage of the pack. A typical 48 V lithium-ion pack has 13 cells in series
 > and charges to 54.6 V. Braking motors push the voltage even higher. Damiao
-> recommends setting the overvoltage protection (`OV_Value`) of the 48 V
-> DM-J4340P-2EC to at most 52 V (manual V1.0). The DM-J10010L-2EC is rated
-> for 24–48 V (manual V1.0). Check the charger voltage and the `OV_Value` of
-> every motor before charging the pack fully. Damiao also advises against
-> hot-plugging above 36 V (DM-J4340P-2EC manual V1.1). Press the emergency
-> stop before connecting a motor harness.
+> recommends an `OV_Value` of at most 52 V for the 48 V DM-J4340P-2EC. The
+> DM-J10010L-2EC is rated for 24–48 V.
 
 The board splits the power into two paths.
 
 The motor path goes through the emergency stop to four XT30 (2+2) connectors,
 one per limb, and to a spare XT30 output. Pressing the emergency stop cuts
 power to all of them. If the emergency stop is not connected, they get no
-power at all.
+power at all. Damiao advises against hot-plugging the motors above 36 V.
+Press the emergency stop before connecting a motor harness.
 
 The 5 V path branches off before the emergency stop, so the RDK X5 keeps
 running when the motors are off. The 48 V to 5 V converter delivers up to
