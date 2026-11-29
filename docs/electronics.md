@@ -99,8 +99,7 @@ Each limb has its own CAN bus, as shown in Figure 4. The motors on a bus are
 connected in a daisy chain. The chain starts at the board and runs outwards
 from the motor closest to the torso. The waist motor `0x0D` is the exception.
 It is connected to the first motor of the right leg, `0x07`, and shares `CAN1`
-with it. The two ankle motors of each leg are mounted on the lower leg and
-drive the ankle through rods.
+with it. The two ankle motors of each leg are mounted on the lower leg.
 
 ![Motors](electronics-motors.svg)
 

@@ -2,10 +2,9 @@
 
 The robot software is `roboparty_deploy` in
 `roboto_origin/modules/roboparty_deploy`. One process, `inference_node`, runs
-the [control](control.md) of the robot. Its policy is a neural network trained
-in simulation with `roboparty_train`. `roboparty_deploy` needs a real-time
-kernel and ROS 2 Humble, which the [operating system](operating-system.md)
-provides.
+the [control](control.md) of the robot. Its policy is trained with
+`roboparty_train`. `roboparty_deploy` needs a real-time kernel and ROS 2
+Humble, which the [operating system](operating-system.md) provides.
 
 ## Components
 
@@ -21,13 +20,13 @@ model, inputs, default pose, limits and the order of its joints.
 ## Threads
 
 `inference_node` runs the two control loops in two real-time threads. The
-policy thread runs the policy at 50 Hz with ONNX Runtime on the CPU. The
-command thread runs joint control at 250 Hz. It takes the PD gains from
-`robot.yaml` and sends the commands on all four CAN buses at once. It has the
-higher priority of the two threads, so a long policy step does not delay the
-commands. The IMU sends its orientation and angular velocity over a serial port
-at 500 Hz. A receive thread for the IMU port and for each CAN bus keeps the
-latest values, so neither thread waits for a sensor.
+policy thread runs the policy with ONNX Runtime on the CPU. The command thread
+runs joint control. It takes the PD gains from `robot.yaml` and sends the
+commands on all four CAN buses at once. It has the higher priority of the two
+threads, so a long policy step does not delay the commands. The IMU sends its
+orientation and angular velocity over a serial port. A receive thread for the
+IMU port and for each CAN bus keeps the latest values, so neither thread waits
+for a sensor.
 
 ## Policies
 
@@ -76,9 +75,8 @@ Table 2 lists the other gamepad buttons.
 The policy thread stops `inference_node` when the robot tilts too far or a
 joint leaves its limits. The command thread stops it when a motor stops
 replying. `inference_node` then turns the motors off, and the robot falls. The
-checks run only while the policy runs. `inference_node` keeps the last
-velocity command until a new one arrives, so the robot keeps walking if the
-commands stop.
+checks run only while the policy runs. If the commands stop, the robot keeps
+walking on the [last velocity command](control.md#control-architecture).
 
 ## Sources
 

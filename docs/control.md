@@ -5,9 +5,8 @@ Czesio is controlled by a neural-network policy trained in simulation. The
 
 ## Motors
 
-The motors are Damiao drives set to MIT mode: DM10010L in the hips, knees and
-waist, DM4340P in the ankles and arms. Each command carries five values: a
-target angle, a target velocity, a stiffness Kp, a damping Kd and a
+The motors are Damiao drives set to MIT mode. Each command carries five
+values: a target angle, a target velocity, a stiffness Kp, a damping Kd and a
 feed-forward torque. The motor turns them into a torque:
 
 τ = Kp · (target angle − angle) + Kd · (target velocity − velocity) +
@@ -44,11 +43,10 @@ computes the spring torque itself.
 Each ankle has two joints, pitch and roll, driven together by two motors
 through rods. The motor angles are therefore not the joint angles. A model of
 the linkage converts the two motor angles into the pitch and roll angles. The
-spring torques of both ankle joints are computed outside the motors, at
-250 Hz, and converted into the torques of the two motors. While the policy
-runs, the ankle motors get only the feed-forward torque, with both gains at
-zero. During the slow move to the default pose, they get target angles like
-the other motors.
+spring torques of both ankle joints are computed outside the motors and
+converted into the torques of the two motors. While the policy runs, the ankle
+motors get only the feed-forward torque, with both gains at zero. During the
+slow move to the default pose, they get target angles like the other motors.
 
 ## Policy
 
@@ -73,9 +71,9 @@ the joint springs, gravity and the contact with the ground.
 
 The velocity command from the gamepad sets the walking velocity. The gamepad
 sends commands at its own pace, unrelated to the policy steps. The last
-command received is kept, and each policy step, every 20 ms, reads it. One
-command can therefore serve several policy steps. When several commands arrive
-within one step, the policy uses only the last.
+command received is kept, and each policy step reads it. One command can
+therefore serve several policy steps. When several commands arrive within one
+step, the policy uses only the last.
 
 The joint angles and velocities come from the motor replies, so they update
 only while commands go out. Joint control uses each target angle five times
@@ -87,8 +85,7 @@ before the next policy step.
 - `roboto_origin/modules/roboparty_deploy/src/inference/robots/rpo`: gains,
   inputs of the walking policy.
 - `roboto_origin/modules/roboparty_train/README.md`: training of the policy.
-- `roboto_origin/modules/roboparty_deploy/src/motors`: motor models,
-  commands used.
+- `roboto_origin/modules/roboparty_deploy/src/motors`: commands used.
 - Damiao DM-J4340P-2EC
   [manual](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf)
   (Chinese): MIT mode, reply contents, states, protections, other modes.
