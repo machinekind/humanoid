@@ -20,7 +20,8 @@ model, inputs, default pose, limits and the order of its joints.
 
 ## Threads
 
-`inference_node` runs the two control loops in two real-time threads. The
+`inference_node` runs the two
+[control loops](control.md#control-architecture) in two real-time threads. The
 policy thread runs the policy with ONNX Runtime on the CPU. The command thread
 runs joint control. It takes the PD gains from `robot.yaml` and sends the
 commands on all four CAN buses at once. It has the higher priority of the two
