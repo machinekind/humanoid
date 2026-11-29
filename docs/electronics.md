@@ -49,7 +49,7 @@ No switch disconnects the pack. To cut all power, unplug the XT60. The board
 has no fuse. Overcurrent protection relies only on the pack's BMS, and its
 limits are not documented.
 
-![Power distribution](electronics-power.svg)
+![Power distribution](images/electronics-power.svg)
 
 *Figure 2. Power distribution.*
 
@@ -78,7 +78,7 @@ must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`. They match any
 CP210x USB-to-UART bridge, the chip the IMU uses. A second CP210x device
 conflicts with the IMU.
 
-![Communication](electronics-communication.svg)
+![Communication](images/electronics-communication.svg)
 
 *Figure 3. Communication.*
 
@@ -101,7 +101,7 @@ from the motor closest to the torso. The waist motor `0x0D` is the exception.
 It is connected to the first motor of the right leg, `0x07`, and shares `CAN1`
 with it. The two ankle motors of each leg are mounted on the lower leg.
 
-![Motors](electronics-motors.svg)
+![Motors](images/electronics-motors.svg)
 
 *Figure 4. Motors, viewed from behind.*
 

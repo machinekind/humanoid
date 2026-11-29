@@ -55,7 +55,7 @@ motors off in any state. A moves the joints slowly to the default pose, and B
 starts or pauses the policy, whenever the motors are on. The robot falls when
 the motors are turned off.
 
-![States of the robot](software-states.svg)
+![States of the robot](images/software-states.svg)
 
 *Figure 1. States of the robot.*
 

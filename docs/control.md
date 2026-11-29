@@ -65,7 +65,7 @@ the motor angles, velocities and torques into joint angles and velocities, and
 the target angles into motor commands. The motion of the robot follows from
 the joint springs, gravity and the contact with the ground.
 
-![Control architecture](control.svg)
+![Control architecture](images/control-architecture.svg)
 
 *Figure 1. Control architecture.*
 
