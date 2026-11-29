@@ -23,9 +23,9 @@ disabled or an error: overvoltage, undervoltage, overcurrent, driver or coil
 overheating, lost communication or overload. An error disables the motor.
 
 Other commands enable the motor, disable it, set its current angle as zero and
-clear an error. A disabled motor gives no torque. The motor disables itself
-when no command arrives within the timeout stored in it. Besides MIT mode, the
-motor offers position, velocity and position-with-torque-limit modes.
+clear an error. A disabled motor gives no torque. When no command arrives
+within the timeout stored in the motor, it disables itself. Besides MIT mode,
+the motor offers position, velocity and position-with-torque-limit modes.
 
 ## Joints
 
@@ -52,15 +52,15 @@ slow move to the default pose, they get target angles like the other motors.
 
 A walking policy sees the angular velocity and the direction of gravity from
 the IMU, the velocity command, the joint angles and velocities, and its own
-previous action, over the last few steps. The policy returns an offset from
-the default pose for each joint, which becomes the target angle. No state
-estimator runs. The policy works directly from the measurements.
+previous action, over the last few steps. For each joint, the policy returns
+an offset from the default pose, which becomes the target angle. Without a
+state estimator, the policy works directly from the measurements.
 
 ## Control architecture
 
-Control runs in two loops. The policy turns the IMU readings and the joint
-angles and velocities into target angles at 50 Hz. Joint control converts
-between the joints and the motors at 250 Hz. It turns the motor angles,
+Control runs in two loops. At 50 Hz, the policy turns the IMU readings and the
+joint angles and velocities into target angles. At 250 Hz, joint control
+converts between the joints and the motors. It turns the motor angles,
 velocities and torques into joint angles and velocities, and the target angles
 into motor commands. The motion of the robot follows from the joint springs,
 gravity and the contact with the ground.
