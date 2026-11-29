@@ -81,11 +81,14 @@ before the next policy step.
 
 ## Sources
 
-- `roboto_origin/modules/roboparty_deploy/src`: joints, control loops.
-- `roboto_origin/modules/roboparty_deploy/src/inference/robots/rpo`: gains,
-  inputs of the walking policy.
-- `roboto_origin/modules/roboparty_train/README.md`: training of the policy.
-- `roboto_origin/modules/roboparty_deploy/src/motors`: commands used.
+- [`roboparty_deploy/src`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src):
+  joints, control loops.
+- [`roboparty_deploy/src/inference/robots/rpo`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo):
+  gains, inputs of the walking policy.
+- [Training guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md):
+  training of the policy.
+- [`roboparty_deploy/src/motors`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/motors):
+  commands used.
 - Damiao DM-J4340P-2EC
   [manual](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf)
   (Chinese): MIT mode, reply contents, states, protections, other modes.
