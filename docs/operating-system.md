@@ -100,6 +100,19 @@ scp -r roboto_origin/modules/roboparty_deploy sunrise@192.168.127.10:
 Skip the ROS 2 Humble installation and the `limits.conf` step. The image
 already has ROS 2 Humble and the real-time limits.
 
+## Use another control computer
+
+[Roboto Origin Runtime](https://github.com/AntonVynohradov/Roboto-Origin-Runtime/tree/0900fafe73df4e77cf58cca8e9c419d990acdbbc)
+runs `roboparty_deploy` with ROS 2 Humble in a Docker container. With it, a
+Raspberry Pi 5, an Orange Pi 5 Plus or a Linux laptop can replace the RDK X5.
+Its setup script installs Docker, the CAN drivers and the real-time limits on
+the host. Walking still needs a real-time kernel on the host. The udev rules
+that name the CAN buses must be adapted to the USB ports of the host, as
+described in [Communication](electronics.md#communication). The container
+builds `roboparty_deploy` from its own repository at `DEPLOY_REF` in `.env`,
+which defaults to the latest revision. The project is unofficial and has not
+yet been tested on the robot.
+
 ## Sources
 
 - [`roboparty_firmware/x5-rdk-gen`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_firmware/x5-rdk-gen):
