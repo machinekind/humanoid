@@ -58,16 +58,14 @@ estimator runs. The policy works directly from the measurements.
 
 ## Control architecture
 
-Control runs in two loops, shown in Figure 1. The policy turns the IMU
-readings and the joint angles and velocities into target angles at 50 Hz.
-Joint control converts between the joints and the motors at 250 Hz. It turns
-the motor angles, velocities and torques into joint angles and velocities, and
-the target angles into motor commands. The motion of the robot follows from
-the joint springs, gravity and the contact with the ground.
+Control runs in two loops. The policy turns the IMU readings and the joint
+angles and velocities into target angles at 50 Hz. Joint control converts
+between the joints and the motors at 250 Hz. It turns the motor angles,
+velocities and torques into joint angles and velocities, and the target angles
+into motor commands. The motion of the robot follows from the joint springs,
+gravity and the contact with the ground.
 
 ![Control architecture](images/control-architecture.svg)
-
-*Figure 1. Control architecture.*
 
 The velocity command from the gamepad sets the walking velocity. The gamepad
 sends commands at its own pace, unrelated to the policy steps. The last
