@@ -1,11 +1,14 @@
 # Czesio documentation
 
-The guides follow the robot from the electronics up to the control policy.
+Czesio is controlled by a neural-network policy trained in simulation. The
+policy runs on an RDK X5, which drives 23 Damiao motors over four CAN buses. To
+bring up a robot, install the operating system first, then start the robot
+software.
 
 | I want to… | Start here |
 | --- | --- |
-| Find the electronics and the free interfaces | [Electronics](electronics.md) |
+| Look up the power paths, the motor buses and the free interfaces | [Electronics](electronics.md) |
 | Install the operating system and the robot software | [Operating system](operating-system.md) |
-| Learn how the robot software runs, which policies it has and how it is operated | [Software](software.md) |
-| Understand how the robot is controlled | [Control](control.md) |
-| Track component replacements, mechanical alterations and faults | [Hardware log](hardware-log.md) |
+| Start and drive the robot, or see which policies it can run | [Software](software.md) |
+| Understand how the policy and the motors move the joints | [Control](control.md) |
+| Record a replaced part, an alteration or a fault | [Hardware log](hardware-log.md) |

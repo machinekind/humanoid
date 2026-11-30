@@ -4,8 +4,9 @@ The robot software is
 [`roboparty_deploy`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy)
 from `roboto_origin`. One process, `inference_node`, runs
 the [control](control.md) of the robot. Its policy is trained with
-`roboparty_train`. `roboparty_deploy` needs a real-time kernel and ROS 2
-Humble, which the [operating system](operating-system.md) provides.
+[`roboparty_train`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md).
+`roboparty_deploy` needs a real-time kernel and ROS 2 Humble, which the
+[operating system](operating-system.md) provides.
 
 ## Components
 
@@ -20,7 +21,8 @@ model, inputs, default pose, limits and the order of its joints.
 
 ## Threads
 
-`inference_node` runs the two control loops in two real-time threads. The
+`inference_node` runs the two
+[control loops](control.md#control-architecture) in two real-time threads. The
 policy thread runs the policy with ONNX Runtime on the CPU. The command thread
 runs joint control. It takes the PD gains from `robot.yaml` and sends the
 commands on all four CAN buses at once. It has the higher priority of the two
@@ -31,11 +33,9 @@ for a sensor.
 
 ## Policies
 
-`roboparty_deploy` contains the policies listed in Table 1. In some of them,
-the LB button switches from walking to a second behaviour. Czesio has no depth
-camera and no elevation map, so it can use the first five.
-
-*Table 1. Policies.*
+`roboparty_deploy` contains seven policies. In some of them, the LB button
+switches from walking to a second behaviour. Czesio has no depth camera and no
+elevation map, so it can use the first five.
 
 | Configuration | Behaviour |
 | --- | --- |
@@ -47,22 +47,34 @@ camera and no elevation map, so it can use the first five.
 | `parkour` | Walking over obstacles. Needs a depth camera. |
 | `attn_enc` | Walking over terrain. Needs an elevation map. |
 
-## Operation
+## Start and drive the robot
 
-`roboparty_deploy/tools/start_robot.sh` starts `inference_node` with the
-selected policy and the gamepad node. The X, A and B buttons move the robot
-between the states in Figure 1. The usual sequence is X, A, B. X turns the
-motors off in any state. A moves the joints slowly to the default pose, and B
-starts or pauses the policy, whenever the motors are on. The robot falls when
-the motors are turned off.
+On the RDK X5, start the robot software with a configuration name from
+[Policies](#policies):
+
+```bash
+~/roboparty_deploy/tools/start_robot.sh --policy default
+```
+
+The
+[script](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/tools/start_robot.sh)
+builds `roboparty_deploy` with colcon. It then starts `inference_node` and the
+gamepad node, `joy_node`, each in its own `screen` session in the background.
+To follow the log of `inference_node`, attach to its session. Ctrl+A, D
+detaches again:
+
+```bash
+screen -r inference_session
+```
+
+The X, A and B buttons move the robot between its states. The usual sequence
+is X, A, B. X turns the motors on, and turns them off again in any state. A
+moves the joints slowly to the default pose, and B starts or pauses the policy,
+whenever the motors are on. The robot falls when the motors are turned off.
 
 ![States of the robot](images/software-states.svg)
 
-*Figure 1. States of the robot.*
-
-Table 2 lists the other gamepad buttons.
-
-*Table 2. Other gamepad buttons.*
+The other gamepad buttons are:
 
 | Button | Action |
 | --- | --- |
@@ -71,6 +83,13 @@ Table 2 lists the other gamepad buttons.
 | RB | Selects the recorded motion in `beyondmimic`. |
 | Right stick, LT, RT | Walking and turning. |
 
+To stop the robot software, end both sessions:
+
+```bash
+screen -S inference_session -X quit
+screen -S joy_session -X quit
+```
+
 ## Safety
 
 The policy thread stops `inference_node` when the robot tilts too far or a
@@ -78,12 +97,3 @@ joint leaves its limits. The command thread stops it when a motor stops
 replying. `inference_node` then turns the motors off, and the robot falls. The
 checks run only while the policy runs. If the commands stop, the robot keeps
 walking on the [last velocity command](control.md#control-architecture).
-
-## Sources
-
-- [Deployment guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/README.md):
-  components, start script, gamepad buttons, policies.
-- [`roboparty_deploy/src`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src):
-  threads, states, safety checks.
-- [Training guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md):
-  training of the policies.

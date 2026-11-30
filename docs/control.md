@@ -5,7 +5,9 @@ Czesio is controlled by a neural-network policy trained in simulation. The
 
 ## Motors
 
-The motors are Damiao drives set to MIT mode. Each command carries five
+The motors are Damiao drives set to
+[MIT mode](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf).
+Each command carries five
 values: a target angle, a target velocity, a stiffness Kp, a damping Kd and a
 feed-forward torque. The motor turns them into a torque:
 
@@ -23,9 +25,9 @@ disabled or an error: overvoltage, undervoltage, overcurrent, driver or coil
 overheating, lost communication or overload. An error disables the motor.
 
 Other commands enable the motor, disable it, set its current angle as zero and
-clear an error. A disabled motor gives no torque. The motor disables itself
-when no command arrives within the timeout stored in it. Besides MIT mode, the
-motor offers position, velocity and position-with-torque-limit modes.
+clear an error. A disabled motor gives no torque. When no command arrives
+within the timeout stored in the motor, it disables itself. Besides MIT mode,
+the motor offers position, velocity and position-with-torque-limit modes.
 
 ## Joints
 
@@ -52,22 +54,20 @@ slow move to the default pose, they get target angles like the other motors.
 
 A walking policy sees the angular velocity and the direction of gravity from
 the IMU, the velocity command, the joint angles and velocities, and its own
-previous action, over the last few steps. The policy returns an offset from
-the default pose for each joint, which becomes the target angle. No state
-estimator runs. The policy works directly from the measurements.
+previous action, over the last few steps. For each joint, the policy returns
+an offset from the default pose, which becomes the target angle. Without a
+state estimator, the policy works directly from the measurements.
 
 ## Control architecture
 
-Control runs in two loops, shown in Figure 1. The policy turns the IMU
-readings and the joint angles and velocities into target angles at 50 Hz.
-Joint control converts between the joints and the motors at 250 Hz. It turns
-the motor angles, velocities and torques into joint angles and velocities, and
-the target angles into motor commands. The motion of the robot follows from
-the joint springs, gravity and the contact with the ground.
+Control runs in two loops. At 50 Hz, the policy turns the IMU readings and the
+joint angles and velocities into target angles. At 250 Hz, joint control
+converts between the joints and the motors. It turns the motor angles,
+velocities and torques into joint angles and velocities, and the target angles
+into motor commands. The motion of the robot follows from the joint springs,
+gravity and the contact with the ground.
 
 ![Control architecture](images/control-architecture.svg)
-
-*Figure 1. Control architecture.*
 
 The velocity command from the gamepad sets the walking velocity. The gamepad
 sends commands at its own pace, unrelated to the policy steps. The last
@@ -78,17 +78,3 @@ step, the policy uses only the last.
 The joint angles and velocities come from the motor replies, so they update
 only while commands go out. Joint control uses each target angle five times
 before the next policy step.
-
-## Sources
-
-- [`roboparty_deploy/src`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src):
-  joints, control loops.
-- [`roboparty_deploy/src/inference/robots/rpo`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo):
-  gains, inputs of the walking policy.
-- [Training guide](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md):
-  training of the policy.
-- [`roboparty_deploy/src/motors`](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/motors):
-  commands used.
-- Damiao DM-J4340P-2EC
-  [manual](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf)
-  (Chinese): MIT mode, reply contents, states, protections, other modes.
