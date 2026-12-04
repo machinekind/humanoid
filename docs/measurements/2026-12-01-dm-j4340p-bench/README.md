@@ -74,3 +74,17 @@ in [Motors](../../motors.md#feedback) to read only the errors from the state.
 The twin reports `0x07` for this motor when it is disabled. The difference
 stays invisible to the robot software, which reads only the errors from the
 byte.
+
+## Friction
+
+Turning the unloaded output at a constant 0.3 rad/s took 0.69 N·m, the same
+within ±7% between −1.4 and +1.4 rad. At 0.5 rad/s it took 0.73–0.79 N·m, in
+both directions and over the whole turn, so the motor has no tight spots.
+Friction grew by about 0.3 N·m for each rad/s. This slope comes from the lag
+at the peak of the faster moves, where the acceleration is zero, and it agrees
+between 1 and 3 rad/s. The two full-turn runs differed by at most 0.02 N·m.
+
+The robot model
+[`rpo.xml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_description/mjcf/rpo.xml),
+which the twin simulates, gives the arm joints a friction of 0.01 N·m and a
+damping of 0.01 N·m·s/rad, about 70 and 30 times less than measured here.
