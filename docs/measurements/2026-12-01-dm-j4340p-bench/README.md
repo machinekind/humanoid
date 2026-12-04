@@ -87,6 +87,8 @@ feedback then read 6.28 rad. The angles in commands and feedback are therefore
 those of the output shaft, in radians, with the gearbox accounted for by the
 motor.
 
+![Angle, torque and temperatures during the full turn](turn.svg)
+
 After the disable command, the first byte of the feedback stayed at `0x17`, as
 it was while the motor was enabled. This is the observation behind the advice
 in [Motors](../../motors.md#feedback) to read only the errors from the state.
