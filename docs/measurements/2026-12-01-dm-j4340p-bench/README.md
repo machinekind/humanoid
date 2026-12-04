@@ -30,6 +30,25 @@ its slow move.
 The angles, velocities and torques below are the ones that the motor reported
 in its feedback.
 
+## The twin and the motor
+
+The twin emulates the motor in
+[`motor.py`](https://github.com/machinekind/humanoid-twin/blob/a38251c33ddeee5d5d37ab02478810b5cc4fd5a7/src/humanoid_twin/devices/damiao/motor.py)
+and answers its frames in
+[`protocol.py`](https://github.com/machinekind/humanoid-twin/blob/a38251c33ddeee5d5d37ab02478810b5cc4fd5a7/src/humanoid_twin/devices/damiao/protocol.py).
+The table sets what the twin assumes against what the motor did. They differ
+in the last two rows.
+
+| The twin assumes | The motor |
+| --- | --- |
+| The frame fields have the ranges that the robot software uses | Holds these ranges in its `PMAX`, `VMAX` and `TMAX` registers |
+| Feedback comes on the motor ID plus `0x10` | Sent it on `0x27` |
+| Every command gets one feedback frame, and so does a status request to a disabled motor | Replied to every command, and to status requests while disabled |
+| Angles are those of the output shaft, in radians | Turned the output once for a target of 2π |
+| The torque follows the MIT law | Reported a torque that agrees with the law |
+| A disabled motor `0x17` reports `0x07` in the state byte | Reported `0x17` |
+| The arm joints have the friction and damping of `rpo.xml` | Has about 70 and 30 times more |
+
 ## Reading the motor
 
 The motor answered status requests with feedback on `0x27`, the ID that
