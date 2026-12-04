@@ -119,12 +119,12 @@ overshot.
 
 The table covers the moves across the 2.8 rad of the range test:
 
-| Peak speed | Move time | Largest lag | Largest torque |
-| --- | --- | --- | --- |
-| 0.5 rad/s | 8.4 s | 0.07 rad | 0.95 N·m |
-| 1 rad/s | 4.2 s | 0.10 rad | 1.1 N·m |
-| 2 rad/s | 2.1 s | 0.17 rad | 1.5 N·m |
-| 3 rad/s | 1.4 s | 0.23 rad | 1.6 N·m |
+| Peak speed | Largest lag | Largest torque |
+| --- | --- | --- |
+| 0.5 rad/s | 0.07 rad | 0.95 N·m |
+| 1 rad/s | 0.10 rad | 1.1 N·m |
+| 2 rad/s | 0.17 rad | 1.5 N·m |
+| 3 rad/s | 0.23 rad | 1.6 N·m |
 
 Most of the lag comes from Kd, which brakes every motion while the target
 velocity is zero. Friction adds the rest. The full turn at 2 rad/s gave the
