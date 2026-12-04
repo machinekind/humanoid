@@ -22,15 +22,9 @@ motor then gives this torque whatever its angle, and working out the torque is
 left to the computer. [Joints](#joints) shows which motors are driven in which
 way.
 
-Each motor replies to every command with its angle, velocity and torque, the
-temperatures of its driver and coil, and its state. The state is enabled,
-disabled or an error: overvoltage, undervoltage, overcurrent, driver or coil
-overheating, lost communication or overload. An error disables the motor.
-
-Other commands enable the motor, disable it, set its current angle as zero and
-clear an error. A disabled motor gives no torque. When no command arrives
-within the timeout stored in the motor, it disables itself. Besides MIT mode,
-the motor offers position, velocity and position-with-torque-limit modes.
+Each motor replies to every command with its angle, velocity and torque, which
+joint control converts to the joints, and with its state. A motor that
+disables itself gives no torque, and its joint goes limp.
 
 ## Joints
 
