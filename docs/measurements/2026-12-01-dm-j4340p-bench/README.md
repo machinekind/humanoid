@@ -113,7 +113,11 @@ damping of 0.01 N·m·s/rad, about 70 and 30 times less than measured here.
 ## Following a moving target
 
 The motor followed the target with a lag that grew with speed, and it never
-overshot. The table covers the moves across the 2.8 rad of the range test:
+overshot.
+
+![Angle, torque and temperatures during the range test](range.svg)
+
+The table covers the moves across the 2.8 rad of the range test:
 
 | Peak speed | Move time | Largest lag | Largest torque |
 | --- | --- | --- | --- |
