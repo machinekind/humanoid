@@ -5,14 +5,11 @@ Czesio is controlled by a neural-network policy trained in simulation. The
 
 ## Motors
 
-The motors are Damiao drives set to
-[MIT mode](https://doc.switch-science.com/media/files/5e033168-99f1-4d2d-b758-e03192a1f071.pdf).
-Each command carries five
-values: a target angle, a target velocity, a stiffness Kp, a damping Kd and a
-feed-forward torque. The motor turns them into a torque:
-
-τ = Kp · (target angle − angle) + Kd · (target velocity − velocity) +
-feed-forward torque
+Each motor closes its own control loop. Its driver measures the angle and the
+velocity and sets the torque by itself, so the computer only sends commands.
+Every command carries a target angle, a target velocity, a stiffness Kp, a
+damping Kd and a feed-forward torque, which the motor turns into a torque by
+the [formula of MIT mode](motors.md#commands).
 
 The values select the behaviour of the motor. With Kp and Kd above zero, the
 motor acts as a spring with a damper around the target angle. With Kp at zero,
