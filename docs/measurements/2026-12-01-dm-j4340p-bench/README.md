@@ -45,3 +45,32 @@ overvoltage limit was 60 V, above the 52 V that Damiao recommends, as
 Register replies arrive on the same ID as feedback. A first attempt at the
 slow test stopped early because the script told the two apart by the third
 data byte, which in feedback is the low byte of the angle.
+
+## Driving the motor
+
+To enable the motor without a jerk, the script followed the enable command at
+once with MIT commands whose target was the measured angle, and raised Kp from
+zero to 20 over two seconds. The output did not move. The
+[robot software](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/src/robot_interface.cpp)
+enables the motors without an MIT command and sends the first one when the
+slow move begins.
+
+The motor then followed its target through every test and reported no error.
+It replied to each of about 44 000 commands, within about 0.25 ms.
+
+The torque in the feedback agreed with the MIT law that the twin applies. In
+95% of the replies, it was within 0.15 N·m of the torque that the law gives
+for the target and the reported angle and velocity, while the torques reached
+1.6 N·m.
+
+A target of 2π turned the output by one full turn, confirmed by eye, and the
+feedback then read 6.28 rad. The angles in commands and feedback are therefore
+those of the output shaft, in radians, with the gearbox accounted for by the
+motor.
+
+After the disable command, the first byte of the feedback stayed at `0x17`, as
+it was while the motor was enabled. This is the observation behind the advice
+in [Motors](../../motors.md#feedback) to read only the errors from the state.
+The twin reports `0x07` for this motor when it is disabled. The difference
+stays invisible to the robot software, which reads only the errors from the
+byte.
