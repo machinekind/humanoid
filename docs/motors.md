@@ -81,3 +81,11 @@ written register takes effect at once but is lost at power-off unless the
 registers are saved to flash. The zero is kept in the motor too, so send set
 zero only to recalibrate a joint. The robot software adds the zero offset of
 the motor from `robot.yaml` on top of it.
+
+An MIT command fits its five values into eight bytes, so each value travels as
+an integer scaled over a fixed range. The
+[robot software](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/motors/src/drivers/dm/dm_motor_driver.cpp)
+scales with the ranges of the model named in `robot.yaml`. The motor scales
+with the ranges in its `PMAX`, `VMAX` and `TMAX` registers. When the two
+disagree, the motor executes other values than were sent. Check these
+registers before driving a new or replaced motor.
