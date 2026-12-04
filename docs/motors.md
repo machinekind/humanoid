@@ -45,3 +45,14 @@ follows it with a dynamic set by the gains, the inertia, the friction and the
 load. With the zero target velocity that the robot sends, Kd brakes every
 motion, so the motor lags further behind a faster target. Without an integral
 term, friction stops the motor slightly short of the target.
+
+## Enabling and errors
+
+A motor gives torque only while it is enabled. Besides MIT commands, it takes
+four commands that carry no values: enable, disable, clear error and set zero,
+which stores the current angle as zero. The motor disables itself when it
+detects an error: overvoltage, undervoltage, overcurrent, driver or coil
+overheating, lost communication or overload. It also disables itself when the
+commands stop for longer than the timeout stored in it, if one is set. Disable
+the motors before your program exits, so that they do not depend on the
+timeout.
