@@ -11,10 +11,16 @@ Every command carries a target angle, a target velocity, a stiffness Kp, a
 damping Kd and a feed-forward torque, which the motor turns into a torque by
 the [formula of MIT mode](motors.md#commands).
 
-The values select the behaviour of the motor. With Kp and Kd above zero, the
-motor acts as a spring with a damper around the target angle. With Kp at zero,
-Kd holds the target velocity. With both gains at zero, the motor gives the
-feed-forward torque alone.
+The robot uses this command in two ways. In the first, it sends a target angle
+with Kp and Kd above zero. The motor then acts as a spring with a damper that
+pulls it towards the target angle, with Kp as the stiffness and Kd as the
+damping. It follows the target with a lag, as [Motors](motors.md#commands)
+explains, and the policy reads back the resulting joint angles and velocities.
+
+In the second, it sends a feed-forward torque with Kp and Kd at zero. The
+motor then gives this torque whatever its angle, and working out the torque is
+left to the computer. [Joints](#joints) shows which motors are driven in which
+way.
 
 Each motor replies to every command with its angle, velocity and torque, the
 temperatures of its driver and coil, and its state. The state is enabled,
