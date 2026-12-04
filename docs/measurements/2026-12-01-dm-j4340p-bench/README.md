@@ -88,3 +88,26 @@ The robot model
 [`rpo.xml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_description/mjcf/rpo.xml),
 which the twin simulates, gives the arm joints a friction of 0.01 N·m and a
 damping of 0.01 N·m·s/rad, about 70 and 30 times less than measured here.
+
+## Following a moving target
+
+The motor followed the target with a lag that grew with speed, and it never
+overshot. The table covers the moves across the 2.8 rad of the range test:
+
+| Peak speed | Move time | Largest lag | Largest torque |
+| --- | --- | --- | --- |
+| 0.5 rad/s | 8.4 s | 0.07 rad | 0.95 N·m |
+| 1 rad/s | 4.2 s | 0.10 rad | 1.1 N·m |
+| 2 rad/s | 2.1 s | 0.17 rad | 1.5 N·m |
+| 3 rad/s | 1.4 s | 0.23 rad | 1.6 N·m |
+
+Most of the lag comes from Kd, which brakes every motion while the target
+velocity is zero. Friction adds the rest. The full turn at 2 rad/s gave the
+same lag and torque as the shorter move, and its two runs differed by
+0.001 rad.
+
+After every move, the motor stopped 0.02–0.04 rad (1.3–2.1°) short of the
+target and held there with 0.6–0.8 N·m, a spring torque too small to overcome
+the friction. The side on which it stops depends on the direction of the
+approach. Over the two full-turn runs, the start angle crept from 0.025 to
+0.084 rad for this reason.
