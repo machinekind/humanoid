@@ -18,3 +18,24 @@ The manuals of the
 [DM-J10010L-2EC](https://f.foxtech.com/manual/DM-J10010L-2EC-V1.0.pdf) and the
 [DM-J4340P-2EC](https://damiao.enactic.ai/en/products/hardware/dm-j4340p-2ec-v1.0/)
 give the full specifications.
+
+## Commands
+
+A Damiao driver has several control modes. The robot uses only MIT mode, named
+after the actuator that Benjamin Katz built at MIT for a small quadruped and
+described in his [thesis](https://dspace.mit.edu/handle/1721.1/118671). Damiao
+made this mode compatible with the commands of that actuator.
+
+An MIT command does not tell the motor where to go. It describes a spring with
+a damper by five values: a target angle, a target velocity, a stiffness Kp, a
+damping Kd and a feed-forward torque. The driver evaluates the spring in its
+own fast loop, from the angle and velocity it measures, and sets the motor
+current to give the torque:
+
+τ = Kp · (target angle − angle) + Kd · (target velocity − velocity) +
+feed-forward torque
+
+The gains decide what the command controls. With Kp and Kd above zero, it
+pulls the motor towards the target angle. With both gains at zero, only the
+feed-forward torque remains, and the motor gives it at any angle.
+[Control](control.md#motors) shows how the robot uses both.
