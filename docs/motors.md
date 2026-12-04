@@ -56,3 +56,18 @@ overheating, lost communication or overload. It also disables itself when the
 commands stop for longer than the timeout stored in it, if one is set. Disable
 the motors before your program exits, so that they do not depend on the
 timeout.
+
+## Feedback
+
+A motor replies to every command with one feedback frame and sends nothing on
+its own. A status request asks for feedback without a command, also from a
+disabled motor. Feedback carries the angle and velocity of the output shaft,
+the torque, the temperatures of the driver and the coil, and the state:
+enabled, disabled or an error. The torque is the one the driver sets through
+the motor current, as the motor has no torque sensor. Neither the supply
+voltage nor the current is reported.
+
+The angle is reported only within ±12.5 rad, about two turns each way, and
+saturates beyond. The state shares a byte with the motor ID. On the arm motors
+`0x10` to `0x17`, this byte looks the same whether the motor is enabled or
+disabled, so read only the errors from their state.
