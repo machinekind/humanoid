@@ -39,3 +39,9 @@ The gains decide what the command controls. With Kp and Kd above zero, it
 pulls the motor towards the target angle. With both gains at zero, only the
 feed-forward torque remains, and the motor gives it at any angle.
 [Control](control.md#motors) shows how the robot uses both.
+
+The target angle is where the motor is pulled, not where it is. The motor
+follows it with a dynamic set by the gains, the inertia, the friction and the
+load. With the zero target velocity that the robot sends, Kd brakes every
+motion, so the motor lags further behind a faster target. Without an integral
+term, friction stops the motor slightly short of the target.
