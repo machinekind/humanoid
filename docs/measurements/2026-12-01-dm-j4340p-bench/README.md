@@ -29,3 +29,19 @@ its slow move.
 
 The angles, velocities and torques below are the ones that the motor reported
 in its feedback.
+
+## Reading the motor
+
+The motor answered status requests with feedback on `0x27`, the ID that
+`robot.yaml` expects, also while it was disabled. Its `PMAX`, `VMAX` and
+`TMAX` registers held 12.5 rad, 20 rad/s and 28 N·m, the ranges that the robot
+software and the twin use for this model.
+
+Two other registers matter for work with this unit. Its timeout register held
+0, so no [timeout](../../motors.md#enabling-and-errors) is set in it. Its
+overvoltage limit was 60 V, above the 52 V that Damiao recommends, as
+[Electronics](../../electronics.md#power) explains.
+
+Register replies arrive on the same ID as feedback. A first attempt at the
+slow test stopped early because the script told the two apart by the third
+data byte, which in feedback is the low byte of the angle.
