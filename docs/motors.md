@@ -71,3 +71,13 @@ The angle is reported only within ±12.5 rad, about two turns each way, and
 saturates beyond. The state shares a byte with the motor ID. On the arm motors
 `0x10` to `0x17`, this byte looks the same whether the motor is enabled or
 disabled, so read only the errors from their state.
+
+## Stored settings
+
+Each motor keeps its settings in numbered registers, which can be read and
+written over CAN. They include the control mode, the IDs, the timeout and the
+protection limits, such as the [overvoltage limit](electronics.md#power). A
+written register takes effect at once but is lost at power-off unless the
+registers are saved to flash. The zero is kept in the motor too, so send set
+zero only to recalibrate a joint. The robot software adds the zero offset of
+the motor from `robot.yaml` on top of it.
