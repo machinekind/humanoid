@@ -89,3 +89,12 @@ scales with the ranges of the model named in `robot.yaml`. The motor scales
 with the ranges in its `PMAX`, `VMAX` and `TMAX` registers. When the two
 disagree, the motor executes other values than were sent. Check these
 registers before driving a new or replaced motor.
+
+## Protocol
+
+The motors use classic CAN at 1 Mbit/s with standard IDs. A motor takes MIT
+commands, enable, disable, clear error and set zero on its own ID. It sends
+feedback on a second ID, stored in the motor, which `robot.yaml` expects at
+the motor ID plus `0x10`. Register reads, register writes and status requests
+go to `0x7FF`, with the motor ID in the data. The [manuals](#models) give the
+layout of each frame.
