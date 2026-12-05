@@ -22,3 +22,11 @@ together, for example after it has run on the robot. Record each update in
 Record every replaced component and mechanical alteration in the
 [hardware log](docs/hardware-log.md): the date, what changed, why, and any
 problems it caused or fixed.
+
+## Record measurements
+
+Record a measurement on the hardware in a dated directory of its own under
+[`docs/measurements`](docs/measurements/README.md). A dated measurement is
+evidence for the setup it records. It does not become a default or a result
+for another unit. Link to it from a guide only where a statement of the guide
+rests on it.
