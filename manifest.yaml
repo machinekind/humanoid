@@ -15,3 +15,7 @@ manifest:
     - name: Roboto-Origin-Runtime
       url: git@github.com:AntonVynohradov/Roboto-Origin-Runtime.git
       revision: 0900faf
+
+    - name: humanoid-twin
+      url: git@github.com:machinekind/humanoid-twin.git
+      revision: a38251c
