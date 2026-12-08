@@ -1,0 +1,91 @@
+"""Serve the origin monitor on loopback. Run with `pixi run repo-monitor`."""
+
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+
+from errors import ReadError
+from monitor import Monitor
+from origins import root_project
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, content, mime):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.end_headers()
+        try:
+            self.wfile.write(content)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def data(self, status, body):
+        self.reply(status, json.dumps(body, ensure_ascii=False).encode(), "application/json")
+
+    def local_request(self):
+        host = self.headers.get("Host", "")
+        port = self.server.server_port
+        origin = self.headers.get("Origin")
+        if host not in {f"127.0.0.1:{port}", f"localhost:{port}"} or (
+            origin and origin != "http://" + host
+        ):
+            self.data(403, {"error": "Use the monitor's local address."})
+            return False
+        return True
+
+    def do_GET(self):
+        if not self.local_request():
+            return
+        target = urlsplit(self.path)
+        if target.path == "/api/state":
+            self.data(200, self.server.monitor.state())
+        else:
+            self.data(404, {"error": "Resource not found."})
+
+    def do_POST(self):
+        if not self.local_request():
+            return
+        if self.path == "/api/refresh":
+            self.data(200, self.server.monitor.state(force=True))
+        else:
+            self.data(404, {"error": "Resource not found."})
+
+    def log_request(self, code="-", size="-"):
+        if str(code) != "200":
+            super().log_request(code, size)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Local HTTP port (0 selects a free port)")
+    args = parser.parse_args()
+    root = root_project()
+    with TemporaryDirectory(prefix="humanoid-origin-") as directory:
+        with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+            monitor = server.monitor = Monitor(Path(directory), root)
+            print(f"http://127.0.0.1:{server.server_port}/api/state", flush=True)
+            monitor.state()
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                if monitor.worker:
+                    monitor.worker.join()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ReadError) as error:
+        sys.exit(str(error))

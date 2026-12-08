@@ -1,11 +1,17 @@
-"""Collect repository snapshots from origin."""
+"""Collect repository snapshots and coordinate background refreshes."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import sys
+from threading import Lock, Thread
+from time import monotonic
 
 from errors import ReadError
 from manifest import dependencies
 from origins import compare_pin, manifest_at, sync_refs
+
+
+INTERVAL = 600
 
 
 def inspect_project(cache, project, refs=None):
@@ -42,3 +48,44 @@ def collect(cache, root):
         jobs.extend(pool.submit(inspect_project, cache, project) for project in projects)
         rows = [job.result() for job in jobs]
     return {"checkedAt": datetime.now(timezone.utc).isoformat(), "repos": rows}
+
+
+class Monitor:
+    def __init__(self, cache, root):
+        self.cache = cache
+        self.root = root
+        self.lock = Lock()
+        self.snapshot = None
+        self.version = 0
+        self.failure = None
+        self.next_read = 0
+        self.worker = None
+
+    def snapshot_at(self, version):
+        with self.lock:
+            return self.snapshot if self.version == version else None
+
+    def state(self, force=False):
+        with self.lock:
+            busy = self.worker is not None and self.worker.is_alive()
+            if not busy and (force or monotonic() >= self.next_read):
+                self.worker = Thread(target=self.refresh, daemon=True)
+                self.worker.start()
+                busy = True
+            return {"snapshot": self.snapshot, "version": self.version, "busy": busy,
+                    "failure": self.failure, "interval": INTERVAL}
+
+    def refresh(self):
+        snapshot, failure = None, None
+        try:
+            snapshot = collect(self.cache, self.root)
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, ReadError) else "Unexpected error while reading repository data."
+            failure = {"message": message, "at": datetime.now(timezone.utc).isoformat()}
+            print(f"Refresh failed ({type(exc).__name__}): {message}", file=sys.stderr, flush=True)
+        with self.lock:
+            if snapshot is not None:
+                self.snapshot = snapshot
+                self.version += 1
+            self.failure = failure
+            self.next_read = monotonic() + INTERVAL

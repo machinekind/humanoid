@@ -10,6 +10,7 @@ from unittest.mock import patch
 import manifest
 import monitor
 import origins
+from errors import ReadError
 
 
 def git(path, *args):
@@ -86,6 +87,19 @@ class Manifest(unittest.TestCase):
     def test_numeric_revision_is_literal(self):
         contents = "manifest: {projects: [{name: dep, url: 'https://github.com/fixture/dep', revision: 0123456}]}"
         self.assertEqual(manifest.dependencies(contents, "root")[0].revision, "0123456")
+
+
+class RemoteFailures(unittest.TestCase):
+    def test_failed_manifest_refresh_preserves_dated_snapshot(self):
+        service = monitor.Monitor(None, None)
+        previous = {"checkedAt": "previous read", "repos": []}
+        with patch.object(monitor, "collect", return_value=previous):
+            service.refresh()
+        with patch.object(monitor, "collect", side_effect=ReadError("origin unavailable")):
+            service.refresh()
+        self.assertIs(service.snapshot_at(1), previous)
+        self.assertIsNone(service.snapshot_at(0))
+        self.assertEqual(service.failure["message"], "origin unavailable")
 
 
 if __name__ == "__main__":
