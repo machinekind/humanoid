@@ -108,7 +108,7 @@ in Chinese, shows the chain of every limb.
 
 ![Motors](images/electronics-motors.svg)
 
-*Motors, viewed from behind.*
+*Motors, viewed from the front.*
 
 ## Free interfaces
 
