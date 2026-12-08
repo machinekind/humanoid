@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>humanoid · Repository monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/views.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="shell mast">
+      <div class="project">
+        <a id="project" class="wordmark" href="#repositories">humanoid</a>
+      </div>
+      <button id="refresh" type="button" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 5v5h-5M4 19v-5h5"/>
+          <path d="M5.2 9a7.3 7.3 0 0 1 12-3L20 9M4 15l2.8 3a7.3 7.3 0 0 0 12-3"/>
+        </svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </header>
+  <main id="content" class="shell" tabindex="-1">
+    <div id="notice" role="status" hidden></div>
+    <div id="view"><p class="empty" role="status">Fetching the manifest from origin…</p></div>
+    <noscript>Enable JavaScript to browse repositories.</noscript>
+  </main>
+</body>
+</html>

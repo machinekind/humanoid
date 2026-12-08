@@ -13,6 +13,18 @@ from monitor import Monitor
 from origins import root_project
 
 
+STATIC = Path(__file__).with_name("static")
+# Keys are public URLs. Serve only the assets shipped with the monitor.
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/style.css": ("style.css", "text/css"),
+    "/views.css": ("views.css", "text/css"),
+}
+for module in ("app", "ui", "repositories"):
+    asset = f"{module}.js"
+    ASSETS["/" + asset] = (asset, "text/javascript")
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, content, mime):
         self.send_response(status)
@@ -47,7 +59,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request():
             return
         target = urlsplit(self.path)
-        if target.path == "/api/state":
+        if target.path in ASSETS:
+            filename, mime = ASSETS[target.path]
+            self.reply(200, (STATIC / filename).read_bytes(), mime)
+        elif target.path == "/api/state":
             self.data(200, self.server.monitor.state())
         else:
             self.data(404, {"error": "Resource not found."})
@@ -73,7 +88,7 @@ def main():
     with TemporaryDirectory(prefix="humanoid-origin-") as directory:
         with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
             monitor = server.monitor = Monitor(Path(directory), root)
-            print(f"http://127.0.0.1:{server.server_port}/api/state", flush=True)
+            print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             monitor.state()
             try:
                 server.serve_forever()
