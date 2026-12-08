@@ -91,12 +91,14 @@ the hips, the knees and the waist. The smaller and weaker DM-J4340P-2EC drives
 the ankles and the arms. The software encodes commands differently for each
 model, so `robot.yaml` names the model of every motor.
 
-| Bus | Limb | DM-J10010L-2EC | DM-J4340P-2EC |
-| --- | --- | --- | --- |
-| `CAN0` | Left leg | `0x01`–`0x04` | `0x05`–`0x06` |
-| `CAN1` | Right leg, waist | `0x07`–`0x0A`, `0x0D` | `0x0B`–`0x0C` |
-| `CAN2` | Left arm | — | `0x0E`–`0x12` |
-| `CAN3` | Right arm | — | `0x13`–`0x17` |
+Each of Czesio's four limbs has its own tape color.
+
+| Bus | Tape at board | Limb | DM-J10010L-2EC | DM-J4340P-2EC |
+| --- | --- | --- | --- | --- |
+| `CAN0` | White | Left leg | `0x01`–`0x04` | `0x05`–`0x06` |
+| `CAN1` | Yellow | Right leg, waist | `0x07`–`0x0A`, `0x0D` | `0x0B`–`0x0C` |
+| `CAN2` | Red | Left arm | — | `0x0E`–`0x12` |
+| `CAN3` | Blue | Right arm | — | `0x13`–`0x17` |
 
 Each limb has its own CAN bus. On each bus, the motors are connected in a
 daisy chain. It starts at the board and runs outwards from the motor closest to
@@ -108,7 +110,8 @@ in Chinese, shows the chain of every limb.
 
 ![Motors](images/electronics-motors.svg)
 
-*Motors, viewed from the front.*
+*Motors, viewed from the front. Line colors match the tape on Czesio's harnesses
+at the RBE_Board.*
 
 ## Free interfaces
 

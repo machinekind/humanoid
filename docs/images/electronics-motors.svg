@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="340" height="600" viewBox="110 30 340 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
   <title>Motor layout and CAN buses, front view</title>
+  <desc>On Czesio, white tape marks the left leg harness (CAN0), yellow the right
+    leg and waist (CAN1), red the left arm (CAN2) and blue the right arm (CAN3).</desc>
   <style>
-    .wire { fill: none; stroke: #24292f; stroke-width: 2; }
     .body { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
     .box { fill: #f6f8fa; stroke: #24292f; stroke-width: 1.5; }
     .m1 { fill: #57606a; stroke: #24292f; stroke-width: 1.5; }
@@ -11,7 +12,6 @@
     .t1 { fill: #ffffff; }
     .detail { fill: #57606a; font-size: 12px; }
     @media (prefers-color-scheme: dark) {
-      .wire { stroke: #e6edf3; }
       .body { fill: #161b22; stroke: #30363d; }
       .box { fill: #161b22; stroke: #e6edf3; }
       .m1 { fill: #c9d1d9; stroke: #e6edf3; }
@@ -38,12 +38,22 @@
   <rect class="body" x="206" y="558" width="68" height="16" rx="6"/>
   <rect class="body" x="286" y="558" width="68" height="16" rx="6"/>
 
-  <!-- CAN chains -->
-  <polyline class="wire" points="250,156 250,168 240,168 240,473"/>
-  <polyline class="wire" points="310,156 310,168 320,168 320,473"/>
-  <polyline class="wire" points="280,192 280,222 240,222"/>
-  <polyline class="wire" points="250,84 250,62 168,62 168,255"/>
-  <polyline class="wire" points="310,84 310,62 392,62 392,255"/>
+  <!-- Outline the chains so the light tape colors remain visible. -->
+  <g fill="none" stroke-width="3" stroke-linejoin="round">
+    <g stroke="#57606a" stroke-width="4.5">
+      <polyline id="can0" points="310,156 310,168 320,168 320,473"/>
+      <g id="can1">
+        <polyline points="250,156 250,168 240,168 240,473"/>
+        <polyline points="280,192 280,222 240,222"/>
+      </g>
+      <polyline id="can2" points="310,84 310,62 392,62 392,255"/>
+      <polyline id="can3" points="250,84 250,62 168,62 168,255"/>
+    </g>
+    <use href="#can0" stroke="#ffffff"/>
+    <use href="#can1" stroke="#f5d529"/>
+    <use href="#can2" stroke="#ed4036"/>
+    <use href="#can3" stroke="#2867de"/>
+  </g>
 
   <rect class="box" x="226" y="84" width="108" height="72" rx="6"/>
   <text x="250" y="103" text-anchor="middle" class="detail">CAN3</text>
