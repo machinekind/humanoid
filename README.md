@@ -22,9 +22,13 @@ working one can be found when an update causes problems.
 ## Repository monitor
 
 The monitor reads `manifest.yaml` from the default branch on `origin` and
-compares each pin with the dependency's remote default branch.
+compares each pin with the dependency's remote default branch. You can also
+browse the dependency graph, commit graphs and open pull requests across
+repositories.
 
 Start the monitor with `pixi run repo-monitor`.
+To list pull requests from private repositories, authenticate `gh` on the
+server or set `GH_TOKEN` there with read access to pull requests.
 
 ## Licence
 

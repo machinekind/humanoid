@@ -7,6 +7,7 @@ from threading import Lock, Thread
 from time import monotonic
 
 from errors import ReadError
+from github import github_token, open_pulls
 from manifest import dependencies
 from origins import compare_pin, manifest_at, sync_refs
 
@@ -14,15 +15,15 @@ from origins import compare_pin, manifest_at, sync_refs
 INTERVAL = 600
 
 
-def inspect_project(cache, project, refs=None):
+def inspect_project(cache, project, token, refs=None):
     row = {
         "name": project.name, "revision": project.revision, "slug": None,
-        "gitError": None, "pinError": None,
+        "gitError": None, "pinError": None, "prError": None, "pulls": None,
     }
     try:
         slug = project.slug
     except ReadError as exc:
-        row["gitError"] = str(exc)
+        row.update(gitError=str(exc), prError=str(exc))
         return row
 
     row["slug"] = slug
@@ -37,15 +38,20 @@ def inspect_project(cache, project, refs=None):
         except ReadError as exc:
             row["pinError"] = str(exc)
 
+    try:
+        row["pulls"] = open_pulls(slug, token)
+    except ReadError as exc:
+        row["prError"] = str(exc)
     return row
 
 
 def collect(cache, root):
     refs = sync_refs(cache, root)
     projects = dependencies(manifest_at(cache, root, refs["head"]), root.name)
+    token = github_token()
     with ThreadPoolExecutor(max_workers=5) as pool:
-        jobs = [pool.submit(inspect_project, cache, root, refs)]
-        jobs.extend(pool.submit(inspect_project, cache, project) for project in projects)
+        jobs = [pool.submit(inspect_project, cache, root, token, refs)]
+        jobs.extend(pool.submit(inspect_project, cache, project, token) for project in projects)
         rows = [job.result() for job in jobs]
     return {"checkedAt": datetime.now(timezone.utc).isoformat(), "repos": rows}
 

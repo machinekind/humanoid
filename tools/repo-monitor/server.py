@@ -20,7 +20,7 @@ ASSETS = {
     "/style.css": ("style.css", "text/css"),
     "/views.css": ("views.css", "text/css"),
 }
-for module in ("app", "ui", "repositories", "history", "graph"):
+for module in ("app", "ui", "repositories", "history", "graph", "pulls"):
     asset = f"{module}.js"
     ASSETS["/" + asset] = (asset, "text/javascript")
 

@@ -1,4 +1,5 @@
 import {showHistory} from "./history.js";
+import {pullTotal, showPulls} from "./pulls.js";
 import {showRepositories} from "./repositories.js";
 import {el, link, timeElement} from "./ui.js";
 
@@ -12,7 +13,7 @@ let timer;
 function render() {
   const [name, query] = location.hash.slice(1).split("?");
   const params = new URLSearchParams(query);
-  const section = name === "history" ? name : "repositories";
+  const section = name === "pr" || name === "history" ? name : "repositories";
   for (const item of document.querySelectorAll(".nav a")) {
     if (item.hash === "#" + section) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -32,6 +33,8 @@ function render() {
   }
   if (name === "history") {
     showHistory(view, {repos, repo: selected || repos[0], params, version: state.version}, sync);
+  } else if (name === "pr") {
+    showPulls(view, repos, selected);
   } else {
     showRepositories(view, repos, name === "map");
   }
@@ -41,6 +44,12 @@ function updateHeader(disconnected) {
   const snapshot = state?.snapshot;
   if (snapshot) {
     document.getElementById("project").textContent = snapshot.repos[0].name;
+    const nav = document.getElementById("nav-pulls");
+    const count = nav.querySelector(".count");
+    count.textContent = pullTotal(snapshot.repos);
+    count.hidden = false;
+    nav.title = snapshot.repos.some((repo) => repo.prError)
+      ? "Partial list. Pull request data is unavailable for some repositories." : "Open pull requests";
   }
   refreshButton.disabled = Boolean(state?.busy) && !disconnected;
   refreshButton.classList.toggle("busy", refreshButton.disabled);

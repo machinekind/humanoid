@@ -1,12 +1,16 @@
 """Regression tests for the origin-only baseline and incomplete remote reads."""
 
+import io
+import json
 import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
+import github
 import manifest
 import monitor
 import origins
@@ -65,6 +69,8 @@ class OriginHistory(unittest.TestCase):
             "GIT_AUTHOR_NAME": "Fixture", "GIT_COMMITTER_NAME": "Fixture",
             "GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_EMAIL": "test@example.invalid",
         }))
+        self.enterContext(patch.object(monitor, "github_token", return_value=None))
+        self.enterContext(patch.object(monitor, "open_pulls", return_value=[]))
         self.dep, self.pin, self.head = divergent_dependency(remotes)
         self.checkout, self.manifest_commit = stale_checkout(path, remotes, self.pin)
         self.cache = path / "cache"
@@ -109,6 +115,28 @@ class Manifest(unittest.TestCase):
 
 
 class RemoteFailures(unittest.TestCase):
+    def test_paged_pr_result_is_complete_or_unknown(self):
+        def page(number, more):
+            item = {"number": number, "title": "PR", "draft": False, "updated_at": "2020-01-01T00:00:00Z",
+                    "user": None, "head": {"label": "fixture:topic", "sha": "abc", "ref": "topic",
+                                          "repo": {"full_name": "fixture/root"}}, "base": {"ref": "main"}}
+            response = io.BytesIO(json.dumps([item]).encode())
+            response.headers = {"Link": '<next>; rel="next"'} if more else {}
+            return response
+
+        with patch.object(github, "urlopen", side_effect=[page(2, True), page(1, False)]) as fetch:
+            pulls = github.open_pulls("fixture/root", None)
+            self.assertEqual([pr["number"] for pr in pulls], [2, 1])
+            self.assertEqual((pulls[0]["headSha"], pulls[0]["originBranch"]), ("abc", "topic"))
+            self.assertIn("page=2", fetch.call_args.args[0].full_url)
+
+        denied = HTTPError("", 403, "", {"X-RateLimit-Remaining": "0"}, None)
+        root = manifest.Project("root", "https://github.com/fixture/root")
+        with patch.object(github, "urlopen", side_effect=[page(2, True), denied]):
+            row = monitor.inspect_project(None, root, None, {"head": "abc"})
+        self.assertIsNone(row["pulls"])
+        self.assertIn("limit", row["prError"])
+
     def test_failed_manifest_refresh_preserves_dated_snapshot(self):
         service = monitor.Monitor(None, None)
         previous = {"checkedAt": "previous read", "repos": []}

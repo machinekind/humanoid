@@ -35,6 +35,13 @@ function commitLabels(repo, commits) {
   for (const [branch, sha] of Object.entries(repo.branches)) {
     labels.get(sha)?.push(el("span", "ref mono", "origin/" + branch));
   }
+  for (const pr of repo.pulls || []) {
+    const badges = labels.get(pr.headSha);
+    if (!badges) continue;
+    const badge = link("PR #" + pr.number, githubUrl(repo) + "/pull/" + pr.number, "ref pr-ref mono");
+    badge.title = pr.title + " → " + pr.target;
+    badges.push(badge);
+  }
   return labels;
 }
 

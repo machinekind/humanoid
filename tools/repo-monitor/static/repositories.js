@@ -1,5 +1,5 @@
 import {
-  commitLink, dataTable, el, githubUrl, header, historyRoute, link, pinLabel,
+  commitLink, dataTable, el, githubUrl, header, historyRoute, link, pinLabel, route,
 } from "./ui.js";
 
 function difference(repo, interactive = false) {
@@ -31,6 +31,15 @@ function graphLink(repo, text, classes) {
   return node;
 }
 
+function pullCount(repo) {
+  if (repo.pulls?.length === 0) return el("span", "pr-count mono", "0");
+  const count = repo.pulls === null ? "Unavailable" : String(repo.pulls.length);
+  const classes = repo.pulls === null ? "unknown" : "pr-count mono";
+  const node = link(count, route("pr", {repo: repo.name}), classes);
+  node.title = repo.prError || ("Pull requests · " + repo.name);
+  return node;
+}
+
 function labeledCell(label, content) {
   const cell = el("td", "", content);
   cell.dataset.label = label;
@@ -51,6 +60,7 @@ function repositoryRow(repo) {
     labeledCell("Pin", pin),
     labeledCell("HEAD", head),
     el("td", "", repo.revision === null ? "—" : difference(repo, true)),
+    labeledCell("PR", pullCount(repo)),
   );
 }
 
@@ -75,7 +85,7 @@ export function showRepositories(view, repos, map) {
     githubUrl(root) + "/blob/" + root.head + "/manifest.yaml", "source-link mono");
   const controls = el("div", "switch", link("Table", "#repositories"), link("Dependency graph", "#map"));
   controls.children[map ? 1 : 0].setAttribute("aria-current", "true");
-  const columns = ["Repository", "Origin branch", "Manifest pin", "Origin HEAD", "Difference"];
+  const columns = ["Repository", "Origin branch", "Manifest pin", "Origin HEAD", "Difference", "Open PRs"];
   const content = map ? dependencyMap(repos) : dataTable("Repository revisions", columns, "repo-table", repos.map(repositoryRow));
   view.replaceChildren(header("Repositories", manifest, controls), content);
   for (const repo of repos) {
