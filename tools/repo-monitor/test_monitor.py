@@ -11,6 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import github
+import git_remote
 import manifest
 import monitor
 import origins
@@ -106,6 +107,31 @@ class OriginHistory(unittest.TestCase):
         self.assertNotEqual(first["commits"][0]["sha"], second["commits"][0]["sha"])
         previous = origins.history(self.cache, self.row, "head", 0)["commits"]
         self.assertEqual(previous[0]["sha"], self.head)
+
+    def test_fetch_recovers_when_ssh_drops_after_head_lookup(self):
+        project = manifest.Project("dep", "git@github.com:fixture/dep.git", self.pin)
+        real_git = git_remote.git
+
+        def drop_ssh_fetch(directory, *args, error):
+            standard_ssh = f"remote.origin.url={project.url}" in args and not any(" -p 443 " in arg for arg in args)
+            if "fetch" in args and standard_ssh:
+                raise ReadError(error)
+            return real_git(directory, *args, error=error)
+
+        for https_access in (True, False):
+            with self.subTest(https_access=https_access):
+                head = commit(self.dep, "advance origin")
+                https_root = self.dep.parent if https_access else self.cache / "inaccessible"
+                rewrites = {
+                    "GIT_CONFIG_COUNT": "2",
+                    "GIT_CONFIG_KEY_0": f"url.{https_root.as_uri()}/.insteadOf",
+                    "GIT_CONFIG_KEY_1": f"url.{self.dep.parent.as_uri()}/.insteadOf",
+                    "GIT_CONFIG_VALUE_1": "git@github.com:fixture/",
+                }
+                with patch.dict(os.environ, rewrites), patch.object(git_remote, "git", side_effect=drop_ssh_fetch):
+                    row = monitor.inspect_project(self.cache, project, None)
+                self.assertIsNone(row["gitError"])
+                self.assertEqual((row["head"], row["pinSha"]), (head, self.pin))
 
 
 class Manifest(unittest.TestCase):

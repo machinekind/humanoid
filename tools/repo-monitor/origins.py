@@ -2,35 +2,16 @@
 
 from hashlib import sha256
 from itertools import batched
-import os
 from pathlib import Path
 import re
-import subprocess
 
 from errors import ReadError
+from git_remote import git, read_origin
 from manifest import Project, github_slug
 
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE_SIZE = 40
-# A Git hook can pass its working repository to a child process.
-REPOSITORY_ENV = {
-    "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
-    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_SHALLOW_FILE", "GIT_NAMESPACE", "GIT_CONFIG",
-}
-
-
-def git(directory, *args, error):
-    env = {key: value for key, value in os.environ.items() if key not in REPOSITORY_ENV}
-    env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1")
-    try:
-        result = subprocess.run(
-            ["git", "-C", str(directory), *args], capture_output=True,
-            env=env, stdin=subprocess.DEVNULL, start_new_session=True, timeout=90, check=True,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise ReadError(error) from exc
-    return result.stdout.decode("utf-8", errors="replace")
 
 
 def root_project():
@@ -44,20 +25,9 @@ def _repo_directory(cache, slug, name):
     return cache / slug / sha256(name.encode()).hexdigest()
 
 
-def _advertised_head(directory, url):
-    git(directory, "config", "remote.origin.url", url, error="Could not set the origin URL.")
-    return git(directory, "ls-remote", "--symref", "origin", "HEAD",
-               error="Could not read HEAD from origin. Check Git access.")
-
-
 def _default_branch(directory, project):
-    try:
-        advertised = _advertised_head(directory, project.url)
-    except ReadError:
-        # Public dependencies declared with SSH URLs may still be readable over HTTPS.
-        if project.url.startswith("https://"):
-            raise
-        advertised = _advertised_head(directory, f"https://github.com/{project.slug}.git")
+    advertised = read_origin(directory, project, "ls-remote", "--symref", "origin", "HEAD",
+                             error="Could not read HEAD from origin. Check Git access.")
     match = re.search(r"^ref: refs/heads/(.+)\tHEAD$", advertised, re.MULTILINE)
     if not match:
         raise ReadError("Origin has no default branch.")
@@ -70,10 +40,10 @@ def sync_refs(cache, project):
     if not (directory / "HEAD").exists():
         git(directory, "init", "--bare", "--quiet", error="Could not create the Git cache.")
     branch = _default_branch(directory, project)
-    git(directory, "fetch", "--atomic", "--prune", "--no-tags",
-        "--filter=tree:0" if project.revision else "--filter=blob:none", "origin",
-        "+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*",
-        error="Could not fetch history from origin.")
+    read_origin(directory, project, "fetch", "--atomic", "--prune", "--no-tags",
+                "--filter=tree:0" if project.revision else "--filter=blob:none", "origin",
+                "+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*",
+                error="Could not fetch history from origin.")
     refs = git(directory, "for-each-ref", "--format=%(refname:strip=3)%09%(objectname)%09%(symref)",
                "refs/remotes/origin", error="Could not read the branches on origin.")
     branches = {}
@@ -88,8 +58,8 @@ def sync_refs(cache, project):
 
 def manifest_at(cache, project, commit):
     directory = _repo_directory(cache, project.slug, project.name)
-    return git(directory, "show", commit + ":manifest.yaml",
-               error="Could not read manifest.yaml at the selected commit on origin.")
+    return read_origin(directory, project, "show", commit + ":manifest.yaml",
+                       error="Could not read manifest.yaml at the selected commit on origin.")
 
 
 def _pin_ref(revision, refs):
@@ -114,7 +84,7 @@ def compare_pin(cache, project, refs):
         # A manifest can keep a full SHA after its branch or tag is deleted.
         if not re.fullmatch(r"[a-fA-F0-9]{40}", ref):
             raise
-        git(directory, "fetch", "--no-tags", "--filter=tree:0", "origin", ref, error=message)
+        read_origin(directory, project, "fetch", "--no-tags", "--filter=tree:0", "origin", ref, error=message)
         pin = git(directory, *verify, error=message).strip()
     counts = git(directory, "rev-list", "--left-right", "--count", pin + "..." + refs["head"],
                  error="Could not compare the pinned revision with HEAD.")
