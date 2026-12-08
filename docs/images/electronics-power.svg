@@ -1,13 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="740" height="587" viewBox="0 0 740 587" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="580" viewBox="-10 -5 740 580" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>RBE_Board V2.0 power distribution</title>
   <style>
     .wire { fill: none; stroke: #24292f; stroke-width: 2; }
     .box { fill: #f6f8fa; stroke: #24292f; stroke-width: 1.5; }
     .board { fill: none; stroke: #57606a; stroke-width: 1.5; stroke-dasharray: 6 4; }
     .dot, .pin { fill: #24292f; }
-    .contact { fill: #ffffff; stroke: #24292f; stroke-width: 1.5; }
     .rail48 { stroke: #cf222e; stroke-width: 6; stroke-linecap: butt; }
     .rail5 { stroke: #0969da; stroke-width: 6; stroke-linecap: butt; }
     text { fill: #24292f; }
+    .name { font-weight: bold; }
     .label48 { fill: #cf222e; font-weight: bold; }
     .label5 { fill: #0969da; font-weight: bold; }
     .detail { fill: #57606a; font-size: 12px; }
@@ -16,7 +17,6 @@
       .box { fill: #161b22; stroke: #e6edf3; }
       .board { stroke: #8b949e; }
       .dot, .pin { fill: #e6edf3; }
-      .contact { fill: #0d1117; stroke: #e6edf3; }
       .rail48 { stroke: #ff7b72; }
       .rail5 { stroke: #58a6ff; }
       text { fill: #e6edf3; }
@@ -26,12 +26,11 @@
     }
   </style>
 
-  <g transform="translate(10,5)">
-  <rect class="board" x="190" y="80" width="340" height="463" rx="8"/>
-  <polyline class="wire" points="290,218 155,218 155,226"/>
-  <polyline class="wire" points="155,260 155,268 290,268"/>
-  <polyline class="wire" points="430,218 565,218 565,226"/>
-  <polyline class="wire" points="565,260 565,268 430,268"/>
+  <rect class="board" x="190" y="80" width="340" height="463" rx="12"/>
+  <polyline class="wire" points="290,218 155,218 155,228"/>
+  <polyline class="wire" points="155,257 155,266 290,266"/>
+  <polyline class="wire" points="430,218 565,218 565,228"/>
+  <polyline class="wire" points="565,257 565,266 430,266"/>
   <line class="wire" x1="290" y1="54" x2="290" y2="100"/>
   <line class="wire" x1="240" y1="32" x2="140" y2="32"/>
   <line class="wire" x1="290" y1="135" x2="105" y2="135"/>
@@ -39,82 +38,79 @@
   <polyline class="wire" points="530,126 470,126 470,144 530,144"/>
   <line class="wire" x1="290" y1="189" x2="310" y2="189"/>
   <line class="wire" x1="410" y1="189" x2="430" y2="189"/>
-  <line class="wire" x1="290" y1="297" x2="105" y2="297"/>
+  <line class="wire" x1="290" y1="297" x2="190" y2="297"/>
   <line class="wire" x1="290" y1="351" x2="105" y2="351"/>
   <line class="wire" x1="290" y1="405" x2="105" y2="405"/>
   <line class="wire" x1="290" y1="459" x2="105" y2="459"/>
-  <line class="wire" x1="290" y1="513" x2="190" y2="513"/>
-  <line class="wire" x1="430" y1="297" x2="615" y2="297"/>
+  <line class="wire" x1="290" y1="513" x2="105" y2="513"/>
+  <line class="wire" x1="430" y1="513" x2="615" y2="513"/>
   <line class="rail48" x1="290" y1="100" x2="290" y2="219"/>
-  <line class="rail48" x1="290" y1="267" x2="290" y2="514"/>
+  <line class="rail48" x1="290" y1="266" x2="290" y2="513"/>
   <line class="rail5" x1="430" y1="100" x2="430" y2="219"/>
-  <line class="rail5" x1="430" y1="267" x2="430" y2="513"/>
+  <line class="rail5" x1="430" y1="266" x2="430" y2="513"/>
   <text x="300" y="114" class="label48">48 V</text>
-  <text x="440" y="114" class="label5">5 V</text>
-  <circle class="contact" cx="155" cy="230" r="3.5"/>
-  <line class="wire" x1="153" y1="253" x2="141" y2="232"/>
-  <circle class="contact" cx="155" cy="256" r="3.5"/>
+  <text x="440" y="114" class="label5">5 V out</text>
+
+  <circle class="dot" cx="155" cy="228" r="3"/>
+  <line class="wire" x1="155" y1="257" x2="143" y2="235"/>
+  <circle class="dot" cx="155" cy="257" r="3"/>
   <rect class="pin" x="186" y="214" width="8" height="8"/>
-  <rect class="pin" x="186" y="264" width="8" height="8"/>
+  <rect class="pin" x="186" y="262" width="8" height="8"/>
   <text x="135" y="248" text-anchor="end">Emergency stop</text>
-  <circle class="contact" cx="565" cy="230" r="3.5"/>
-  <line class="wire" x1="563" y1="253" x2="551" y2="232"/>
-  <circle class="contact" cx="565" cy="256" r="3.5"/>
+  <circle class="dot" cx="565" cy="228" r="3"/>
+  <line class="wire" x1="565" y1="257" x2="553" y2="235"/>
+  <circle class="dot" cx="565" cy="257" r="3"/>
   <rect class="pin" x="526" y="214" width="8" height="8"/>
-  <rect class="pin" x="526" y="264" width="8" height="8"/>
+  <rect class="pin" x="526" y="262" width="8" height="8"/>
   <text x="580" y="248">Power switch</text>
+
   <rect class="box" x="240" y="10" width="100" height="44" rx="6"/>
-  <text x="290" y="29" text-anchor="middle">Battery</text>
+  <text x="290" y="29" text-anchor="middle" class="name">Battery</text>
   <text x="290" y="45" text-anchor="middle" class="detail">48 V, 15 Ah</text>
   <rect class="pin" x="286" y="76" width="8" height="8"/>
   <text x="300" y="72" class="detail">XT60</text>
   <rect class="pin" x="136" y="28" width="8" height="8"/>
   <text x="190" y="24" text-anchor="middle" class="detail">GX16, charging</text>
-  <circle class="dot" cx="290" cy="135" r="4.5"/>
+  <circle class="dot" cx="290" cy="135" r="3.5"/>
   <rect class="pin" x="186" y="131" width="8" height="8"/>
   <text x="180" y="127" text-anchor="end" class="detail">GH1.25</text>
   <rect class="box" x="5" y="113" width="100" height="44" rx="6"/>
-  <text x="55" y="140" text-anchor="middle">Voltmeter</text>
-  <circle class="dot" cx="430" cy="135" r="4.5"/>
-  <circle class="dot" cx="470" cy="135" r="4.5"/>
+  <text x="55" y="140" text-anchor="middle" class="name">Voltmeter</text>
+  <circle class="dot" cx="470" cy="135" r="3.5"/>
   <rect class="pin" x="526" y="122" width="8" height="8"/>
   <rect class="pin" x="526" y="140" width="8" height="8"/>
   <text x="540" y="120" class="detail">GH1.25, free</text>
-  <circle class="dot" cx="290" cy="189" r="4.5"/>
+  <circle class="dot" cx="290" cy="189" r="3.5"/>
   <rect class="box" x="310" y="159" width="100" height="60" rx="6"/>
-  <text x="360" y="178" text-anchor="middle">LM5148</text>
+  <text x="360" y="178" text-anchor="middle" class="name">LM5148</text>
   <text x="360" y="194" text-anchor="middle" class="detail">48 V → 5 V</text>
   <text x="360" y="210" text-anchor="middle" class="detail">up to 8 A</text>
-  <circle class="dot" cx="430" cy="189" r="4.5"/>
-  <circle class="dot" cx="290" cy="297" r="4.5"/>
+  <circle class="dot" cx="430" cy="189" r="3.5"/>
+
   <rect class="pin" x="186" y="293" width="8" height="8"/>
-  <text x="180" y="289" text-anchor="end" class="detail">XT30 (2+2)</text>
-  <rect class="box" x="5" y="275" width="100" height="44" rx="6"/>
-  <text x="55" y="302" text-anchor="middle">Left leg</text>
-  <circle class="dot" cx="290" cy="351" r="4.5"/>
+  <text x="180" y="289" text-anchor="end" class="detail">XT30, free</text>
   <rect class="pin" x="186" y="347" width="8" height="8"/>
   <text x="180" y="343" text-anchor="end" class="detail">XT30 (2+2)</text>
   <rect class="box" x="5" y="329" width="100" height="44" rx="6"/>
-  <text x="55" y="348" text-anchor="middle">Right leg</text>
-  <text x="55" y="364" text-anchor="middle" class="detail">with waist</text>
-  <circle class="dot" cx="290" cy="405" r="4.5"/>
+  <text x="55" y="356" text-anchor="middle" class="name">Left leg</text>
   <rect class="pin" x="186" y="401" width="8" height="8"/>
   <text x="180" y="397" text-anchor="end" class="detail">XT30 (2+2)</text>
   <rect class="box" x="5" y="383" width="100" height="44" rx="6"/>
-  <text x="55" y="410" text-anchor="middle">Left arm</text>
-  <circle class="dot" cx="290" cy="459" r="4.5"/>
+  <text x="55" y="402" text-anchor="middle" class="name">Right leg</text>
+  <text x="55" y="418" text-anchor="middle" class="detail">with waist</text>
   <rect class="pin" x="186" y="455" width="8" height="8"/>
   <text x="180" y="451" text-anchor="end" class="detail">XT30 (2+2)</text>
   <rect class="box" x="5" y="437" width="100" height="44" rx="6"/>
-  <text x="55" y="464" text-anchor="middle">Right arm</text>
+  <text x="55" y="464" text-anchor="middle" class="name">Left arm</text>
   <rect class="pin" x="186" y="509" width="8" height="8"/>
-  <text x="180" y="505" text-anchor="end" class="detail">XT30, free</text>
-  <circle class="dot" cx="430" cy="297" r="4.5"/>
-  <rect class="pin" x="526" y="293" width="8" height="8"/>
-  <text x="540" y="289" class="detail">USB-C</text>
-  <rect class="box" x="615" y="275" width="100" height="44" rx="6"/>
-  <text x="665" y="294" text-anchor="middle">RDK X5</text>
-  <text x="665" y="310" text-anchor="middle" class="detail">5 A</text>
-  <text x="360" y="563" text-anchor="middle" font-weight="bold">RBE_Board V2.0</text>
-  </g>
+  <text x="180" y="505" text-anchor="end" class="detail">XT30 (2+2)</text>
+  <rect class="box" x="5" y="491" width="100" height="44" rx="6"/>
+  <text x="55" y="518" text-anchor="middle" class="name">Right arm</text>
+
+  <rect class="pin" x="526" y="509" width="8" height="8"/>
+  <text x="540" y="505" class="detail">USB-C</text>
+  <rect class="box" x="615" y="491" width="100" height="44" rx="6"/>
+  <text x="665" y="510" text-anchor="middle" class="name">RDK X5</text>
+  <text x="665" y="526" text-anchor="middle" class="detail">5 A</text>
+  <text x="360" y="563" text-anchor="middle">RBE_Board V2.0</text>
 </svg>
