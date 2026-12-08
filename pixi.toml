@@ -14,3 +14,4 @@ check-links = { cmd = "python scripts/check_docs.py", description = "Check local
 markdownlint-cli2 = ">=0.24.2,<0.25"
 python = ">=3.15.2,<3.16"
 markdown-it-py = ">=4.3.0,<5"
+pyyaml = ">=6,<7"
