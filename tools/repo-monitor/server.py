@@ -19,6 +19,7 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/views.css": ("views.css", "text/css"),
+    "/icon.svg": ("icon.svg", "image/svg+xml"),
 }
 for module in ("app", "ui", "repositories", "history", "graph", "pulls"):
     asset = f"{module}.js"
@@ -34,7 +35,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+                         "default-src 'self'; font-src 'self' https://cdn.jsdelivr.net; "
+                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         self.end_headers()
         try:
             self.wfile.write(content)

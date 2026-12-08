@@ -3,6 +3,7 @@ table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .9rem clamp(.75rem, 1.5vw, 1.45rem); vertical-align: middle; border-bottom: 1px solid var(--line); }
 thead th {
   white-space: nowrap; font-size: .875rem; color: var(--muted);
+  font-family: var(--mono); font-weight: 500; letter-spacing: .045em; text-transform: uppercase;
   background: var(--soft); padding-block: .72rem;
 }
 tbody tr:last-child > * { border-bottom: 0; }
