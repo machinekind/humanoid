@@ -33,7 +33,7 @@ function render() {
   if (name === "history") {
     showHistory(view, {repos, repo: selected || repos[0], params, version: state.version}, sync);
   } else {
-    showRepositories(view, repos);
+    showRepositories(view, repos, name === "map");
   }
 }
 
