@@ -1,6 +1,7 @@
 """Read Git refs and history using isolated bare repositories."""
 
 from hashlib import sha256
+from itertools import batched
 import os
 from pathlib import Path
 import re
@@ -11,6 +12,7 @@ from manifest import Project, github_slug
 
 
 ROOT = Path(__file__).resolve().parents[2]
+PAGE_SIZE = 40
 # A Git hook can pass its working repository to a child process.
 REPOSITORY_ENV = {
     "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
@@ -118,3 +120,39 @@ def compare_pin(cache, project, refs):
                  error="Could not compare the pinned revision with HEAD.")
     behind, ahead = map(int, counts.split())
     return {"pinSha": pin, "ahead": ahead, "behind": behind}
+
+
+def _history_tips(repo, scope):
+    if not repo.get("head"):
+        raise ReadError(repo["gitError"])
+    head = repo["head"]
+    if scope == "head":
+        return [head]
+    branches = repo["branches"]
+    if scope == "all":
+        return list(dict.fromkeys(branches.values()))
+    branch = scope.removeprefix("branch:")
+    if scope.startswith("branch:") and branch in branches:
+        return [branches[branch]]
+    if pin := repo.get("pinSha"):
+        if scope == "pin":
+            return [pin]
+        if scope == "delta":
+            return [head, "^" + pin]
+        if scope == "pin-delta":
+            return [pin, "^" + head]
+    raise ReadError("This history range is unavailable.")
+
+
+def history(cache, repo, scope, page):
+    tips = _history_tips(repo, scope)
+    directory = _repo_directory(cache, repo["slug"], repo["name"])
+    log = git(directory, "log", "--topo-order", "--no-decorate", "--no-color", "--no-show-signature",
+              "-z", "--format=%H%x00%P%x00%cI%x00%s", f"--skip={page * PAGE_SIZE}",
+              f"--max-count={PAGE_SIZE + 1}", *tips, "--", error="Could not read the commit graph.")
+    fields = log.split("\0")[:-1]
+    commits = [
+        {"sha": sha, "parents": parents.split(), "date": date, "subject": subject}
+        for sha, parents, date, subject in batched(fields, 4, strict=True)
+    ]
+    return {"commits": commits[:PAGE_SIZE], "more": len(commits) > PAGE_SIZE, "pageSize": PAGE_SIZE}

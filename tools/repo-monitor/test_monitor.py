@@ -81,6 +81,25 @@ class OriginHistory(unittest.TestCase):
         row = self.row
         self.assertEqual((row["pinSha"], row["head"], row["ahead"], row["behind"]), (self.pin, self.head, 1, 1))
         self.assertEqual(row["branch"], "integration")
+        for scope, expected in (("delta", self.head), ("pin-delta", self.pin)):
+            commits = origins.history(self.cache, row, scope, 0)["commits"]
+            self.assertEqual([item["sha"] for item in commits], [expected])
+
+    def test_history_after_merge_and_branch_rename(self):
+        git(self.dep, "merge", "--no-ff", "-m", "merge deployed work", "deployment")
+        git(self.dep, "branch", "-d", "deployment")
+        git(self.dep, "branch", "-m", "next")
+        _, updated = monitor.collect(self.cache, self.root)["repos"]
+        self.assertEqual((updated["ahead"], updated["behind"]), (2, 0))
+        self.assertEqual(list(updated["branches"]), ["next"])
+        with patch.object(origins, "PAGE_SIZE", 1):
+            first = origins.history(self.cache, updated, "all", 0)
+            second = origins.history(self.cache, updated, "all", 1)
+        self.assertTrue(first["more"])
+        self.assertEqual(first["commits"][0]["parents"], [self.head, self.pin])
+        self.assertNotEqual(first["commits"][0]["sha"], second["commits"][0]["sha"])
+        previous = origins.history(self.cache, self.row, "head", 0)["commits"]
+        self.assertEqual(previous[0]["sha"], self.head)
 
 
 class Manifest(unittest.TestCase):

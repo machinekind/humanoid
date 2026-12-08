@@ -1,20 +1,32 @@
 import {
-  commitLink, dataTable, el, githubUrl, header, link, pinLabel,
+  commitLink, dataTable, el, githubUrl, header, historyRoute, link, pinLabel,
 } from "./ui.js";
 
 function difference(repo) {
   if (!repo.pinSha) return el("span", "unknown", "Unavailable");
   if (!repo.ahead && !repo.behind) return el("span", "status equal", "Matches pin");
 
+  const count = (text, scope, title) => {
+    const action = link(text, historyRoute(repo.name, scope));
+    action.title = title;
+    action.setAttribute("aria-label", title + " (" + text + ")");
+    return action;
+  };
   const badge = el("span", "status difference mono");
   if (repo.ahead) {
-    badge.append("+" + repo.ahead);
+    badge.append(count("+" + repo.ahead, "delta", "Show commits on the default branch missing from the pinned revision"));
   }
   if (repo.ahead && repo.behind) badge.append(" / ");
   if (repo.behind) {
-    badge.append("−" + repo.behind);
+    badge.append(count("−" + repo.behind, "pin-delta", "Show commits in the pinned history missing from the default branch"));
   }
   return badge;
+}
+
+function graphLink(repo, text, classes) {
+  const node = link(text, historyRoute(repo.name), classes);
+  node.title = "Commit graph · " + repo.name;
+  return node;
 }
 
 function labeledCell(label, content) {
@@ -24,7 +36,7 @@ function labeledCell(label, content) {
 }
 
 function repositoryRow(repo) {
-  const identity = el("th", "identity", el("span", "repo-name", repo.name));
+  const identity = el("th", "identity", graphLink(repo, repo.name, "repo-name"));
   identity.scope = "row";
   if (repo.slug) identity.append(el("small", "owner", repo.slug.split("/")[0]));
 

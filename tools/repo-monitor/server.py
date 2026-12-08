@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from errors import ReadError
 from monitor import Monitor
-from origins import root_project
+from origins import history, root_project
 
 
 STATIC = Path(__file__).with_name("static")
@@ -20,7 +20,7 @@ ASSETS = {
     "/style.css": ("style.css", "text/css"),
     "/views.css": ("views.css", "text/css"),
 }
-for module in ("app", "ui", "repositories"):
+for module in ("app", "ui", "repositories", "history", "graph"):
     asset = f"{module}.js"
     ASSETS["/" + asset] = (asset, "text/javascript")
 
@@ -64,8 +64,31 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, (STATIC / filename).read_bytes(), mime)
         elif target.path == "/api/state":
             self.data(200, self.server.monitor.state())
+        elif target.path == "/api/history":
+            self.serve_history(parse_qs(target.query))
         else:
             self.data(404, {"error": "Resource not found."})
+
+    def serve_history(self, query):
+        monitor = self.server.monitor
+        try:
+            name = query["repo"][0]
+            version = int(query["version"][0])
+            page = int(query.get("page", ["0"])[0])
+            if not 0 <= page <= 10_000_000:
+                raise ValueError
+            snapshot = monitor.snapshot_at(version)
+            if snapshot is None:
+                self.data(409, {"error": "A newer snapshot is available."})
+                return
+            repo = next(repo for repo in snapshot["repos"] if repo["name"] == name)
+        except (KeyError, ValueError, StopIteration):
+            self.data(400, {"error": "Unknown repository or invalid history page."})
+            return
+        try:
+            self.data(200, history(monitor.cache, repo, query.get("scope", ["head"])[0], page))
+        except ReadError as exc:
+            self.data(422, {"error": str(exc)})
 
     def do_POST(self):
         if not self.local_request():

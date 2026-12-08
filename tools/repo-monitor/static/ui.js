@@ -18,6 +18,15 @@ export function link(text, href, classes = "") {
   return anchor;
 }
 
+export function route(view, options = {}) {
+  const query = new URLSearchParams(Object.entries(options).filter(([, value]) => value));
+  return "#" + view + (query.size ? "?" + query : "");
+}
+
+export function historyRoute(name, scope, page) {
+  return route("history", {repo: name, scope, page});
+}
+
 export function timeElement(value) {
   const moment = new Date(value);
   const node = el("time", "", shortDate.format(moment));
@@ -46,6 +55,22 @@ export function header(title, subtitle, controls) {
   const node = el("div", "section-head", group);
   if (controls) node.append(controls);
   return node;
+}
+
+export function repositoryOptions(repos) {
+  return repos.map(({name}) => [name, name]);
+}
+
+export function select(label, options, value, change) {
+  const field = el("select");
+  for (const [id, text] of options) {
+    const option = el("option", "", text);
+    option.value = id;
+    field.append(option);
+  }
+  field.value = value;
+  field.addEventListener("change", () => change(field.value));
+  return el("label", "field", el("span", "", label), field);
 }
 
 export function dataTable(label, columns, classes, rows) {

@@ -1,5 +1,6 @@
+import {showHistory} from "./history.js";
 import {showRepositories} from "./repositories.js";
-import {el, timeElement} from "./ui.js";
+import {el, link, timeElement} from "./ui.js";
 
 const view = document.getElementById("view");
 const refreshButton = document.getElementById("refresh");
@@ -9,13 +10,31 @@ let refreshQueued = false;
 let timer;
 
 function render() {
+  const [name, query] = location.hash.slice(1).split("?");
+  const params = new URLSearchParams(query);
+  const section = name === "history" ? name : "repositories";
+  for (const item of document.querySelectorAll(".nav a")) {
+    if (item.hash === "#" + section) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
   if (!state?.snapshot) {
     const waiting = state?.busy || !state?.failure;
     view.replaceChildren(el("p", "empty", waiting ? "Fetching the manifest from origin…" : "Manifest unavailable."));
     return;
   }
 
-  showRepositories(view, state.snapshot.repos);
+  const repos = state.snapshot.repos;
+  const selected = repos.find((repo) => repo.name === params.get("repo"));
+  if (params.has("repo") && !selected) {
+    view.replaceChildren(el("p", "warning", "This repository is missing from the current manifest. ",
+      link("View repositories", "#repositories")));
+    return;
+  }
+  if (name === "history") {
+    showHistory(view, {repos, repo: selected || repos[0], params, version: state.version}, sync);
+  } else {
+    showRepositories(view, repos);
+  }
 }
 
 function updateHeader(disconnected) {
@@ -66,6 +85,7 @@ document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
   document.getElementById("content").focus();
 });
+window.addEventListener("hashchange", render);
 document.addEventListener("visibilitychange", () => {
   clearTimeout(timer);
   if (!document.hidden) sync();
