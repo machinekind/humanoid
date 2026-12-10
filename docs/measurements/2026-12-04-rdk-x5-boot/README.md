@@ -5,8 +5,9 @@ before it reads the microSD card.
 
 ## Setup
 
-The board took power on its power port from a USB-C supply with Power
-Delivery. The debug port recorded the boot log.
+The board took power on its power port from the USB-C 1 port of a Baseus GaN5
+charger, over a cable that supports Power Delivery. The debug port recorded the
+boot log.
 
 ## Result
 
@@ -19,5 +20,6 @@ to load the next boot stage. Nothing was written to the NAND.
 ## Open
 
 The likely cause is a hardware fault of the board, with about 90% certainty.
-The supply was not confirmed to deliver 5 V at 5 A. Repeat the boot with a
-supply that does before returning the board.
+The charger likely negotiated 5 V at 3 A, which was not confirmed. The board
+should not draw more than 3 A while it boots. Repeat the boot with a supply
+confirmed to deliver 5 V at 5 A before returning the board.
