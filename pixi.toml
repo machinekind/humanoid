@@ -7,6 +7,7 @@ license = "MIT"
 version = "0.1.0"
 
 [tasks]
+repo-monitor = { cmd = "python tools/repo-monitor/server.py", description = "Browse repository status on origin" }
 lint = { cmd = "markdownlint-cli2", description = "Lint Markdown files" }
 check-links = { cmd = "python scripts/check_docs.py", description = "Check local Markdown links and anchors" }
 
@@ -14,3 +15,4 @@ check-links = { cmd = "python scripts/check_docs.py", description = "Check local
 markdownlint-cli2 = ">=0.24.2,<0.25"
 python = ">=3.15.2,<3.16"
 markdown-it-py = ">=4.3.0,<5"
+pyyaml = ">=6,<7"

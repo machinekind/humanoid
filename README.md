@@ -19,6 +19,17 @@ deployed, so they must be consistent with one another. The
 [changelog](CHANGELOG.md) keeps the history of these configurations, so the last
 working one can be found when an update causes problems.
 
+## Repository monitor
+
+The monitor reads `manifest.yaml` from the default branch on `origin` and
+compares each pin with the dependency's remote default branch. You can also
+browse the dependency graph, commit graphs and open pull requests across
+repositories.
+
+Start the monitor with `pixi run repo-monitor`.
+To list pull requests from private repositories, authenticate `gh` on the
+server or set `GH_TOKEN` there with read access to pull requests.
+
 ## Licence
 
 This repository is licensed under the [MIT License](LICENSE), except
