@@ -10,7 +10,7 @@ from pathlib import Path
 import signal
 import subprocess
 from tempfile import TemporaryDirectory
-from threading import Barrier
+from threading import Barrier, Event
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -96,8 +96,8 @@ class OriginHistory(unittest.TestCase):
         with patch.dict(os.environ, hook_env):
             self.main, self.dep_repo = self.collect()
 
-    def collect(self):
-        return collect.collect(self.cache, self.root).repos
+    def collect(self, show_manifest=None):
+        return collect.collect(self.cache, self.root, show_manifest).repos
 
     def test_manifest_and_pins_follow_origin(self):
         self.assertEqual((self.checkout / "manifest.yaml").read_text(), "uncommitted local manifest")
@@ -241,6 +241,26 @@ class OriginHistory(unittest.TestCase):
             main, dep = self.collect()
         self.assertEqual((main.pulls, dep.pulls, dep.errors), ([], [pull], {"git": "Git unavailable."}))
 
+
+    def test_slow_github_read_does_not_delay_or_mutate_initial_manifest(self):
+        published = Event()
+        shown = []
+
+        def issues(slug, token):
+            self.assertTrue(published.wait(5))
+            return []
+
+        def show_manifest(snapshot):
+            shown.append(snapshot)
+            published.set()
+
+        with patch.object(collect, "open_issues", side_effect=issues):
+            final = self.collect(show_manifest)
+        preview, = shown
+        self.assertTrue(preview.pending)
+        self.assertIsNone(preview.repos[0].issues)
+        self.assertEqual(preview.repos[1].unpinned, final[1].unpinned)
+        self.assertEqual(final[0].issues, [])
 
 class Snapshots(unittest.TestCase):
     def test_failed_refresh_preserves_dated_snapshot(self):

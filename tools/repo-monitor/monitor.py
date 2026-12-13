@@ -40,7 +40,7 @@ class Monitor:
     def refresh(self):
         snapshot, failure = None, None
         try:
-            snapshot = collect(self.cache, self.root)
+            snapshot = collect(self.cache, self.root, self._show_manifest)
         except Exception as exc:
             message = str(exc) if isinstance(exc, ReadError) else "Unexpected error while reading repository data."
             failure = {"message": message, "at": datetime.now(timezone.utc).isoformat()}
@@ -50,6 +50,13 @@ class Monitor:
                 self._publish(snapshot)
             self.failure = failure
             self.next_read = monotonic() + INTERVAL
+
+    def _show_manifest(self, snapshot):
+        # The first refresh shows the manifest while GitHub is still read.
+        # Later refreshes keep the last complete snapshot until they finish.
+        with self.lock:
+            if self.snapshot is None:
+                self._publish(snapshot)
 
     def _publish(self, snapshot):
         self.snapshot = snapshot

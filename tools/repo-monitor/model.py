@@ -147,3 +147,4 @@ class Repository:
 class Snapshot:
     checked_at: str
     repos: list[Repository]
+    pending: bool = False

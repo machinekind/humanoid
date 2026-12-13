@@ -83,8 +83,8 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def collect(cache, root):
-    """Read origin and GitHub in parallel."""
+def collect(cache, root, show_manifest=None):
+    """Read origin and GitHub in parallel. show_manifest receives the Git results first."""
     mirror = Mirror(cache, root)
     refs = mirror.fetch()
     projects = [root, *dependencies(mirror.show(refs.head, "manifest.yaml"), root.name)]
@@ -95,6 +95,8 @@ def collect(cache, root):
         pulls = [api_pool.submit(_read_github, open_pulls, project, token) for project in projects]
         issues = [api_pool.submit(_read_github, open_issues, project, token) for project in projects]
         repos = [job.result() for job in inspected]
+        if show_manifest and not all(job.done() for job in pulls + issues):
+            show_manifest(Snapshot(now(), repos, pending=True))
         repos = [_with_github(repo, prs.result(), tickets.result())
                  for repo, prs, tickets in zip(repos, pulls, issues, strict=True)]
     link_issues(repos)

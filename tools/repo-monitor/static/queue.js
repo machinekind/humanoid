@@ -168,8 +168,12 @@ function resultsTable(repos, kind, entries, grouped, showRepo) {
   return node;
 }
 
-export function showQueue(view, {repos, params}, section) {
+export function showQueue(view, {repos, params, pending, failure}, section) {
   const kind = section === "pr" ? pulls : issues;
+  if (pending) {
+    view.replaceChildren(el("p", "empty", failure ? "GitHub data unavailable." : "Reading GitHub activity…"));
+    return;
+  }
   const filters = {q: params.get("q") || "", group: params.get("group") || ""};
   const search = el("input");
   search.type = "search";

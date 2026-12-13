@@ -57,7 +57,8 @@ function render(updated = false) {
     show(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section)));
     return;
   }
-  const context = {repos, selected, params, version: state.version, sync};
+  const context = {repos, selected, params, version: state.version, pending: snapshot.pending,
+    failure: state.failure, sync};
   if (updated && current?.update) {
     current.update(context);
   } else {
@@ -89,6 +90,7 @@ function showHeader(offline) {
       const total = snapshot.repos.reduce((sum, repo) => sum + (repo[key]?.length || 0), 0);
       count.textContent = partial ? total ? total + "+" : "?" : total;
       count.title = partial ? "Some repositories are unavailable" : "";
+      count.hidden = Boolean(snapshot.pending);
     }
   }
   const busy = Boolean(state?.busy) && !offline;
@@ -137,7 +139,10 @@ async function sync(force = false) {
   }
   showHeader(false);
   const snapshot = state.snapshot;
-  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) rerender();
+  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at
+      || (snapshot.pending && previous.failure?.at !== state.failure?.at)) {
+    rerender();
+  }
 }
 
 refresh.addEventListener("click", () => sync(true));
