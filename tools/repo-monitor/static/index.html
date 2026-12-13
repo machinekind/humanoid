@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-webtui-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0f10">
+  <title>Repository monitor</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/webtui.css">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="shell mast">
+      <a class="brand" href="#manifest"><span id="owner">machinekind</span><span id="project">humanoid</span></a>
+      <nav aria-label="Monitor">
+        <a href="#manifest" is-="button" size-="small">Manifest</a>
+        <a href="#pr" is-="button" size-="small"><span class="full">Pull requests</span><span class="short">PRs</span><span id="pulls" class="count" hidden></span></a>
+        <a href="#issues" is-="button" size-="small">Issues <span id="issues" class="count" hidden></span></a>
+        <a href="#history" is-="button" size-="small"><span class="full">Commit graph</span><span class="short">Graph</span></a>
+      </nav>
+      <div class="sync">
+        <span id="checked" role="status">Connecting…</span>
+        <button id="refresh" type="button" size-="small" aria-label="Refresh now" disabled>Refresh</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="shell" tabindex="-1">
+    <div id="notice" role="alert" hidden></div>
+    <div id="view"><p class="empty" role="status">Reading the manifest…</p></div>
+    <noscript>Enable JavaScript to browse repositories.</noscript>
+  </main>
+  <dialog id="details" box-="square" container-="fill-auto" aria-labelledby="detail-title"></dialog>
+</body>
+</html>

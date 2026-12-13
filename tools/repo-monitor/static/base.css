@@ -1,0 +1,75 @@
+/* Behaviour shared by both styles. Each style sets the look and the layout. */
+html, body { word-break: normal; font-synthesis: none; font-variant-ligatures: none; }
+body { min-width: 0; }
+[hidden] { display: none !important; }
+ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+code, button, input, select, [is-="button"] { font: inherit; letter-spacing: normal; }
+button, select, [is-="button"] { cursor: pointer; border-radius: 0; }
+button {
+  --button-primary: transparent;
+  color: inherit; padding: 0; height: auto; text-align: left;
+}
+button:active, [is-="button"]:active { --mapped-primary: var(--button-primary); --mapped-secondary: var(--button-secondary); }
+:where(button:focus, [is-="button"]:focus) { font-weight: inherit; text-decoration: none; }
+button:disabled { text-decoration: none; }
+.skip { position: fixed; z-index: 4; }
+.skip:not(:focus) { top: -10rem; }
+
+.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head, .filters, .group, .signal,
+.repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end {
+  display: flex;
+}
+nav .short, .field-label { display: none; }
+.item-title {
+  display: block; min-width: 0; max-width: 100%;
+  text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
+.text-link, .switch, .related-pr, .source { display: inline; }
+.number, time { white-space: nowrap; }
+.change, tbody td { cursor: pointer; }
+.group { cursor: pointer; white-space: nowrap; }
+.group:has(:disabled) { display: none; }
+.item-meta:empty { display: none; }
+.labels .tag, .refs .tag { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
+.related { display: grid; }
+input[type=search]::-webkit-search-cancel-button { appearance: none; }
+.select { position: relative; min-width: 0; }
+.select select { text-overflow: ellipsis; }
+table { width: 100%; table-layout: fixed; }
+:is(td, th)::before { pointer-events: none; }
+.date-cell { text-align: right; }
+.date-cell time { display: block; }
+
+dialog { position: fixed; }
+dialog::backdrop { background: rgb(0 0 0 / 72%); }
+body:has(dialog[open]) { overflow: hidden; }
+article { overflow: auto; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+dd { min-width: 0; }
+dd time { color: inherit; white-space: normal; }
+.description { white-space: pre-wrap; }
+.merged .item-title { white-space: normal; overflow-wrap: anywhere; }
+
+/* Graph lanes are grid columns. Lines meet where each row's vertex sits, at
+   --vertex-y from the top, and grow with the row when its text wraps. */
+.commit-table td.trace { padding: 0; }
+.graph {
+  position: absolute; inset: 0 var(--lane-width); display: grid; isolation: isolate;
+  grid-auto-columns: var(--lane-width) var(--lane-gap); grid-template-rows: 1fr;
+}
+.graph span { grid-row: 1; }
+.rail { justify-self: center; border-left: 1px solid currentColor; }
+/* Leave a break in the horizontal stroke where histories cross without joining. */
+.through {
+  z-index: 1; background: currentColor; box-sizing: content-box; width: 1px;
+  border-inline: 1px solid var(--background0);
+}
+.incoming, .boundary { height: var(--vertex-y); }
+.outgoing, .boundary { margin-top: var(--vertex-y); }
+.boundary { border-left-style: dashed; }
+.join { margin: var(--vertex-y) calc(var(--lane-width) / 2) 0; border-top: 1px solid currentColor; }
+.vertex {
+  height: calc(2 * var(--vertex-y)); line-height: calc(2 * var(--vertex-y));
+  text-align: center; font-weight: 500; -webkit-text-stroke: 1px;
+}

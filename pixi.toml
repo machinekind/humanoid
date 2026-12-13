@@ -7,10 +7,15 @@ license = "MIT"
 version = "0.1.0"
 
 [tasks]
+repo-monitor = { cmd = "python tools/repo-monitor/server.py", description = "Browse repository status on origin" }
+test-repo-monitor = { cmd = "python -m unittest discover -s tools/repo-monitor && node --test tools/repo-monitor/test_graph.mjs", description = "Test the repository monitor offline" }
 lint = { cmd = "markdownlint-cli2", description = "Lint Markdown files" }
 check-links = { cmd = "python scripts/check_docs.py", description = "Check local Markdown links and anchors" }
 
 [dependencies]
 markdownlint-cli2 = ">=0.24.2,<0.25"
+nodejs = ">=26,<27"
 python = ">=3.15.2,<3.16"
 markdown-it-py = ">=4.3.0,<5"
+pyyaml = ">=6,<7"
+python-dotenv = ">=1,<2"

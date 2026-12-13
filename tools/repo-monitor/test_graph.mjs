@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {graphRows} from "./static/graph.js";
+
+const commit = (sha, ...parents) => ({sha, parents});
+
+test("a merge on the last row of a page keeps both parents in their columns", () => {
+  const page = Array.from({length: 39}, (_, i) => commit("c" + i, "c" + (i + 1)));
+  page.push(commit("c39", "main", "side"));
+  const next = [commit("side", "main"), commit("main")];
+  const state = {};
+  const first = graphRows(page, state);
+  assert.deepEqual(state.lanes, ["main", "side"]);
+  const second = graphRows(next, state);
+  assert.deepEqual(second[0], {
+    column: 1, incoming: [0, 1], ends: [{target: 0, outside: false}],
+  });
+  assert.deepEqual([...first, ...second], graphRows([...page, ...next], {}));
+  assert.deepEqual(state.lanes, []);
+});
+
+test("a new tip reuses a free column without moving a pending parent", () => {
+  const state = {};
+  const rows = graphRows([
+    commit("merge", "root", "side"), commit("root"),
+    commit("tip", "base"), commit("side", "base"), commit("base"),
+  ], state);
+  assert.deepEqual(rows.map((row) => row.column), [0, 0, 0, 1, 0]);
+  assert.deepEqual(rows[2].incoming, [1]);
+  assert.deepEqual(rows[4].incoming, [0]);
+  assert.equal(state.columns, 2);
+});
+
+test("a comparison ends outside edges without continuing them into other rows", () => {
+  const state = {};
+  const rows = graphRows([commit("merge", "base", "side"), commit("side", "base")], state, true);
+  assert.deepEqual(rows[0].ends, [{target: 2, outside: true}, {target: 1, outside: false}]);
+  assert.deepEqual(rows[1].incoming, [1]);
+  assert.deepEqual(rows[1].ends, [{target: 1, outside: true}]);
+  assert.equal(state.columns, 3);
+  assert.deepEqual(state.lanes, []);
+});
