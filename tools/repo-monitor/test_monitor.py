@@ -288,19 +288,31 @@ class Manifest(unittest.TestCase):
 
 class GitHubToken(unittest.TestCase):
     def setUp(self):
+        self.env_file = Path(self.enterContext(TemporaryDirectory())) / ".env"
+        self.enterContext(patch.object(github, "ENV_FILE", self.env_file))
         self.enterContext(patch.dict(os.environ, clear=True))
         self.gh = self.enterContext(patch.object(github.subprocess, "run"))
         self.gh.return_value.stdout = "from-cli\n"
 
-    def test_process_environment_takes_priority_over_cli(self):
+    def test_reads_project_file_on_each_refresh_without_exporting_it(self):
+        self.env_file.write_text('export GH_TOKEN="first" # comment\nOTHER=unused\n')
+        self.assertEqual(github.github_token(), "first")
+        self.assertNotIn("GH_TOKEN", os.environ)
+        self.assertNotIn("OTHER", os.environ)
+        self.env_file.write_text("GH_TOKEN=\nGITHUB_TOKEN=second\n")
+        self.assertEqual(github.github_token(), "second")
+        self.gh.assert_not_called()
+
+    def test_process_environment_takes_priority_over_file(self):
+        self.env_file.write_text("GH_TOKEN=from-file\n")
         os.environ["GITHUB_TOKEN"] = "from-shell"
         self.assertEqual(github.github_token(), "from-shell")
         os.environ["GH_TOKEN"] = "preferred"
         self.assertEqual(github.github_token(), "preferred")
-        self.gh.assert_not_called()
 
     def test_missing_token_falls_back_to_cli_then_anonymous_access(self):
         self.assertEqual(github.github_token(), "from-cli")
+        self.env_file.write_text("OTHER=unused\n")
         self.gh.side_effect = FileNotFoundError
         self.assertIsNone(github.github_token())
 

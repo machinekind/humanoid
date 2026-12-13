@@ -4,20 +4,30 @@ from http.client import HTTPException
 from itertools import count
 import json
 import os
+from pathlib import Path
 import subprocess
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from dotenv import dotenv_values
+
 from model import Issue, Link, Pull, ReadError, Review
 
 
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 OPEN = "&state=open&sort=updated&direction=desc"
 
 
 def github_token():
-    """Read the token from the environment, then the GitHub CLI."""
-    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
-        return token
+    """Read the token from the environment, then .env, then the GitHub CLI."""
+    # Keep .env out of the environment that Git and SSH inherit.
+    try:
+        project = dotenv_values(ENV_FILE, interpolate=False)
+    except (OSError, UnicodeError):
+        project = {}
+    for source in (os.environ, project):
+        if token := source.get("GH_TOKEN") or source.get("GITHUB_TOKEN"):
+            return token
     try:
         result = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"],
                                 capture_output=True, timeout=5, check=True, text=True)

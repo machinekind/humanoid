@@ -41,9 +41,10 @@ ten minutes while the page is visible.
 Git uses the machine's Git credentials. For private repositories, the
 GitHub API also needs read access to pull requests and issues. Check results
 and issue links depend on the token's access to those details.
+Set `GH_TOKEN` in the gitignored `.env` file at the repository root.
 The monitor checks the process environment for `GH_TOKEN`
-or `GITHUB_TOKEN`. If neither is set, it tries `gh` before making anonymous
-requests.
+or `GITHUB_TOKEN`, then looks for the same variables in `.env`. If neither
+source provides a token, it tries `gh` before making anonymous requests.
 
 The monitor uses WebTUI with the
 [terminal style](tools/repo-monitor/STYLES.md), which sets the page on a
