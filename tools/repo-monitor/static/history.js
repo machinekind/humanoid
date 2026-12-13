@@ -10,6 +10,11 @@ function labels(repo) {
   if (repo.pin) add(repo.pin, badge("Pinned", "marker"));
   if (repo.manifest_change) add(repo.manifest_change.sha, badge("Manifest updated", "marker"));
   for (const [branch, sha] of Object.entries(repo.branches)) add(sha, badge(branch, "tag branch"));
+  for (const pr of repo.pulls || []) {
+    const node = pullLink(repo, pr.number);
+    node.title = pr.title;
+    add(pr.head_sha, node);
+  }
   return refs;
 }
 
@@ -53,8 +58,9 @@ class HistoryView {
 
   // Only a change to the drawn ranges or labels reloads the graph.
   key(repo, repos) {
+    const pulls = (repo.pulls || []).map(({head_sha, number, title}) => [head_sha, number, title]);
     const ranges = repo.ranges.filter((item) => item.listed || item.id === this.range);
-    return JSON.stringify([ranges, repositoryOptions(repos)]);
+    return JSON.stringify([ranges, pulls, repositoryOptions(repos)]);
   }
 
   update({repos, selected, version}) {

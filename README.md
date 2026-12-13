@@ -31,15 +31,25 @@ ten minutes while the page is visible.
   inspect the commits it brought in, or select the commit count for the full
   difference. The count beside the last manifest update opens the graph of
   subsequent changes on the project's default branch, including merged work.
+- **Pull requests** and **Issues** cover all repositories. Search, filter
+  or group by repository. Select a title to read the description, check
+  reviews or follow a linked issue. The number opens the item on GitHub.
 - **Commit graph** loads more history as you scroll. Choose a repository
   and branch or compare the two sides of a diverged history. Select a
   commit to see its revision and message.
 
-Git uses the machine's Git credentials. The monitor uses WebTUI with the
+Git uses the machine's Git credentials. For private repositories, the
+GitHub API also needs read access to pull requests and issues. Check results
+and issue links depend on the token's access to those details.
+The monitor checks the process environment for `GH_TOKEN`
+or `GITHUB_TOKEN`. If neither is set, it tries `gh` before making anonymous
+requests.
+
+The monitor uses WebTUI with the
 [terminal style](tools/repo-monitor/STYLES.md), which sets the page on a
 character grid. It serves its styles and fonts locally.
 Run `pixi run test-repo-monitor` to test the monitor with local Git
-repositories.
+repositories and simulated GitHub responses.
 
 ## Licence
 

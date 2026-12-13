@@ -1,4 +1,4 @@
-"""The data that the monitor reads from origin."""
+"""The data that the monitor reads from origin and GitHub."""
 
 from dataclasses import dataclass, field
 import re
@@ -67,9 +67,55 @@ class Range:
     listed: bool = True
 
 
+@dataclass(frozen=True)
+class Review:
+    login: str | None
+    state: str
+
+
+@dataclass(frozen=True)
+class Link:
+    """An issue or pull request in a repository of the manifest."""
+    slug: str
+    number: int
+
+
+@dataclass
+class Pull:
+    number: int
+    title: str
+    body: str
+    author: str | None
+    updated: str
+    draft: bool
+    source: str
+    head_sha: str
+    target: str
+    origin_branch: str | None
+    requested: list[str]
+    reviews: list[Review] | None
+    review: str
+    checks: str | None
+    conflict: bool | None
+    closes: list[Link]
+
+
+@dataclass
+class Issue:
+    number: int
+    title: str
+    body: str
+    author: str | None
+    updated: str
+    labels: list[str]
+    assignees: list[str]
+    comments: int
+    pulls: list[Link] = field(default_factory=list)
+
+
 @dataclass
 class Repository:
-    """One repository of the manifest as origin shows it."""
+    """One repository of the manifest as origin and GitHub show it."""
     name: str
     url: str
     revision: str | None
@@ -88,6 +134,8 @@ class Repository:
     manifest_change: Commit | None = None
     since_manifest: int | None = None
     ranges: list[Range] = field(default_factory=list)
+    pulls: list[Pull] | None = None
+    issues: list[Issue] | None = None
     errors: dict[str, str] = field(default_factory=dict)
 
     @property

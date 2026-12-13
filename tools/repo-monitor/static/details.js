@@ -16,7 +16,7 @@ export function showDetails(context, title, description, fields, url) {
   heading.id = "detail-title";
   const info = el("dl");
   for (const [label, value] of fields) {
-    if (value != null && value !== "") info.append(el("dt", "", label), el("dd", "", value));
+    if (value != null && value !== "" && value !== false) info.append(el("dt", "", label), el("dd", "", value));
   }
   const article = el("article", "", el("div", "detail-head", el("span", "", context), close),
     heading, info, description && el("div", "description", description),

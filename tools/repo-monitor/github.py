@@ -1,0 +1,196 @@
+"""Read open pull requests, reviews, checks and issues from GitHub."""
+
+from http.client import HTTPException
+from itertools import count
+import json
+import os
+import subprocess
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from model import Issue, Link, Pull, ReadError, Review
+
+
+OPEN = "&state=open&sort=updated&direction=desc"
+
+
+def github_token():
+    """Read the token from the environment, then the GitHub CLI."""
+    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+        return token
+    try:
+        result = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"],
+                                capture_output=True, timeout=5, check=True, text=True)
+        return result.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _http_error(error, resource):
+    if error.code == 429 or (error.code == 403 and (
+        error.headers.get("X-RateLimit-Remaining") == "0" or error.headers.get("Retry-After")
+    )):
+        return "GitHub API rate limit reached."
+    if error.code in (401, 403, 404):
+        return f"Cannot access {resource}. Check the GitHub token and repository permissions."
+    return f"GitHub did not return {resource} (HTTP {error.code})."
+
+
+def _request(url, token, resource, payload=None):
+    """Return the decoded response and whether another page follows."""
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "humanoid-repo-monitor"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    data = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(payload).encode()
+    try:
+        with urlopen(Request(url, headers=headers, data=data), timeout=15) as response:
+            return json.load(response), 'rel="next"' in response.headers.get("Link", "")
+    except HTTPError as exc:
+        with exc:
+            raise ReadError(_http_error(exc, resource)) from exc
+    except (HTTPException, URLError, OSError, ValueError) as exc:
+        raise ReadError(f"Could not read {resource} from the GitHub API.") from exc
+
+
+def _items(slug, path, token, resource, query=""):
+    for page in count(1):
+        url = f"https://api.github.com/repos/{slug}/{path}?per_page=100&page={page}{query}"
+        items, more = _request(url, token, resource)
+        yield from items
+        if not more:
+            return
+
+
+def _excerpt(text):
+    text = (text or "").strip()
+    return text if len(text) <= 3000 else text[:3000] + "…"
+
+
+def _login(user):
+    return (user or {}).get("login")
+
+
+def open_issues(slug, token):
+    return [
+        Issue(item["number"], item["title"], _excerpt(item.get("body")), _login(item["user"]),
+              item["updated_at"], [label["name"] for label in item["labels"]],
+              [user["login"] for user in item["assignees"]], item["comments"])
+        for item in _items(slug, "issues", token, "issues", OPEN) if "pull_request" not in item
+    ]
+
+
+def review_state(decision, reviews, requested):
+    """Summarise the reviews of a pull request in one state."""
+    if reviews is None:
+        return "UNKNOWN"
+    if decision:
+        return decision
+    for state in ("CHANGES_REQUESTED", "APPROVED", "COMMENTED"):
+        if any(review.state == state for review in reviews):
+            return state
+    return "REQUESTED" if requested else "NONE"
+
+
+def open_pulls(slug, token):
+    if token:
+        try:
+            return _graphql_pulls(slug, token)
+        except ReadError:
+            # Limited tokens can still have read access to the REST endpoints.
+            pass
+    return [_rest_pull(item, slug, token) for item in _items(slug, "pulls", token, "pull requests", OPEN)]
+
+
+# One request per page includes the review state and checks for every PR.
+PULL_QUERY = """
+query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: OPEN, first: 50, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title bodyText updatedAt author { login } isDraft headRefName headRefOid baseRefName
+        headRepository { nameWithOwner } headRepositoryOwner { login }
+        mergeable reviewDecision
+        closingIssuesReferences(first: 50) { nodes { number repository { nameWithOwner } } }
+        reviewRequests(first: 50) {
+          nodes { requestedReviewer { ... on User { login } ... on Team { slug } } }
+        }
+        latestReviews(first: 100) { nodes { author { login } state } }
+        commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+      }
+    }
+  }
+}
+"""
+
+
+def _graphql_pulls(slug, token):
+    owner, name = slug.split("/")
+    variables = {"owner": owner, "name": name, "after": None}
+    pulls = []
+    while True:
+        response, _ = _request("https://api.github.com/graphql", token, "pull requests",
+                               {"query": PULL_QUERY, "variables": variables})
+        repository = (response.get("data") or {}).get("repository")
+        if response.get("errors") or not repository:
+            raise ReadError("Could not read pull request details.")
+        page = repository["pullRequests"]
+        pulls += [_graphql_pull(item, slug) for item in page["nodes"]]
+        if not page["pageInfo"]["hasNextPage"]:
+            return pulls
+        variables["after"] = page["pageInfo"]["endCursor"]
+
+
+def _graphql_pull(pr, slug):
+    owner = _login(pr["headRepositoryOwner"])
+    origin = (pr["headRepository"] or {}).get("nameWithOwner", "").casefold() == slug.casefold()
+    branch = pr["headRefName"]
+    requested = [item["requestedReviewer"] or {} for item in pr["reviewRequests"]["nodes"]]
+    requested = [reviewer.get("login") or reviewer["slug"] for reviewer in requested if reviewer]
+    reviews = [Review(_login(review["author"]), review["state"]) for review in pr["latestReviews"]["nodes"]
+               if review["state"] not in ("PENDING", "DISMISSED")]
+    issues = (pr["closingIssuesReferences"] or {}).get("nodes", [])
+    commits = pr["commits"]["nodes"]
+    checks = commits[0]["commit"]["statusCheckRollup"] if commits else None
+    return Pull(
+        pr["number"], pr["title"], _excerpt(pr["bodyText"]), _login(pr["author"]), pr["updatedAt"],
+        draft=pr["isDraft"], source=branch if origin or not owner else f"{owner}:{branch}",
+        head_sha=pr["headRefOid"], target=pr["baseRefName"], origin_branch=branch if origin else None,
+        requested=requested, reviews=reviews, review=review_state(pr["reviewDecision"], reviews, requested),
+        checks=checks and checks["state"],
+        conflict={"MERGEABLE": False, "CONFLICTING": True}.get(pr["mergeable"]),
+        closes=[Link(issue["repository"]["nameWithOwner"], issue["number"]) for issue in issues],
+    )
+
+
+def _rest_pull(item, slug, token):
+    head = item["head"]
+    origin = (head.get("repo") or {}).get("full_name", "").casefold() == slug.casefold()
+    requested = ([user["login"] for user in item.get("requested_reviewers", [])]
+                 + [team["slug"] for team in item.get("requested_teams", [])])
+    reviews = _rest_reviews(slug, token, item["number"])
+    return Pull(
+        item["number"], item["title"], _excerpt(item.get("body")), _login(item["user"]), item["updated_at"],
+        draft=item["draft"], source=head["ref"] if origin else head["label"], head_sha=head["sha"],
+        target=item["base"]["ref"], origin_branch=head["ref"] if origin else None,
+        requested=requested, reviews=reviews, review=review_state(None, reviews, requested),
+        checks="UNKNOWN", conflict=None, closes=[],
+    )
+
+
+def _rest_reviews(slug, token, number):
+    # A later comment does not revoke a reviewer's approval or change request.
+    reviews = {}
+    try:
+        for review in _items(slug, f"pulls/{number}/reviews", token, "reviews"):
+            login, state = _login(review["user"]), review["state"]
+            if state == "DISMISSED":
+                reviews.pop(login, None)
+            elif state in ("APPROVED", "CHANGES_REQUESTED") or (state == "COMMENTED" and login not in reviews):
+                reviews[login] = state
+    except ReadError:
+        return None
+    return [Review(login, state) for login, state in reviews.items()]

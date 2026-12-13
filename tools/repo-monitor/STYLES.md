@@ -19,7 +19,8 @@ The monitor serves all assets locally.
 On ink, use white at 92%, 72% and 55% opacity for primary, secondary and
 muted text. Set dividers to 16%. On red, use 100% and 90% white for text
 and 34% for dividers. Soft red on ink has a contrast ratio of 5.66 to 1.
-Reserve brand red on ink for graphical accents. Both
+Reserve brand red on ink for graphical accents. Give review and build
+states explicit labels so they remain clear without colour. Both
 [font subsets](static/fonts) of each typeface are required for Latin and
 Polish text. Use the Machinekind [favicon](static/icon.svg) for the
 browser tab.

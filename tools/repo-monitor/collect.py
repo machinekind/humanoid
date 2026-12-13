@@ -1,13 +1,15 @@
-"""Collect one snapshot of the manifest repositories from origin."""
+"""Collect one snapshot of the manifest repositories from origin and GitHub."""
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import datetime, timezone
 
+from github import github_token, open_issues, open_pulls
 from history import dependency_activity, project_activity, ranges
 from manifest import dependencies
 from mirror import Mirror
-from model import ReadError, Repository, Snapshot
+from model import Link, ReadError, Repository, Snapshot
 
 
 @contextmanager
@@ -52,17 +54,48 @@ def inspect(cache, project, refs=None):
     return repo
 
 
+def _read_github(read, project, token):
+    try:
+        return read(project.slug, token), None
+    except ReadError as exc:
+        return None, str(exc)
+
+
+def _with_github(repo, pulls, issues):
+    errors = dict(repo.errors)
+    for key, (_, error) in (("pulls", pulls), ("issues", issues)):
+        if error:
+            errors[key] = error
+    return replace(repo, pulls=pulls[0], issues=issues[0], errors=errors)
+
+
+def link_issues(repos):
+    """Keep the issues that open pull requests close and link them both ways."""
+    issues = {(repo.slug.casefold(), issue.number): issue for repo in repos for issue in repo.issues or []}
+    for repo in repos:
+        for pull in repo.pulls or []:
+            pull.closes = [link for link in pull.closes if (link.slug.casefold(), link.number) in issues]
+            for link in pull.closes:
+                issues[link.slug.casefold(), link.number].pulls.append(Link(repo.slug, pull.number))
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
 
 def collect(cache, root):
-    """Read the origins in parallel."""
+    """Read origin and GitHub in parallel."""
     mirror = Mirror(cache, root)
     refs = mirror.fetch()
     projects = [root, *dependencies(mirror.show(refs.head, "manifest.yaml"), root.name)]
-    with ThreadPoolExecutor(max_workers=5) as git_pool:
+    with ThreadPoolExecutor(max_workers=5) as git_pool, ThreadPoolExecutor(max_workers=8) as api_pool:
         inspected = [git_pool.submit(inspect, cache, project, refs if project == root else None)
                      for project in projects]
+        token = github_token()
+        pulls = [api_pool.submit(_read_github, open_pulls, project, token) for project in projects]
+        issues = [api_pool.submit(_read_github, open_issues, project, token) for project in projects]
         repos = [job.result() for job in inspected]
+        repos = [_with_github(repo, prs.result(), tickets.result())
+                 for repo, prs, tickets in zip(repos, pulls, issues, strict=True)]
+    link_issues(repos)
     return Snapshot(now(), repos)

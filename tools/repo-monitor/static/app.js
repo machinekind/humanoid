@@ -3,9 +3,12 @@ import {closeDetails} from "./details.js";
 import {el, link, timeElement} from "./dom.js";
 import {showHistory} from "./history.js";
 import {showManifest} from "./manifest.js";
+import {showQueue} from "./queue.js";
 
 const views = {
   manifest: showManifest,
+  pr: (view, context) => showQueue(view, context, "pr"),
+  issues: (view, context) => showQueue(view, context, "issues"),
   history: showHistory,
 };
 const view = document.getElementById("view");
@@ -63,12 +66,30 @@ function render(updated = false) {
   }
 }
 
+// A new snapshot replaces the view. Focus returns to the control with the same label.
+function rerender() {
+  const focus = view.contains(document.activeElement) && document.activeElement;
+  const label = focus && focus.getAttribute("aria-label");
+  render(true);
+  if (!label || focus.isConnected) return;
+  const next = view.querySelector('[aria-label="' + CSS.escape(label) + '"]');
+  next?.focus({preventScroll: true});
+  if (next?.type === "search") next.setSelectionRange(focus.selectionStart, focus.selectionEnd);
+}
+
 function showHeader(offline) {
   const snapshot = state?.snapshot;
   if (snapshot) {
     const [root] = snapshot.repos;
     document.getElementById("owner").textContent = root.slug?.split("/")[0] || "";
     document.getElementById("project").textContent = root.name;
+    for (const key of ["pulls", "issues"]) {
+      const count = document.getElementById(key);
+      const partial = snapshot.repos.some((repo) => repo[key] === null);
+      const total = snapshot.repos.reduce((sum, repo) => sum + (repo[key]?.length || 0), 0);
+      count.textContent = partial ? total ? total + "+" : "?" : total;
+      count.title = partial ? "Some repositories are unavailable" : "";
+    }
   }
   const busy = Boolean(state?.busy) && !offline;
   refresh.disabled = busy;
@@ -116,7 +137,7 @@ async function sync(force = false) {
   }
   showHeader(false);
   const snapshot = state.snapshot;
-  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) render(true);
+  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) rerender();
 }
 
 refresh.addEventListener("click", () => sync(true));

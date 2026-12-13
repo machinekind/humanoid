@@ -1,6 +1,7 @@
-"""Exercise the repository monitor with local Git."""
+"""Exercise the repository monitor with local Git and simulated GitHub data."""
 
 from contextlib import closing, redirect_stderr, redirect_stdout
+from dataclasses import replace
 from http.client import HTTPConnection
 import io
 import json
@@ -9,17 +10,20 @@ from pathlib import Path
 import signal
 import subprocess
 from tempfile import TemporaryDirectory
+from threading import Barrier
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 
 import collect
+import github
 import history
 import manifest
 import mirror
 import monitor
 import server
-from model import Project, ReadError
+from model import Issue, Link, Project, Pull, ReadError, Repository, Review
 
 
 def git(path, *args):
@@ -58,6 +62,9 @@ class OriginHistory(unittest.TestCase):
             "GIT_AUTHOR_NAME": "Fixture", "GIT_COMMITTER_NAME": "Fixture",
             "GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_EMAIL": "test@example.invalid",
         }))
+        self.enterContext(patch.object(collect, "github_token", return_value=None))
+        self.enterContext(patch.object(collect, "open_pulls", return_value=[]))
+        self.enterContext(patch.object(collect, "open_issues", return_value=[]))
 
         git(remotes, "init", "-q", "-b", "integration", "dep.git")
         self.dep = remotes / "dep.git"
@@ -120,23 +127,6 @@ class OriginHistory(unittest.TestCase):
         with self.assertRaises(ReadError):
             page(self.cache, self.dep_repo, "since-manifest")
 
-    def test_first_parent_preview_groups_a_merge_without_hiding_graph_commits(self):
-        git(self.dep, "switch", "-c", "topic")
-        commit(self.dep, "one")
-        commit(self.dep, "two")
-        git(self.dep, "switch", "integration")
-        git(self.dep, "merge", "--no-ff", "-m", "Merge pull request #7 from fixture/topic\n\nAdd sensor", "topic")
-        with patch.object(history, "PREVIEW_SIZE", 1):
-            _, dep = self.collect()
-        self.assertEqual(dep.ahead, 4)
-        self.assertEqual(([change.subject for change in dep.unpinned.commits], dep.unpinned.count), (["Add sensor"], 2))
-        self.assertEqual(len(page(self.cache, dep, "unpinned")["commits"]), 4)
-        introduced = page(self.cache, dep, "merge:" + dep.head)["commits"]
-        self.assertEqual([item.subject for item in introduced], ["two", "one"])
-        for range_id in ("merge:" + self.pin, "merge:--all", "merge:HEAD~1"):
-            with self.assertRaises(ReadError):
-                page(self.cache, dep, range_id)
-
     def test_http_history_and_polling_follow_the_served_snapshot(self):
         httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
         httpd.assets = server.assets()
@@ -162,12 +152,31 @@ class OriginHistory(unittest.TestCase):
             get("/api/history?repo=dep&range=HEAD~1&version=" + str(service.version), 400)
             self.assertIn("error", json.loads(get(path, 409)))
 
-    def test_current_pin(self):
+    def test_first_parent_preview_groups_a_merge_without_hiding_graph_commits(self):
+        git(self.dep, "switch", "-c", "topic")
+        commit(self.dep, "one")
+        commit(self.dep, "two")
+        git(self.dep, "switch", "integration")
+        git(self.dep, "merge", "--no-ff", "-m", "Merge pull request #7 from fixture/topic\n\nAdd sensor", "topic")
+        with patch.object(history, "PREVIEW_SIZE", 1):
+            _, dep = self.collect()
+        self.assertEqual(dep.ahead, 4)
+        self.assertEqual(([change.subject for change in dep.unpinned.commits], dep.unpinned.count), (["Add sensor"], 2))
+        self.assertEqual(len(page(self.cache, dep, "unpinned")["commits"]), 4)
+        introduced = page(self.cache, dep, "merge:" + dep.head)["commits"]
+        self.assertEqual([item.subject for item in introduced], ["two", "one"])
+        for range_id in ("merge:" + self.pin, "merge:--all", "merge:HEAD~1"):
+            with self.assertRaises(ReadError):
+                page(self.cache, dep, range_id)
+
+    def test_current_pin_and_isolated_issues_failure(self):
         path = self.remote / "manifest.yaml"
         path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))
         commit(self.remote, "Pin the current revision")
-        _, dep = self.collect()
-        self.assertEqual((dep.status, dep.recent[0].sha), ("current", self.head))
+        with patch.object(collect, "open_issues", side_effect=ReadError("Issues unavailable.")):
+            _, dep = self.collect()
+        self.assertEqual((dep.status, dep.recent[0].sha), ("current", dep.pin))
+        self.assertEqual((dep.issues, dep.errors, dep.pulls), (None, {"issues": "Issues unavailable."}, []))
 
     def test_merge_and_branch_rename(self):
         git(self.dep, "merge", "--no-ff", "-m", "merge deployed work", "deployment")
@@ -209,6 +218,29 @@ class OriginHistory(unittest.TestCase):
             refs = mirror.Mirror(self.cache, project).fetch()
         self.assertEqual((refs.branch, refs.head), ("deployment", self.pin))
 
+    def test_pull_requests_load_during_git_fetch_even_when_git_fails(self):
+        both_started = Barrier(2, timeout=5)
+        fetch = mirror.Mirror.fetch
+
+        def dependency_fails(self):
+            if self.project.revision is None:
+                return fetch(self)
+            both_started.wait()
+            raise ReadError("Git unavailable.")
+
+        def pulls(slug, token):
+            if slug == "fixture/dep":
+                both_started.wait()
+                return [pull]
+            return []
+
+        pull = _pull()
+
+        with (patch.object(mirror.Mirror, "fetch", autospec=True, side_effect=dependency_fails),
+              patch.object(collect, "open_pulls", side_effect=pulls)):
+            main, dep = self.collect()
+        self.assertEqual((main.pulls, dep.pulls, dep.errors), ([], [pull], {"git": "Git unavailable."}))
+
 
 class Snapshots(unittest.TestCase):
     def test_failed_refresh_preserves_dated_snapshot(self):
@@ -221,6 +253,14 @@ class Snapshots(unittest.TestCase):
         self.assertIs(service.snapshot_at(1), previous)
         self.assertIsNone(service.snapshot_at(0))
         self.assertEqual(service.failure["message"], "origin unavailable")
+
+    def test_issues_link_to_the_pull_requests_that_close_them(self):
+        issue = Issue(2, "Bug", "", None, "2026-01-01", [], [], 0)
+        pull = replace(_pull(), closes=[Link("Fixture/Dep", 2), Link("fixture/dep", 3)])
+        repos = [Repository("root", "", None, slug="fixture/root", pulls=[pull], issues=[]),
+                 Repository("dep", "", "main", slug="fixture/dep", pulls=[], issues=[issue])]
+        collect.link_issues(repos)
+        self.assertEqual((pull.closes, issue.pulls), ([Link("Fixture/Dep", 2)], [Link("fixture/root", 7)]))
 
 
 class ServerShutdown(unittest.TestCase):
@@ -244,6 +284,93 @@ class Manifest(unittest.TestCase):
     def test_numeric_revision_is_literal(self):
         contents = "manifest: {projects: [{name: dep, url: 'https://github.com/fixture/dep', revision: 0123456}]}"
         self.assertEqual(manifest.dependencies(contents, "root")[0].revision, "0123456")
+
+
+class GitHubToken(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, clear=True))
+        self.gh = self.enterContext(patch.object(github.subprocess, "run"))
+        self.gh.return_value.stdout = "from-cli\n"
+
+    def test_process_environment_takes_priority_over_cli(self):
+        os.environ["GITHUB_TOKEN"] = "from-shell"
+        self.assertEqual(github.github_token(), "from-shell")
+        os.environ["GH_TOKEN"] = "preferred"
+        self.assertEqual(github.github_token(), "preferred")
+        self.gh.assert_not_called()
+
+    def test_missing_token_falls_back_to_cli_then_anonymous_access(self):
+        self.assertEqual(github.github_token(), "from-cli")
+        self.gh.side_effect = FileNotFoundError
+        self.assertIsNone(github.github_token())
+
+
+def _pull():
+    return Pull(7, "Feature", "", None, "2026-01-01", draft=False, source="feature", head_sha="abc",
+                       target="main", origin_branch="feature", requested=[], reviews=[], review="NONE",
+                       checks=None, conflict=None, closes=[])
+
+
+class GitHubReads(unittest.TestCase):
+    def test_issues_exclude_pull_requests_and_include_assignment(self):
+        issue = {"number": 7, "title": "Investigate", "user": None, "updated_at": "2026-01-01",
+                 "labels": [{"name": "bug"}], "comments": 2, "assignees": [{"login": "dev"}]}
+        with patch.object(github, "_request", side_effect=[([{"pull_request": {}}], True), ([issue], False)]):
+            entry, = github.open_issues("fixture/root", None)
+        self.assertEqual((entry.number, entry.assignees, entry.labels), (7, ["dev"], ["bug"]))
+
+    def test_review_and_checks_are_independent_of_draft_state(self):
+        pr = {"number": 7, "title": "Feature", "bodyText": "Details", "updatedAt": "2026-01-01",
+              "author": None, "headRefName": "feature", "headRefOid": "abc", "headRepositoryOwner": None,
+              "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main",
+              "isDraft": True, "mergeable": "CONFLICTING", "reviewDecision": "APPROVED",
+              "closingIssuesReferences": {"nodes": [{"number": 2, "repository": {"nameWithOwner": "fixture/dep"}}]},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team"}}]},
+              "latestReviews": {"nodes": [{"author": {"login": "dev"}, "state": "APPROVED"}]},
+              "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "FAILURE"}}}]}}
+
+        def result(nodes, more):
+            page = {"nodes": nodes, "pageInfo": {"hasNextPage": more, "endCursor": "cursor"}}
+            return {"data": {"repository": {"pullRequests": page}}}, False
+
+        with patch.object(github, "_request", side_effect=[result([pr], True), result([], False)]) as fetch:
+            row, = github.open_pulls("fixture/root", "test-token")
+        self.assertEqual(fetch.call_args.args[3]["variables"]["after"], "cursor")
+        self.assertEqual((row.draft, row.conflict, row.review), (True, True, "APPROVED"))
+        self.assertEqual((row.origin_branch, row.requested, row.checks), ("feature", ["team"], "FAILURE"))
+        self.assertEqual(row.reviews, [Review("dev", "APPROVED")])
+        self.assertEqual(row.closes, [Link("fixture/dep", 2)])
+
+    def test_failed_review_read_is_distinct_from_no_reviews(self):
+        with patch.object(github, "_items", side_effect=ReadError("Reviews unavailable.")):
+            self.assertIsNone(github._rest_reviews("fixture/root", None, 1))
+        entries = [{"state": state, "user": {"login": "dev"}} for state in ["CHANGES_REQUESTED", "APPROVED", "COMMENTED"]]
+        with patch.object(github, "_items", return_value=entries):
+            self.assertEqual(github._rest_reviews("fixture/root", None, 1), [Review("dev", "APPROVED")])
+        self.assertEqual(github.review_state(None, None, []), "UNKNOWN")
+        self.assertEqual(github.review_state(None, [], ["dev"]), "REQUESTED")
+
+    def test_paged_pr_result_is_complete_or_unknown(self):
+        def response(number, more):
+            item = {"number": number, "title": "PR", "draft": False, "updated_at": "2020-01-01T00:00:00Z",
+                    "user": None, "head": {"label": "fixture:topic", "sha": "abc", "ref": "topic",
+                                          "repo": {"full_name": "fixture/root"}}, "base": {"ref": "main"}}
+            body = io.BytesIO(json.dumps([item]).encode())
+            body.headers = {"Link": '<next>; rel="next"'} if more else {}
+            return body
+
+        with (patch.object(github, "urlopen", side_effect=[response(2, True), response(1, False)]) as fetch,
+              patch.object(github, "_rest_reviews", return_value=[])):
+            pulls = github.open_pulls("fixture/root", None)
+        self.assertEqual([(pr.number, pr.head_sha, pr.origin_branch) for pr in pulls], [(2, "abc", "topic"), (1, "abc", "topic")])
+        self.assertIn("page=2", fetch.call_args.args[0].full_url)
+
+        denied = HTTPError("", 403, "", {"X-RateLimit-Remaining": "0"}, None)
+        with (patch.object(github, "urlopen", side_effect=[response(2, True), denied]),
+              patch.object(github, "_rest_reviews", return_value=[])):
+            pulls, error = collect._read_github(github.open_pulls, Project("root", "https://github.com/fixture/root"), None)
+        self.assertIsNone(pulls)
+        self.assertIn("limit", error)
 
 
 if __name__ == "__main__":
