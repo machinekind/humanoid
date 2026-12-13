@@ -1,0 +1,131 @@
+"""Exercise the repository monitor with local Git."""
+
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import collect
+import manifest
+import mirror
+from model import Project
+
+
+def git(path, *args):
+    return subprocess.check_output(["git", "-C", str(path), *args], text=True, stderr=subprocess.PIPE).strip()
+
+
+def commit(repo, subject):
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "--allow-empty", "-m", subject)
+    return git(repo, "rev-parse", "HEAD")
+
+
+class OriginHistory(unittest.TestCase):
+    """A dependency whose pin and default branch diverged, pinned from a stale checkout."""
+
+    def setUp(self):
+        path = Path(self.enterContext(TemporaryDirectory()))
+        remotes = path / "remotes"
+        remotes.mkdir()
+        self.enterContext(patch.dict(os.environ, {
+            "GIT_ALLOW_PROTOCOL": "file",
+            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_VALUE_0": "https://github.com/fixture/",
+            "GIT_CONFIG_KEY_0": f"url.{remotes.as_uri()}/.insteadOf",
+            "GIT_AUTHOR_NAME": "Fixture", "GIT_COMMITTER_NAME": "Fixture",
+            "GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_EMAIL": "test@example.invalid",
+        }))
+
+        git(remotes, "init", "-q", "-b", "integration", "dep.git")
+        self.dep = remotes / "dep.git"
+        commit(self.dep, "base")
+        git(self.dep, "switch", "-c", "deployment")
+        self.pin = commit(self.dep, "pin only")
+        git(self.dep, "switch", "integration")
+        self.head = commit(self.dep, "origin only")
+
+        git(remotes, "init", "-q", "-b", "release", "root.git")
+        self.remote = remotes / "root.git"
+        git(self.remote, "config", "uploadpack.allowFilter", "true")
+        (self.remote / "manifest.yaml").write_text("manifest: {projects: []}\n")
+        commit(self.remote, "initial manifest")
+        self.checkout = path / "checkout"
+        git(path, "clone", "-q", "https://github.com/fixture/root.git", str(self.checkout))
+        (self.checkout / "manifest.yaml").write_text("uncommitted local manifest")
+        (self.remote / "manifest.yaml").write_text(f"""manifest:
+  projects:
+    - name: dep
+      url: https://github.com/fixture/dep.git
+      revision: {self.pin[:8]}
+""")
+        self.manifest_commit = commit(self.remote, "pin dependency on origin")
+
+        self.cache = path / "cache"
+        self.root = manifest.root_project(self.checkout)
+        hook_env = {"GIT_DIR": str(self.checkout / ".git"), "GIT_WORK_TREE": str(self.checkout)}
+        with patch.dict(os.environ, hook_env):
+            self.main, self.dep_repo = self.collect()
+
+    def collect(self):
+        return collect.collect(self.cache, self.root).repos
+
+    def test_manifest_and_pins_follow_origin(self):
+        self.assertEqual((self.checkout / "manifest.yaml").read_text(), "uncommitted local manifest")
+        self.assertEqual((self.main.head, self.main.branch), (self.manifest_commit, "release"))
+        dep = self.dep_repo
+        self.assertEqual((dep.pin, dep.head, dep.ahead, dep.behind, dep.status),
+                         (self.pin, self.head, 1, 1, "diverged"))
+        self.assertEqual(dep.branch, "integration")
+
+    def test_current_pin(self):
+        path = self.remote / "manifest.yaml"
+        path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))
+        commit(self.remote, "Pin the current revision")
+        _, dep = self.collect()
+        self.assertEqual((dep.status, dep.pin), ("current", self.head))
+
+    def test_merge_and_branch_rename(self):
+        git(self.dep, "merge", "--no-ff", "-m", "merge deployed work", "deployment")
+        git(self.dep, "branch", "-d", "deployment")
+        git(self.dep, "branch", "-m", "next")
+        _, updated = self.collect()
+        self.assertEqual((updated.ahead, updated.behind, list(updated.branches)), (2, 0, ["next"]))
+
+    def test_default_branch_can_change_without_moving_any_commits(self):
+        git(self.dep, "switch", "-c", "stable")
+        _, updated = self.collect()
+        self.assertEqual((updated.branch, updated.head), ("stable", self.head))
+        self.assertIn("integration", updated.branches)
+        self.assertNotIn("HEAD", updated.branches)
+
+    def test_large_manifest_is_loaded_from_the_fetched_commit(self):
+        (self.remote / "manifest.yaml").write_text("manifest: {projects: []}\n" + "# padding\n" * 150)
+        head = commit(self.remote, "grow manifest beyond the blob filter")
+        main, = self.collect()
+        self.assertEqual(main.head, head)
+
+    def test_fetch_without_remote_head_uses_explicit_lookup(self):
+        git(self.dep, "switch", "deployment")
+        read_origin = mirror.Mirror.read_origin
+
+        def older_git(self, *args, error):
+            args = [arg.replace("followRemoteHEAD=always", "followRemoteHEAD=never") for arg in args]
+            return read_origin(self, *args, error=error)
+
+        project = Project("dep", "https://github.com/fixture/dep.git", self.pin)
+        with patch.object(mirror.Mirror, "read_origin", autospec=True, side_effect=older_git):
+            refs = mirror.Mirror(self.cache, project).fetch()
+        self.assertEqual((refs.branch, refs.head), ("deployment", self.pin))
+
+
+class Manifest(unittest.TestCase):
+    def test_numeric_revision_is_literal(self):
+        contents = "manifest: {projects: [{name: dep, url: 'https://github.com/fixture/dep', revision: 0123456}]}"
+        self.assertEqual(manifest.dependencies(contents, "root")[0].revision, "0123456")
+
+
+if __name__ == "__main__":
+    unittest.main()
