@@ -71,8 +71,9 @@ async function previewMerge(repo, merge, version) {
 }
 
 function changeRow(repo, commit, marker, version) {
+  const kind = marker === "Pinned" ? "pin" : commit.parents.length > 1 ? "merge" : "commit";
   const title = commitTitle(repo, commit, () => previewMerge(repo, commit, version));
-  const row = el("li", "change", commit.pr && pullLink(repo, commit.pr), title,
+  const row = el("li", "change " + kind, commit.pr && pullLink(repo, commit.pr), title,
     marker && badge(marker, "marker"), timeElement(commit.date));
   return clickableRow(row, title);
 }

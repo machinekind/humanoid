@@ -129,7 +129,7 @@ class OriginHistory(unittest.TestCase):
 
     def test_http_history_and_polling_follow_the_served_snapshot(self):
         httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
-        httpd.assets = server.assets()
+        httpd.assets = server.assets("terminal")
         service = httpd.monitor = monitor.Monitor(self.cache, self.root)
         service.refresh()
 
@@ -141,8 +141,8 @@ class OriginHistory(unittest.TestCase):
                 self.assertEqual(response.status, status)
                 return response.read()
 
-        self.assertIn(b"/styles/terminal.css", get("/"))
-        self.assertIn(b"IBM Plex Mono", get("/styles/terminal.css"))
+        self.assertIn(b"/style.css", get("/"))
+        self.assertIn(b"IBM Plex Mono", get("/style.css"))
         state = json.loads(get("/api/state"))
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
         path = "/api/history?repo=dep&range=unpinned&version=" + str(state["version"])
@@ -269,7 +269,6 @@ class OriginHistory(unittest.TestCase):
             main, dep = self.collect()
         self.assertEqual((main.pulls, dep.pulls, dep.errors), ([], [pull], {"git": "Git unavailable."}))
 
-
     def test_slow_github_read_does_not_delay_or_mutate_initial_manifest(self):
         published = Event()
         shown = []
@@ -289,6 +288,7 @@ class OriginHistory(unittest.TestCase):
         self.assertIsNone(preview.repos[0].issues)
         self.assertEqual(preview.repos[1].unpinned, final[1].unpinned)
         self.assertEqual(final[0].issues, [])
+
 
 class Snapshots(unittest.TestCase):
     def test_failed_refresh_preserves_dated_snapshot(self):

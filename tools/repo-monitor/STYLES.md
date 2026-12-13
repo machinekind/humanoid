@@ -1,9 +1,14 @@
 # Repository monitor styles
 
-The [terminal style](static/styles/terminal.css) uses the dark palette from
-the Machinekind brand book, first edition, August 2026. The
-[behaviour](static/base.css) is kept apart from the look and the layout.
-The monitor serves all assets locally.
+Both styles use the dark palette from the Machinekind brand book, first
+edition, August 2026. They share the page structure and the
+[behaviour](static/base.css), and each sets its own type and layout. The
+monitor serves all assets locally.
+
+| Style | Start | Type and layout |
+| --- | --- | --- |
+| [Terminal](static/styles/terminal.css) | `pixi run repo-monitor` | IBM Plex Mono on a character grid |
+| [Editorial](static/styles/editorial.css) | `pixi run repo-monitor --style editorial` | Display titles, IBM Plex Sans text and IBM Plex Mono data |
 
 ## Colour and contrast
 
@@ -12,7 +17,7 @@ The monitor serves all assets locally.
 | Ink | `#0d0f10` | Page and dialog background |
 | Ink shades | `#2b3234`, `#4e5558`, `#6b7376` | Table headers, labels, controls and graph lanes |
 | Paper | `#ffffff` | Text on red and inverted labels |
-| Red | `#bd3e3e` | Project owner, selection and solid status labels |
+| Red | `#bd3e3e` | Project owner or editorial masthead, selection and solid status labels |
 | Deep red | `#9c2f2f` | Hover on a red surface |
 | Soft red | `#d86a6a` | Links, focus and status text on ink |
 
@@ -50,6 +55,22 @@ In the commit graph each lane occupies one column. Leave a blank column
 between lanes when space permits. Connect the centres of cells and extend
 vertical lines through wrapped text. Keep pending parents in their columns
 when the next page arrives.
+
+## Editorial
+
+- **Big Shoulders Display 500** sets uppercase view titles. Keep at least
+  0.96 line height for wrapped titles with Polish diacritics.
+- **IBM Plex Sans 400 and 500** sets descriptions, issue and pull request
+  titles, and small section headings.
+- **IBM Plex Mono 400 and 500** sets repository names, the commit log,
+  dates, counts and labels. The smallest label is 0.72 rem.
+
+The red masthead carries the [white horizontal logo](static/wordmark.svg)
+at 140 px wide or larger. Preserve its proportions and colours. Content
+stays within 1320 px. Corners are square and 1 px rules separate groups.
+Fields have a bottom rule and a filled row marks the selection. A dot on
+each change shows its kind: open for a commit, red for a merge and a
+white square for the pin.
 
 ## WebTUI
 

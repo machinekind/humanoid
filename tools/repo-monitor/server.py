@@ -17,18 +17,18 @@ from model import ReadError
 from monitor import Monitor
 
 
-
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = Path(__file__).with_name("static")
+STYLES = ("terminal", "editorial")
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
          ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
 
-def assets():
-    """Map public URLs to the files shipped with the monitor."""
+def assets(style):
+    """Map public URLs to the files shipped with the monitor, with the selected style."""
     files = {"/" + path.relative_to(STATIC).as_posix(): path
              for path in STATIC.rglob("*") if path.suffix in TYPES}
-    return files | {"/": STATIC / "index.html"}
+    return files | {"/": STATIC / "index.html", "/style.css": STATIC / "styles" / f"{style}.css"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,11 +120,12 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="local HTTP port (0 selects a free port)")
+    parser.add_argument("--style", choices=STYLES, default=STYLES[0], help="interface style")
     args = parser.parse_args()
     root = root_project(ROOT)
     with (TemporaryDirectory(prefix="humanoid-origin-") as directory,
           ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server):
-        server.assets = assets()
+        server.assets = assets(args.style)
         monitor = server.monitor = Monitor(Path(directory), root)
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         try:

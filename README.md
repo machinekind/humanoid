@@ -46,9 +46,10 @@ The monitor checks the process environment for `GH_TOKEN`
 or `GITHUB_TOKEN`, then looks for the same variables in `.env`. If neither
 source provides a token, it tries `gh` before making anonymous requests.
 
-The monitor uses WebTUI with the
-[terminal style](tools/repo-monitor/STYLES.md), which sets the page on a
-character grid. It serves its styles and fonts locally.
+The monitor has two [styles](tools/repo-monitor/STYLES.md) built on WebTUI.
+The default terminal style sets the page on a character grid. Run
+`pixi run repo-monitor --style editorial` for the editorial style with
+display titles. The monitor serves its styles and fonts locally.
 Run `pixi run test-repo-monitor` to test the monitor with local Git
 repositories and simulated GitHub responses.
 
@@ -62,9 +63,12 @@ licences below.
 [Apache License 2.0](LICENSES/Apache-2.0.txt).
 
 The monitor includes [WebTUI](tools/repo-monitor/LICENSES/WebTUI.txt) under
-the MIT License. [IBM Plex Mono](tools/repo-monitor/LICENSES/IBM-Plex-Mono.txt)
-uses the SIL Open Font License 1.1. The favicon comes from the Machinekind
-brand kit.
+the MIT License.
+[IBM Plex Mono](tools/repo-monitor/LICENSES/IBM-Plex-Mono.txt),
+[IBM Plex Sans](tools/repo-monitor/LICENSES/IBM-Plex-Sans.txt) and
+[Big Shoulders Display](tools/repo-monitor/LICENSES/Big-Shoulders-Display.txt)
+use the SIL Open Font License 1.1. The favicon and the logo come from the
+Machinekind brand kit.
 
 Czesio is built on components that carry their own licences, which are not
 changed by this repository's licence. Each project listed in
