@@ -120,6 +120,7 @@ class OriginHistory(unittest.TestCase):
 
     def test_http_polling_follows_the_served_snapshot(self):
         httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
+        httpd.assets = server.assets()
         httpd.monitor = monitor.Monitor(self.cache, self.root)
         httpd.monitor.refresh()
 
@@ -131,6 +132,8 @@ class OriginHistory(unittest.TestCase):
                 self.assertEqual(response.status, status)
                 return response.read()
 
+        self.assertIn(b"/styles/terminal.css", get("/"))
+        self.assertIn(b"IBM Plex Mono", get("/styles/terminal.css"))
         state = json.loads(get("/api/state"))
         self.assertEqual(state["snapshot"]["repos"][1]["pin"], self.pin)
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))

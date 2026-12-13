@@ -1,0 +1,232 @@
+/* Terminal: the Machinekind palette on a character grid of IBM Plex Mono. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02FF, U+0304, U+0308, U+0329, U+1D00-1EFF, U+2020, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02FF, U+0304, U+0308, U+0329, U+1D00-1EFF, U+2020, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+  --red: #bd3e3e;
+  --red-deep: #9c2f2f;
+  --red-soft: #d86a6a;
+  --ink: #0d0f10;
+  --ink-1: #2b3234;
+  --ink-2: #4e5558;
+  --ink-3: #6b7376;
+  --paper: #fff;
+  --on-red: rgb(255 255 255 / 90%);
+  --stripe: color-mix(in srgb, var(--ink-1) 25%, var(--ink));
+  --hover: color-mix(in srgb, var(--ink-1) 78%, var(--ink));
+
+  /* One font cell is the unit of layout for every WebTUI component. */
+  --font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --font-size: .9375rem;
+  --line-height: 1.25rem;
+  --font-weight-bold: 500;
+  --background0: var(--ink);
+  --background1: var(--ink-1);
+  --background2: var(--ink-2);
+  --background3: var(--ink-3);
+  --foreground0: rgb(255 255 255 / 92%);
+  --foreground1: rgb(255 255 255 / 72%);
+  --foreground2: rgb(255 255 255 / 55%);
+  --box-border-color: var(--ink-2);
+  --separator-width: 1px;
+
+  /* The toolbar and every view share one grid origin. */
+  font-size: 100%;
+  --mast-height: 1lh;
+  --gutter: 3ch;
+  --grid-width: min(152ch, round(down, 100%, 1ch));
+  scroll-padding-top: calc(var(--mast-height) + 2lh);
+}
+@media (max-width: 75rem) {
+  :root { --font-size: .875rem; }
+}
+@media (max-width: 40rem) {
+  :root { --font-size: .8125rem; --line-height: 1.125rem; }
+}
+@media (pointer: coarse) {
+  :root { --line-height: 1.5rem; }
+}
+
+[box-]::before { --box-border-width: 1px; }
+[is-="badge"] { --badge-text: var(--foreground0); --badge-color: var(--background1); }
+.marker[is-="badge"] { --badge-text: var(--ink); --badge-color: var(--paper); }
+h1, h2, strong { font: inherit; font-weight: 500; }
+button:disabled { color: var(--foreground2); }
+:focus-visible { outline: 1px solid var(--red-soft); outline-offset: 1px; }
+::selection { color: var(--paper); background: var(--red); }
+.shell { width: var(--grid-width); padding-inline: var(--gutter); margin-inline: auto; }
+.skip { left: 1ch; background: var(--ink); padding: 0 1ch; }
+.skip:focus { top: 1lh; }
+
+/* Workspace bar */
+header { position: sticky; top: 0; z-index: 3; background: var(--background1); }
+.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head {
+  align-items: start; gap: 1ch;
+}
+.mast { gap: 2ch; }
+.brand { min-width: 0; gap: 0; font-weight: 500; }
+.brand span, nav a, #refresh, .close { padding-inline: 1ch; white-space: nowrap; }
+#owner { background: var(--red); color: var(--paper); }
+#owner:empty { display: none; }
+#project { background: var(--hover); text-overflow: ellipsis; overflow: hidden; }
+nav a {
+  --button-primary: transparent; --button-secondary: var(--foreground1);
+  color: var(--mapped-secondary); height: 1lh; gap: 1ch; position: relative;
+}
+nav a:hover { --button-primary: var(--background2); --button-secondary: var(--paper); }
+nav a[aria-current] { --button-primary: var(--paper); --button-secondary: var(--ink); font-weight: 500; }
+#refresh, .close { background-color: var(--background1); color: var(--foreground0); }
+.sync { margin-left: auto; color: var(--foreground1); white-space: nowrap; }
+#refresh { background: var(--hover); }
+#checked.stale { color: var(--red-soft); }
+#refresh:enabled:hover, .close:hover { background-color: var(--red); color: var(--paper); }
+
+/* Views and common states */
+main { padding-block: 1lh; }
+.page-head, .panel-head, .detail-head { justify-content: space-between; gap: 0 2ch; }
+.page-head { flex-wrap: wrap; }
+.page-head > h1 { position: absolute; clip-path: inset(50%); width: 1ch; height: 1lh; overflow: hidden; }
+.page-head [is-="separator"] { flex: 1; min-width: 1ch; }
+.text-link, .switch, .source { color: var(--red-soft); }
+.text-link:hover, .switch:hover, .number:hover, .source:hover {
+  text-decoration: underline;
+}
+.number, time { color: var(--foreground2); }
+.number:hover { color: var(--paper); }
+.muted { color: var(--foreground2); }
+.item-title { color: var(--foreground0); }
+.item-title:hover { color: var(--paper); text-decoration: underline; }
+.item-title:focus-visible, .dependency:focus-visible { outline-offset: -1px; }
+p.warning, #notice, .empty {
+  padding-inline: 1ch; background: var(--hover); color: var(--foreground1); overflow-wrap: anywhere;
+}
+p.warning, #notice { color: var(--red-soft); }
+.warning a { text-decoration: underline; }
+
+/* Detail windows use the same type and spacing as their parent view. */
+dialog {
+  --dialog-max-width: 80ch;
+  --dialog-max-height: round(down, calc(100dvh - 2lh), 1lh);
+  --box-border-color: var(--ink-3);
+  /* Inset by whole columns on both sides, even on an odd-width grid. */
+  --inset: max(1ch, round(up, (var(--grid-width) - var(--dialog-max-width)) / 2, 1ch));
+  width: calc(var(--grid-width) - 2 * var(--inset));
+  --dialog-offset-top: round(down, 50%, 1lh);
+  transform: translateY(round(up, -50%, 1lh));
+}
+article { padding-inline: 2ch; }
+article > .detail-head {
+  position: sticky; top: 0; background: var(--red); color: var(--paper);
+  padding-left: 1ch; margin-inline: -1ch; flex-wrap: wrap;
+}
+.detail-head button:focus-visible { outline-color: var(--paper); }
+.detail-head button.text-link { color: var(--paper); white-space: nowrap; }
+.detail-head button.text-link:hover { background-color: var(--red-deep); }
+.close { margin-left: auto; color: var(--paper); background: var(--red-deep); }
+dialog h2 { margin-bottom: 1lh; }
+dl { column-gap: 2ch; }
+dt { color: var(--foreground2); }
+.description { color: var(--foreground1); }
+.description { margin-top: 1lh; }
+article > .text-link { display: inline-block; margin-top: 1lh; }
+
+/* Manifest. Each panel title occupies the first row of its WebTUI frame. */
+.repo-label, .dependency, .change { align-items: start; gap: 1ch; }
+.manifest-head { justify-content: start; padding-inline: 1ch; }
+.since { overflow-wrap: anywhere; }
+.overview { display: grid; grid-template-columns: 46ch minmax(0, 1fr); }
+section[box-] { padding: 0 1ch 1lh; min-width: 0; }
+.panel-head { gap: 0; flex-wrap: wrap; }
+.panel-head > * { background: var(--ink); padding-inline: 1ch; }
+.panel-head h2, .panel-head a { overflow-wrap: anywhere; }
+.panel-head .context { color: var(--foreground2); overflow-wrap: anywhere; }
+.context .branch { display: none; }
+.panel-head .progress { color: var(--foreground1); }
+.panel-head .text-link, .panel-head .progress { flex: none; margin-left: auto; }
+.dependency, .change { padding-inline: 1ch; min-height: 1lh; }
+.change:has(.marker) { background: var(--stripe); color: var(--foreground1); }
+.change:has(.marker) ~ .change { color: var(--foreground2); }
+.change .item-title { color: inherit; white-space: normal; overflow-wrap: anywhere; flex: 1; }
+.dependency:hover, .change:is(:hover, :focus-within) {
+  background-color: var(--hover); color: var(--paper);
+}
+.dependency[aria-current] { background: var(--red); color: var(--paper); outline-color: var(--paper); }
+.dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
+.repo-label { min-width: 0; flex: 1; }
+.repo-label strong { width: 22ch; flex: none; }
+.repo-label .branch { color: var(--foreground2); }
+.status { color: var(--foreground1); white-space: nowrap; }
+.status.new, .status.warning { color: var(--red-soft); font-weight: 500; }
+.change .number { width: 5ch; flex: none; color: var(--red-soft); }
+.change:not(:has(.number)) .item-title { margin-left: 6ch; }
+.change time { text-align: right; min-width: 7ch; }
+.timeline .more { padding-left: 7ch; }
+.divergence { padding-inline: 1ch; background: var(--hover); }
+.activity .author { width: 20ch; color: var(--foreground1); margin-left: 1ch; }
+.author, .repo-label strong, .repo-label .branch {
+  text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
+
+@media (max-width: 63rem) {
+  :root { --mast-height: 2lh; --gutter: 2ch; }
+  .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1ch; }
+  .brand { justify-self: start; max-width: 100%; }
+  nav { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 60rem) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .activity .author { display: none; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 1ch; }
+  .mast, nav { gap: 0; }
+  .page-head, .detail-head { column-gap: 1ch; }
+  article { padding-inline: 1ch; }
+  dl { column-gap: 1ch; }
+  .manifest-head [is-="separator"] { display: none; }
+  .manifest-head .since { width: 100%; }
+  .panel-head .context { order: 1; width: 100%; }
+  .context .branch { display: inline; }
+  .repo-label .branch { display: none; }
+  .repo-label strong { width: auto; min-width: 0; }
+  .timeline .change, .activity .change {
+    display: grid; grid-template-columns: minmax(3ch, max-content) minmax(0, 1fr) auto; gap: 0 1ch;
+  }
+  .change .item-title { grid-area: 1 / 2; }
+  .change:not(:has(.number)) .item-title { margin: 0; }
+  .change .number { grid-area: 1 / 1; width: auto; }
+  .change .marker { grid-area: 2 / 2 / auto / -1; justify-self: start; }
+  .change time { grid-area: 1 / 3; }
+}
+@media (max-width: 28rem) {
+  #checked { display: none; }
+}
+@media (max-height: 28rem) {
+  :root { --mast-height: 0px; }
+  header { position: static; }
+}

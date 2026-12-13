@@ -19,6 +19,22 @@ deployed, so they must be consistent with one another. The
 [changelog](CHANGELOG.md) keeps the history of these configurations, so the last
 working one can be found when an update causes problems.
 
+## Repository monitor
+
+Run `pixi run repo-monitor` and open the local address it prints. The monitor
+reads `manifest.yaml` from the default branch on `origin`. It refreshes every
+ten minutes while the page is visible.
+
+- **Manifest** shows which dependencies have changed since their pinned
+  revisions. Select one to preview changes on its default branch. The preview
+  follows the first parent so a merge counts as one change.
+
+Git uses the machine's Git credentials. The monitor uses WebTUI with the
+[terminal style](tools/repo-monitor/STYLES.md), which sets the page on a
+character grid. It serves its styles and fonts locally.
+Run `pixi run test-repo-monitor` to test the monitor with local Git
+repositories.
+
 ## Licence
 
 This repository uses the [MIT License](LICENSE), subject to the component
@@ -30,7 +46,8 @@ licences below.
 
 The monitor includes [WebTUI](tools/repo-monitor/LICENSES/WebTUI.txt) under
 the MIT License. [IBM Plex Mono](tools/repo-monitor/LICENSES/IBM-Plex-Mono.txt)
-uses the SIL Open Font License 1.1.
+uses the SIL Open Font License 1.1. The favicon comes from the Machinekind
+brand kit.
 
 Czesio is built on components that carry their own licences, which are not
 changed by this repository's licence. Each project listed in

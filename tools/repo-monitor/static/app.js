@@ -1,0 +1,123 @@
+import {readState} from "./api.js";
+import {closeDetails} from "./details.js";
+import {el, link, timeElement} from "./dom.js";
+import {showManifest} from "./manifest.js";
+
+const views = {
+  manifest: showManifest,
+};
+const view = document.getElementById("view");
+const refresh = document.getElementById("refresh");
+const checked = document.getElementById("checked");
+const notice = document.getElementById("notice");
+const nav = [...document.querySelectorAll("nav a")];
+let state = null;
+let loading = false;
+let refreshQueued = false;
+let timer;
+
+for (const item of nav) {
+  item.dataset.section = item.hash.slice(1);
+  item.dataset.title = item.textContent.trim();
+}
+
+function currentRoute() {
+  const [name, query] = location.hash.slice(1).split("?");
+  return {section: name in views ? name : "manifest", params: new URLSearchParams(query)};
+}
+
+function render() {
+  const {section, params} = currentRoute();
+  const active = nav.find((item) => item.dataset.section === section);
+  for (const item of nav) {
+    if (item === active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
+  const snapshot = state?.snapshot;
+  if (!snapshot) {
+    view.replaceChildren(el("p", "empty", state?.failure ? "Manifest unavailable." : "Reading the manifest…"));
+    return;
+  }
+  const repos = snapshot.repos;
+  const selected = repos.find((repo) => repo.name === params.get("repo"));
+  document.title = active.dataset.title + " · " + repos[0].name;
+  if (params.has("repo") && !selected) {
+    view.replaceChildren(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section)));
+    return;
+  }
+  views[section](view, {repos, selected});
+}
+
+function showHeader(offline) {
+  const snapshot = state?.snapshot;
+  if (snapshot) {
+    const [root] = snapshot.repos;
+    document.getElementById("owner").textContent = root.slug?.split("/")[0] || "";
+    document.getElementById("project").textContent = root.name;
+  }
+  const busy = Boolean(state?.busy) && !offline;
+  refresh.disabled = busy;
+  checked.classList.toggle("stale", offline || Boolean(state?.failure));
+  if (offline) {
+    checked.textContent = "Offline";
+  } else if (busy) {
+    checked.textContent = "Refreshing…";
+  } else if (snapshot) {
+    const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(snapshot.checked_at)) / 60000));
+    checked.textContent = minutes ? "Updated " + minutes + "m ago" : "Updated just now";
+    checked.title = "Last successful refresh " + timeElement(snapshot.checked_at).title;
+  } else {
+    checked.textContent = "Unavailable";
+  }
+  notice.replaceChildren();
+  if (offline) notice.append("Cannot connect to the monitor.");
+  else if (state?.failure) notice.append("Refresh failed. ", state.failure.message);
+  if (notice.hasChildNodes() && snapshot) notice.append(" Showing data from ", timeElement(snapshot.checked_at, true), ".");
+  notice.hidden = !notice.hasChildNodes();
+}
+
+async function sync(force = false) {
+  if (loading) {
+    refreshQueued ||= force;
+    return;
+  }
+  loading = true;
+  clearTimeout(timer);
+  const previous = state;
+  try {
+    state = await readState(previous, force);
+  } catch {
+    showHeader(true);
+    if (!state?.snapshot) view.replaceChildren();
+    return;
+  } finally {
+    loading = false;
+    if (refreshQueued) {
+      refreshQueued = false;
+      sync(true);
+    } else if (!document.hidden) {
+      timer = setTimeout(sync, state?.busy ? 1000 : 15000);
+    }
+  }
+  showHeader(false);
+  const snapshot = state.snapshot;
+  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) render();
+}
+
+refresh.addEventListener("click", () => sync(true));
+document.querySelector(".skip").addEventListener("click", (event) => {
+  event.preventDefault();
+  document.getElementById("content").focus();
+});
+window.addEventListener("hashchange", (event) => {
+  const section = (url) => new URL(url).hash.split("?")[0] || "#manifest";
+  closeDetails();
+  render();
+  if (section(event.oldURL) !== section(event.newURL)) window.scrollTo(0, 0);
+});
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(timer);
+  if (!document.hidden) sync();
+});
+render();
+sync();

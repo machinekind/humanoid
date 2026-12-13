@@ -17,12 +17,22 @@ from monitor import Monitor
 
 
 ROOT = Path(__file__).resolve().parents[2]
+STATIC = Path(__file__).with_name("static")
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
+         ".svg": "image/svg+xml", ".woff2": "font/woff2"}
+
+
+def assets():
+    """Map public URLs to the files shipped with the monitor."""
+    files = {"/" + path.relative_to(STATIC).as_posix(): path
+             for path in STATIC.rglob("*") if path.suffix in TYPES}
+    return files | {"/": STATIC / "index.html"}
 
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, content, mime):
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime == "font/woff2" else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -54,7 +64,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         target = urlsplit(self.path)
         query = parse_qs(target.query)
-        if target.path == "/api/state":
+        if target.path in self.server.assets:
+            path = self.server.assets[target.path]
+            self.reply(200, path.read_bytes(), TYPES[path.suffix])
+        elif target.path == "/api/state":
             state = self.server.monitor.state()
             # Polling only needs the refresh status until the snapshot changes.
             if state["snapshot"] and query.get("since") == [state["snapshot"].checked_at]:
@@ -83,6 +96,7 @@ def main():
     root = root_project(ROOT)
     with (TemporaryDirectory(prefix="humanoid-origin-") as directory,
           ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server):
+        server.assets = assets()
         monitor = server.monitor = Monitor(Path(directory), root)
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         try:
