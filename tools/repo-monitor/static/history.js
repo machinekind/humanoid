@@ -40,7 +40,7 @@ function field(label, options, value, change) {
 
 class HistoryView {
   constructor(view, {repos, selected, params, version, sync}) {
-    Object.assign(this, {repos, repo: selected || repos[0], range: params.get("range") || "branch", version, sync});
+    Object.assign(this, {repos, repo: selected || repos[0], range: params.get("range") || "all", version, sync});
     this.controls = el("div", "filters");
     this.heading = el("div", "page-head history-head", el("h1", "", "Commit graph"), this.controls);
     this.grid = table("Commits in " + this.repo.name, [["trace", "Graph"], ["title-cell", "Commit"],
@@ -95,7 +95,7 @@ class HistoryView {
     if (!this.selected) {
       this.frame.hidden = true;
       this.end.replaceChildren(repo.errors.git || "This range is unavailable.",
-        link("Default branch", historyRoute(repo), "text-link"));
+        link("Default branch", historyRoute(repo, "branch"), "text-link"));
       return;
     }
     const [base, tip] = this.selected.compare || [];
