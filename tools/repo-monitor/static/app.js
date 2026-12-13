@@ -1,10 +1,12 @@
 import {readState} from "./api.js";
 import {closeDetails} from "./details.js";
 import {el, link, timeElement} from "./dom.js";
+import {showHistory} from "./history.js";
 import {showManifest} from "./manifest.js";
 
 const views = {
   manifest: showManifest,
+  history: showHistory,
 };
 const view = document.getElementById("view");
 const refresh = document.getElementById("refresh");
@@ -12,13 +14,14 @@ const checked = document.getElementById("checked");
 const notice = document.getElementById("notice");
 const nav = [...document.querySelectorAll("nav a")];
 let state = null;
+let current = null;
 let loading = false;
 let refreshQueued = false;
 let timer;
 
 for (const item of nav) {
   item.dataset.section = item.hash.slice(1);
-  item.dataset.title = item.textContent.trim();
+  item.dataset.title = (item.querySelector(".full") || item).textContent.trim();
 }
 
 function currentRoute() {
@@ -26,7 +29,13 @@ function currentRoute() {
   return {section: name in views ? name : "manifest", params: new URLSearchParams(query)};
 }
 
-function render() {
+function show(message) {
+  current?.destroy();
+  current = null;
+  view.replaceChildren(message);
+}
+
+function render(updated = false) {
   const {section, params} = currentRoute();
   const active = nav.find((item) => item.dataset.section === section);
   for (const item of nav) {
@@ -35,17 +44,23 @@ function render() {
   }
   const snapshot = state?.snapshot;
   if (!snapshot) {
-    view.replaceChildren(el("p", "empty", state?.failure ? "Manifest unavailable." : "Reading the manifest…"));
+    show(el("p", "empty", state?.failure ? "Manifest unavailable." : "Reading the manifest…"));
     return;
   }
   const repos = snapshot.repos;
   const selected = repos.find((repo) => repo.name === params.get("repo"));
   document.title = active.dataset.title + " · " + repos[0].name;
   if (params.has("repo") && !selected) {
-    view.replaceChildren(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section)));
+    show(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section)));
     return;
   }
-  views[section](view, {repos, selected});
+  const context = {repos, selected, params, version: state.version, sync};
+  if (updated && current?.update) {
+    current.update(context);
+  } else {
+    current?.destroy();
+    current = views[section](view, context);
+  }
 }
 
 function showHeader(offline) {
@@ -88,7 +103,7 @@ async function sync(force = false) {
     state = await readState(previous, force);
   } catch {
     showHeader(true);
-    if (!state?.snapshot) view.replaceChildren();
+    if (!state?.snapshot) show("");
     return;
   } finally {
     loading = false;
@@ -101,7 +116,7 @@ async function sync(force = false) {
   }
   showHeader(false);
   const snapshot = state.snapshot;
-  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) render();
+  if (!previous || !snapshot || previous.snapshot?.checked_at !== snapshot.checked_at) render(true);
 }
 
 refresh.addEventListener("click", () => sync(true));

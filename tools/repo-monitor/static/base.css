@@ -16,16 +16,25 @@ button:disabled { text-decoration: none; }
 .skip { position: fixed; z-index: 4; }
 .skip:not(:focus) { top: -10rem; }
 
-.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head, .repo-label, .dependency, .change {
+.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head, .filters,
+.repo-label, .dependency, .change, .refs, .subject, .end {
   display: flex;
 }
+nav .short { display: none; }
 .item-title {
   display: block; min-width: 0; max-width: 100%;
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
 .text-link, .switch, .source { display: inline; }
 .number, time { white-space: nowrap; }
-.change { cursor: pointer; }
+.change, tbody td { cursor: pointer; }
+.refs .tag { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
+.select { position: relative; min-width: 0; }
+.select select { text-overflow: ellipsis; }
+table { width: 100%; table-layout: fixed; }
+:is(td, th)::before { pointer-events: none; }
+.date-cell { text-align: right; }
+.date-cell time { display: block; }
 
 dialog { position: fixed; }
 dialog::backdrop { background: rgb(0 0 0 / 72%); }
@@ -35,4 +44,27 @@ dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
 dd { min-width: 0; }
 dd time { color: inherit; white-space: normal; }
 .description { white-space: pre-wrap; }
+.merged .item-title { white-space: normal; overflow-wrap: anywhere; }
 
+/* Graph lanes are grid columns. Lines meet where each row's vertex sits, at
+   --vertex-y from the top, and grow with the row when its text wraps. */
+.commit-table td.trace { padding: 0; }
+.graph {
+  position: absolute; inset: 0 var(--lane-width); display: grid; isolation: isolate;
+  grid-auto-columns: var(--lane-width) var(--lane-gap); grid-template-rows: 1fr;
+}
+.graph span { grid-row: 1; }
+.rail { justify-self: center; border-left: 1px solid currentColor; }
+/* Leave a break in the horizontal stroke where histories cross without joining. */
+.through {
+  z-index: 1; background: currentColor; box-sizing: content-box; width: 1px;
+  border-inline: 1px solid var(--background0);
+}
+.incoming, .boundary { height: var(--vertex-y); }
+.outgoing, .boundary { margin-top: var(--vertex-y); }
+.boundary { border-left-style: dashed; }
+.join { margin: var(--vertex-y) calc(var(--lane-width) / 2) 0; border-top: 1px solid currentColor; }
+.vertex {
+  height: calc(2 * var(--vertex-y)); line-height: calc(2 * var(--vertex-y));
+  text-align: center; font-weight: 500; -webkit-text-stroke: 1px;
+}

@@ -10,7 +10,9 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
+from history import page
 from manifest import root_project
+from mirror import Mirror
 from model import ReadError
 from monitor import Monitor
 
@@ -73,8 +75,34 @@ class Handler(BaseHTTPRequestHandler):
             if state["snapshot"] and query.get("since") == [state["snapshot"].checked_at]:
                 del state["snapshot"]
             self.data(200, state)
+        elif target.path == "/api/history":
+            self.serve_history(query)
         else:
             self.data(404, {"error": "Resource not found."})
+
+    def serve_history(self, query):
+        monitor = self.server.monitor
+        try:
+            name, range_id = query["repo"][0], query["range"][0]
+            version, number = int(query["version"][0]), int(query.get("page", ["0"])[0])
+            if not 0 <= number <= 10_000_000:
+                raise ValueError
+        except (KeyError, ValueError):
+            self.data(400, {"error": "Invalid history request."})
+            return
+        snapshot = monitor.snapshot_at(version)
+        if snapshot is None:
+            self.data(409, {"error": "A newer snapshot is available."})
+            return
+        repo = next((repo for repo in snapshot.repos if repo.name == name), None)
+        selected = next((item for item in repo.ranges if item.id == range_id), None) if repo else None
+        if selected is None:
+            self.data(400, {"error": "Unknown repository or history range."})
+            return
+        try:
+            self.data(200, page(Mirror(monitor.cache, repo.project), selected, number))
+        except ReadError as exc:
+            self.data(422, {"error": str(exc)})
 
     def do_POST(self):
         if not self.local_request():

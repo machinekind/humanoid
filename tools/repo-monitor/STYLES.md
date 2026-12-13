@@ -10,7 +10,7 @@ The monitor serves all assets locally.
 | Colour | Value | Use in the monitor |
 | --- | --- | --- |
 | Ink | `#0d0f10` | Page and dialog background |
-| Ink shades | `#2b3234`, `#4e5558`, `#6b7376` | Labels, controls and panel frames |
+| Ink shades | `#2b3234`, `#4e5558`, `#6b7376` | Table headers, labels, controls and graph lanes |
 | Paper | `#ffffff` | Text on red and inverted labels |
 | Red | `#bd3e3e` | Project owner, selection and solid status labels |
 | Deep red | `#9c2f2f` | Hover on a red surface |
@@ -44,6 +44,11 @@ On touch screens the grid uses a taller line for interactive targets.
 Draw rules through the centre of a cell so the stroke adds no space to
 the layout. Use a filled row to mark the selection. Keep the browser's
 standard keyboard behaviour and provide visible controls.
+
+In the commit graph each lane occupies one column. Leave a blank column
+between lanes when space permits. Connect the centres of cells and extend
+vertical lines through wrapped text. Keep pending parents in their columns
+when the next page arrives.
 
 ## WebTUI
 

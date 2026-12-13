@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from history import dependency_activity, project_activity
+from history import dependency_activity, project_activity, ranges
 from manifest import dependencies
 from mirror import Mirror
 from model import ReadError, Repository, Snapshot
@@ -48,6 +48,7 @@ def inspect(cache, project, refs=None):
             dependency_activity(mirror, repo)
         else:
             project_activity(mirror, repo)
+    repo.ranges = ranges(repo)
     return repo
 
 

@@ -1,5 +1,7 @@
+import {readHistory} from "./api.js";
 import {commitDetails, commitTitle, pullLink} from "./details.js";
-import {badge, button, clickableRow, el, githubUrl, link, plural, route, separator, timeElement} from "./dom.js";
+import {badge, button, clickableRow, el, githubUrl, historyRoute, link, plural, route, separator,
+  timeElement} from "./dom.js";
 
 const statuses = {
   unknown: ["Unknown", "warning", 1],
@@ -21,6 +23,10 @@ function panel(name, title, action, context) {
   return section;
 }
 
+function graphLink(repo, range, label = "Commit graph") {
+  return link(label, historyRoute(repo, range), "text-link");
+}
+
 function dependency(repo, selected) {
   const [label, tone] = status(repo);
   const name = el("span", "repo-label", el("strong", "", repo.name), repo.branch && el("span", "branch", repo.branch));
@@ -31,47 +37,81 @@ function dependency(repo, selected) {
   return node;
 }
 
-function changeRow(repo, commit, marker) {
-  const title = commitTitle(repo, commit);
+// A merge lists the commits it brought in. Each one opens with a way back.
+async function previewMerge(repo, merge, version) {
+  const article = commitDetails(repo, merge);
+  if (merge.parents.length < 2) return;
+  const range = "merge:" + merge.sha;
+  const preview = el("section", "merged", "Loading merged commits…");
+  article.lastElementChild.before(preview);
+  try {
+    const {commits, more} = await readHistory(repo, range, version, 0);
+    if (!preview.isConnected) return;
+    if (!commits.length) {
+      preview.textContent = "The base branch already contained these commits.";
+      return;
+    }
+    const summary = more ? "First 5 merged commits"
+      : commits.length > 5 ? "Merged commits · 5 of " + commits.length : "Merged commits";
+    const list = el("ol");
+    for (const commit of commits.slice(0, 5)) {
+      const title = commitTitle(repo, commit, () => {
+        const detail = commitDetails(repo, commit);
+        detail.querySelector(".detail-head").prepend(button("Back to merge", "text-link", () => {
+          detail.replaceWith(article);
+          title.focus();
+        }));
+      });
+      list.append(el("li", "", title));
+    }
+    preview.replaceChildren(el("div", "detail-head", summary, graphLink(repo, range, "View in graph")), list);
+  } catch (error) {
+    preview.textContent = error.message;
+  }
+}
+
+function changeRow(repo, commit, marker, version) {
+  const title = commitTitle(repo, commit, () => previewMerge(repo, commit, version));
   const row = el("li", "change", commit.pr && pullLink(repo, commit.pr), title,
     marker && badge(marker, "marker"), timeElement(commit.date));
   return clickableRow(row, title);
 }
 
-function changeList(repo, side) {
+function changeList(repo, side, version) {
   const pinOnly = side === "pin-only";
   const changes = pinOnly ? repo.pin_only : repo.unpinned;
   const count = pinOnly ? repo.behind : repo.ahead;
   const title = pinOnly ? "Only in manifest" : count ? "Not in manifest" : "Recent changes";
   const context = el("span", "context", repo.name, repo.branch && el("span", "branch", " / " + repo.branch));
-  const total = count ? el("span", "progress", plural(count, "commit")) : null;
-  const section = panel("changes", title, total, context);
+  const graph = count ? graphLink(repo, side, "Graph · " + plural(count, "commit")) : graphLink(repo);
+  const section = panel("changes", title, graph, context);
   const error = repo.errors.git || repo.errors.pin || repo.errors.activity;
   if (error) {
     section.append(el("p", "warning", error));
+    if (!repo.head) graph.remove();
     return section;
   }
   if (repo.ahead && repo.behind) {
     const other = pinOnly ? "unpinned" : "pin-only";
     const toggle = button(pinOnly ? "Show branch changes" : "Show pin-only commits", "switch",
-      () => section.replaceWith(changeList(repo, other)));
+      () => section.replaceWith(changeList(repo, other, version)));
     section.append(el("div", "divergence", "Histories diverged. ", toggle));
   }
   const list = el("ol", "timeline");
   for (const commit of count ? changes.commits : repo.recent) {
-    list.append(changeRow(repo, commit, commit.sha === repo.pin ? "Pinned" : null));
+    list.append(changeRow(repo, commit, commit.sha === repo.pin ? "Pinned" : null, version));
   }
   const earlier = count ? changes.count - changes.commits.length : 0;
   if (earlier > 0) {
-    list.append(el("li", "more", plural(earlier, "earlier change")));
+    list.append(el("li", "more", graphLink(repo, side, plural(earlier, "earlier change") + " in the graph")));
   }
-  if (count && !pinOnly && !repo.behind) list.append(changeRow(repo, repo.pinned, "Pinned"));
+  if (count && !pinOnly && !repo.behind) list.append(changeRow(repo, repo.pinned, "Pinned", version));
   section.append(list);
   return section;
 }
 
-function projectActivity(root) {
-  const section = panel("activity", "Recent on " + root.branch);
+function projectActivity(root, version) {
+  const section = panel("activity", "Recent on " + root.branch, graphLink(root));
   if (root.errors.activity) {
     section.append(el("p", "warning", root.errors.activity));
     return section;
@@ -79,7 +119,7 @@ function projectActivity(root) {
   const list = el("ol");
   for (const commit of root.recent) {
     const marker = commit.sha === root.manifest_change?.sha ? "Manifest updated" : null;
-    const row = changeRow(root, commit, marker);
+    const row = changeRow(root, commit, marker, version);
     row.lastElementChild.before(el("span", "author", commit.author));
     list.append(row);
   }
@@ -96,13 +136,14 @@ function manifestHeading(root) {
   const count = root.since_manifest;
   if (count != null) {
     const text = (count ? plural(count, "change") : "No changes") + " on " + root.branch + " since then";
-    const since = el("span", "since" + (count ? "" : " muted"), text);
+    const since = count ? graphLink(root, "since-manifest", text) : el("span", "muted", text);
+    since.classList.add("since");
     heading.append(separator(), since);
   }
   return heading;
 }
 
-export function showManifest(view, {repos, selected}) {
+export function showManifest(view, {repos, selected, version}) {
   const [root, ...deps] = repos;
   deps.sort((a, b) => status(a)[2] - status(b)[2]);
   const repo = selected && selected !== root ? selected : deps[0];
@@ -112,9 +153,9 @@ export function showManifest(view, {repos, selected}) {
     const choices = panel("dependencies", "Dependencies", el("span", "progress", current + "/" + deps.length + " current"));
     choices.append(...deps.map((item) => dependency(item, item === repo)));
     const side = repo.ahead ? "unpinned" : repo.behind ? "pin-only" : "branch";
-    view.append(el("div", "overview", choices, changeList(repo, side)));
+    view.append(el("div", "overview", choices, changeList(repo, side, version)));
   } else {
     view.append(el("p", "empty", "The manifest lists no dependencies."));
   }
-  view.append(projectActivity(root));
+  view.append(projectActivity(root, version));
 }

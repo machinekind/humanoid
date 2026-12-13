@@ -57,6 +57,16 @@ class Changes:
     count: int
 
 
+@dataclass(frozen=True)
+class Range:
+    """A history the browser can request by its id. Tips are git log revisions."""
+    id: str
+    label: str
+    tips: list[str]
+    compare: tuple[str, str] | None = None
+    listed: bool = True
+
+
 @dataclass
 class Repository:
     """One repository of the manifest as origin shows it."""
@@ -77,7 +87,12 @@ class Repository:
     pin_only: Changes | None = None
     manifest_change: Commit | None = None
     since_manifest: int | None = None
+    ranges: list[Range] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def project(self):
+        return Project(self.name, self.url, self.revision)
 
 
 @dataclass(frozen=True)

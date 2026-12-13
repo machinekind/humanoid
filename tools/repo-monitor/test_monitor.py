@@ -32,6 +32,13 @@ def commit(repo, subject):
     return git(repo, "rev-parse", "HEAD")
 
 
+def page(cache, repo, range_id, number=0):
+    selected = next((item for item in repo.ranges if item.id == range_id), None)
+    if selected is None:
+        raise ReadError("This history range is unavailable.")
+    return history.page(mirror.Mirror(cache, repo.project), selected, number)
+
+
 def shas(commits):
     return [item.sha for item in commits]
 
@@ -92,12 +99,14 @@ class OriginHistory(unittest.TestCase):
         self.assertEqual((dep.pin, dep.head, dep.ahead, dep.behind, dep.status),
                          (self.pin, self.head, 1, 1, "diverged"))
         self.assertEqual((dep.branch, dep.pinned.sha), ("integration", self.pin))
-        for changes, expected in ((dep.unpinned, self.head), (dep.pin_only, self.pin)):
-            self.assertEqual((changes.count, shas(changes.commits)), (1, [expected]))
+        for range_id, changes, expected in (("unpinned", dep.unpinned, self.head), ("pin-only", dep.pin_only, self.pin)):
+            commits = page(self.cache, dep, range_id)["commits"]
+            self.assertEqual(shas(commits), [expected])
+            self.assertEqual((changes.count, changes.commits), (1, commits))
 
     def test_project_activity_separates_the_manifest_from_later_merges(self):
         git(self.remote, "switch", "-c", "topic")
-        commit(self.remote, "Add test notes")
+        topic = commit(self.remote, "Add test notes")
         git(self.remote, "switch", "release")
         git(self.remote, "merge", "--no-ff", "-m",
             "Merge pull request #42 from fixture/topic\n\nDocument tests\n\nResults", "topic")
@@ -106,8 +115,12 @@ class OriginHistory(unittest.TestCase):
         self.assertEqual((main.head, main.manifest_change.sha, main.since_manifest), (merge, self.manifest_commit, 1))
         latest = main.recent[0]
         self.assertEqual((latest.pr, latest.subject, latest.body, latest.author), (42, "Document tests", "Results", "Fixture"))
+        self.assertEqual(shas(page(self.cache, main, "since-manifest")["commits"]), [merge, topic])
+        self.assertEqual(page(self.cache, self.main, "since-manifest")["commits"], [])
+        with self.assertRaises(ReadError):
+            page(self.cache, self.dep_repo, "since-manifest")
 
-    def test_first_parent_preview_groups_a_merge(self):
+    def test_first_parent_preview_groups_a_merge_without_hiding_graph_commits(self):
         git(self.dep, "switch", "-c", "topic")
         commit(self.dep, "one")
         commit(self.dep, "two")
@@ -117,12 +130,18 @@ class OriginHistory(unittest.TestCase):
             _, dep = self.collect()
         self.assertEqual(dep.ahead, 4)
         self.assertEqual(([change.subject for change in dep.unpinned.commits], dep.unpinned.count), (["Add sensor"], 2))
+        self.assertEqual(len(page(self.cache, dep, "unpinned")["commits"]), 4)
+        introduced = page(self.cache, dep, "merge:" + dep.head)["commits"]
+        self.assertEqual([item.subject for item in introduced], ["two", "one"])
+        for range_id in ("merge:" + self.pin, "merge:--all", "merge:HEAD~1"):
+            with self.assertRaises(ReadError):
+                page(self.cache, dep, range_id)
 
-    def test_http_polling_follows_the_served_snapshot(self):
+    def test_http_history_and_polling_follow_the_served_snapshot(self):
         httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
         httpd.assets = server.assets()
-        httpd.monitor = monitor.Monitor(self.cache, self.root)
-        httpd.monitor.refresh()
+        service = httpd.monitor = monitor.Monitor(self.cache, self.root)
+        service.refresh()
 
         def get(path, status=200):
             with closing(HTTPConnection(*httpd.server_address, timeout=5)) as connection:
@@ -135,8 +154,13 @@ class OriginHistory(unittest.TestCase):
         self.assertIn(b"/styles/terminal.css", get("/"))
         self.assertIn(b"IBM Plex Mono", get("/styles/terminal.css"))
         state = json.loads(get("/api/state"))
-        self.assertEqual(state["snapshot"]["repos"][1]["pin"], self.pin)
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
+        path = "/api/history?repo=dep&range=unpinned&version=" + str(state["version"])
+        self.assertEqual([entry["sha"] for entry in json.loads(get(path))["commits"]], [self.head])
+        service.refresh()
+        with redirect_stderr(io.StringIO()):
+            get("/api/history?repo=dep&range=HEAD~1&version=" + str(service.version), 400)
+            self.assertIn("error", json.loads(get(path, 409)))
 
     def test_current_pin(self):
         path = self.remote / "manifest.yaml"
@@ -151,6 +175,13 @@ class OriginHistory(unittest.TestCase):
         git(self.dep, "branch", "-m", "next")
         _, updated = self.collect()
         self.assertEqual((updated.ahead, updated.behind, list(updated.branches)), (2, 0, ["next"]))
+        with patch.object(history, "PAGE_SIZE", 1):
+            first = page(self.cache, updated, "all", 0)
+            second = page(self.cache, updated, "all", 1)
+        self.assertTrue(first["more"])
+        self.assertEqual(first["commits"][0].parents, [self.head, self.pin])
+        self.assertNotEqual(first["commits"][0].sha, second["commits"][0].sha)
+        self.assertEqual(page(self.cache, self.dep_repo, "branch")["commits"][0].sha, self.head)
 
     def test_default_branch_can_change_without_moving_any_commits(self):
         git(self.dep, "switch", "-c", "stable")

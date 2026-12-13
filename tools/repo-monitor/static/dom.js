@@ -45,6 +45,33 @@ export function separator() {
   return line;
 }
 
+export function select(label, options, value, change) {
+  const field = el("select");
+  field.setAttribute("aria-label", label);
+  field.title = label;
+  for (const [id, text] of options) {
+    const option = el("option", "", text);
+    option.value = id;
+    field.append(option);
+  }
+  field.value = value;
+  field.addEventListener("change", () => change(field.value));
+  return el("span", "select", field);
+}
+
+export function table(label, columns, classes) {
+  const node = el("table", classes);
+  node.setAttribute("aria-label", label);
+  node.setAttribute("divide-", "vertical");
+  const row = node.createTHead().insertRow();
+  for (const [key, title] of columns) {
+    const cell = el("th", key, title);
+    cell.scope = "col";
+    row.append(cell);
+  }
+  return node;
+}
+
 // A click anywhere on a row opens it, unless the reader selects text or uses another control.
 export function clickableRow(row, trigger) {
   row.addEventListener("click", (event) => {
@@ -67,6 +94,14 @@ export function route(view, options = {}) {
   return "#" + view + (query.size ? "?" + query : "");
 }
 
+export function historyRoute(repo, range) {
+  return route("history", {repo: repo.name, range});
+}
+
 export function githubUrl(repo, path = "") {
   return "https://github.com/" + repo.slug + path;
+}
+
+export function repositoryOptions(repos) {
+  return repos.map(({name}) => [name, name]);
 }

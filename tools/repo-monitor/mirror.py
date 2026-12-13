@@ -126,10 +126,10 @@ class Mirror:
         return int(self.run("rev-list", "--count", "--first-parent", *tips,
                             error="Could not count changes in the selected history."))
 
-    def log(self, tips, limit, *, first_parent=False, path=None):
+    def log(self, tips, limit, *, skip=0, first_parent=False, path=None):
         output = self.run(
             "log", "--topo-order", "--no-decorate", "--no-color", "--no-show-signature", "-z",
-            "--format=%H%x00%P%x00%cI%x00%an%x00%s%x00%b", f"--max-count={limit}",
+            "--format=%H%x00%P%x00%cI%x00%an%x00%s%x00%b", f"--skip={skip}", f"--max-count={limit}",
             *(["--first-parent"] if first_parent else []), *tips, "--", *([path] if path else []),
             error="Could not read commit history.")
         return [_commit(*fields) for fields in batched(output.split("\0")[:-1], 6, strict=True)]

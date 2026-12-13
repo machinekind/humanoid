@@ -27,7 +27,13 @@ ten minutes while the page is visible.
 
 - **Manifest** shows which dependencies have changed since their pinned
   revisions. Select one to preview changes on its default branch. The preview
-  follows the first parent so a merge counts as one change.
+  follows the first parent so a merge counts as one change. Open a merge to
+  inspect the commits it brought in, or select the commit count for the full
+  difference. The count beside the last manifest update opens the graph of
+  subsequent changes on the project's default branch, including merged work.
+- **Commit graph** loads more history as you scroll. Choose a repository
+  and branch or compare the two sides of a diverged history. Select a
+  commit to see its revision and message.
 
 Git uses the machine's Git credentials. The monitor uses WebTUI with the
 [terminal style](tools/repo-monitor/STYLES.md), which sets the page on a
