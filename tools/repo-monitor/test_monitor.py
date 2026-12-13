@@ -1,17 +1,25 @@
 """Exercise the repository monitor with local Git."""
 
+from contextlib import closing, redirect_stderr, redirect_stdout
+from http.client import HTTPConnection
+import io
+import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 import collect
 import history
 import manifest
 import mirror
-from model import Project
+import monitor
+import server
+from model import Project, ReadError
 
 
 def git(path, *args):
@@ -110,6 +118,23 @@ class OriginHistory(unittest.TestCase):
         self.assertEqual(dep.ahead, 4)
         self.assertEqual(([change.subject for change in dep.unpinned.commits], dep.unpinned.count), (["Add sensor"], 2))
 
+    def test_http_polling_follows_the_served_snapshot(self):
+        httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
+        httpd.monitor = monitor.Monitor(self.cache, self.root)
+        httpd.monitor.refresh()
+
+        def get(path, status=200):
+            with closing(HTTPConnection(*httpd.server_address, timeout=5)) as connection:
+                connection.request("GET", path)
+                httpd.handle_request()
+                response = connection.getresponse()
+                self.assertEqual(response.status, status)
+                return response.read()
+
+        state = json.loads(get("/api/state"))
+        self.assertEqual(state["snapshot"]["repos"][1]["pin"], self.pin)
+        self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
+
     def test_current_pin(self):
         path = self.remote / "manifest.yaml"
         path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))
@@ -149,6 +174,36 @@ class OriginHistory(unittest.TestCase):
         with patch.object(mirror.Mirror, "read_origin", autospec=True, side_effect=older_git):
             refs = mirror.Mirror(self.cache, project).fetch()
         self.assertEqual((refs.branch, refs.head), ("deployment", self.pin))
+
+
+class Snapshots(unittest.TestCase):
+    def test_failed_refresh_preserves_dated_snapshot(self):
+        service = monitor.Monitor(None, None)
+        previous = object()
+        with patch.object(monitor, "collect", return_value=previous):
+            service.refresh()
+        with patch.object(monitor, "collect", side_effect=ReadError("origin unavailable")), redirect_stderr(io.StringIO()):
+            service.refresh()
+        self.assertIs(service.snapshot_at(1), previous)
+        self.assertIsNone(service.snapshot_at(0))
+        self.assertEqual(service.failure["message"], "origin unavailable")
+
+
+class ServerShutdown(unittest.TestCase):
+    def test_forwarded_interrupt_cannot_abort_cache_cleanup(self):
+        def unexpected_interrupt(*args):
+            self.fail("The second interrupt reached the cleanup code")
+
+        previous = signal.signal(signal.SIGINT, unexpected_interrupt)
+        self.addCleanup(signal.signal, signal.SIGINT, previous)
+        with (patch("sys.argv", ["repo-monitor", "--port", "0"]), redirect_stdout(io.StringIO()),
+              patch.object(server, "root_project"), patch.object(server, "Monitor") as service,
+              patch.object(server.ThreadingHTTPServer, "serve_forever", side_effect=KeyboardInterrupt)):
+            join = service.return_value.worker.join
+            join.side_effect = lambda: signal.raise_signal(signal.SIGINT)
+            server.main()
+        join.assert_called_once()
+        self.assertFalse(service.call_args.args[0].exists())
 
 
 class Manifest(unittest.TestCase):

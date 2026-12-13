@@ -7,6 +7,7 @@ license = "MIT"
 version = "0.1.0"
 
 [tasks]
+repo-monitor = { cmd = "python tools/repo-monitor/server.py", description = "Browse repository status on origin" }
 test-repo-monitor = { cmd = "python -m unittest discover -s tools/repo-monitor", description = "Test the repository monitor offline" }
 lint = { cmd = "markdownlint-cli2", description = "Lint Markdown files" }
 check-links = { cmd = "python scripts/check_docs.py", description = "Check local Markdown links and anchors" }
