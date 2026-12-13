@@ -110,6 +110,7 @@ class OriginHistory(unittest.TestCase):
             commits = page(self.cache, dep, range_id)["commits"]
             self.assertEqual(shas(commits), [expected])
             self.assertEqual((changes.count, changes.commits), (1, commits))
+        self.assertEqual(next(item for item in dep.ranges if item.id == "all").tips[0], self.head)
 
     def test_project_activity_separates_the_manifest_from_later_merges(self):
         git(self.remote, "switch", "-c", "topic")

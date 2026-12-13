@@ -37,7 +37,7 @@ def _changes(mirror, tips):
 def ranges(repo):
     head, pin = repo.head, repo.pin
     found = [Range("branch", repo.branch, [head]),
-             Range("all", "All branches", list(dict.fromkeys(repo.branches.values())))]
+             Range("all", "All branches", list(dict.fromkeys([head, *repo.branches.values()])))]
     if edit := repo.manifest_change:
         found.append(Range("since-manifest", "Since manifest edit", [head, "^" + edit.sha], (edit.sha, head)))
     if pin:

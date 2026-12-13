@@ -107,9 +107,14 @@ class HistoryView {
     // Keep the reader's place and the loaded pages when the snapshot changes.
     const anchor = this.anchor();
     const pages = Math.max(1, this.page);
-    Object.assign(this, {refs: labels(repo), graph: {}, commits: [], page: 0, more: true});
+    Object.assign(this, {refs: labels(repo), graph: this.newGraph(), commits: [], page: 0, more: true});
     this.body.replaceChildren();
     this.load(pages, anchor);
+  }
+
+  // The first tip of a range is its main line, such as the default branch.
+  newGraph() {
+    return {main: this.selected.tips.find((tip) => !tip.startsWith("^"))};
   }
 
   anchor() {
@@ -160,7 +165,7 @@ class HistoryView {
     const comparison = Boolean(this.selected.compare);
     if (comparison) this.commits.push(...commits);
     const finished = comparison && !more;
-    if (finished) this.graph = {};
+    if (finished) this.graph = this.newGraph();
     const cells = graphCells(finished ? this.commits : commits, this.graph, finished);
     const offset = finished ? this.body.rows.length : 0;
     if (finished) [...this.body.rows].forEach((row, i) => row.cells[0].replaceChildren(cells[i]));

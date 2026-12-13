@@ -1,3 +1,6 @@
+// The first column waits for the main line until its first commit arrives.
+const MAIN = Symbol("main line");
+
 // A lane keeps its column until its pending parent arrives, even across pages.
 function vacant(lanes, start = 0) {
   let index = start;
@@ -5,28 +8,34 @@ function vacant(lanes, start = 0) {
   return index;
 }
 
+// state.main names the first commit of the main line, which keeps the first
+// column. Several lanes can wait for one commit and converge on its row.
 export function graphRows(commits, state, limited) {
   const visible = limited && new Set(commits.map((commit) => commit.sha));
-  const lanes = state.lanes ??= [];
+  const lanes = state.lanes ??= state.main ? [MAIN] : [];
   return commits.map((commit) => {
     const incoming = [];
     lanes.forEach((sha, index) => {
-      if (sha) incoming.push(index);
+      if (sha && sha !== MAIN) incoming.push(index);
     });
-    const pending = lanes.indexOf(commit.sha);
-    const column = pending < 0 ? vacant(lanes) : pending;
-    lanes[column] = null;
+    const main = commit.sha === state.main;
+    if (main && lanes[0] === MAIN) lanes[0] = commit.sha;
+    const waiting = incoming.filter((index) => lanes[index] === commit.sha);
+    const column = main ? 0 : waiting[0] ?? vacant(lanes);
+    for (const index of waiting) lanes[index] = null;
+    const converging = waiting.filter((index) => index !== column);
 
     // Continue the first parent straight down. A known parent joins its
-    // existing lane instead of creating a second copy of that history.
+    // existing lane, except that the main line always keeps its column.
     const parents = commit.parents.map((sha, index) => {
       if (visible && !visible.has(sha)) return null;
       const existing = lanes.indexOf(sha);
-      if (existing >= 0) return existing;
+      if (existing >= 0 && !(main && index === 0)) return existing;
       const target = index === 0 ? column : vacant(lanes, column + 1);
       lanes[target] = sha;
       return target;
     });
+    if (main) state.main = parents[0] == null ? null : commit.parents[0];
 
     // A cut edge must end on this row without reserving a future lane.
     let width = lanes.length;
@@ -36,11 +45,11 @@ export function graphRows(commits, state, limited) {
     });
     state.columns = Math.max(state.columns || 0, width);
     while (lanes.length && !lanes.at(-1)) lanes.pop();
-    return {column, incoming, ends};
+    return {column, incoming, converging, ends};
   });
 }
 
-function graphCell(commit, {column, incoming, ends}) {
+function graphCell(commit, {column, incoming, converging, ends}) {
   const graph = document.createElement("div");
   graph.className = "graph";
   graph.setAttribute("role", "img");
@@ -60,9 +69,16 @@ function graphCell(commit, {column, incoming, ends}) {
   }
 
   for (const lane of incoming) {
-    if (lane === column) draw("rail incoming", lane);
-    else if (ends.some(({target}) => target === lane)) draw("rail", lane);
-    else draw("rail through", lane);
+    if (lane === column) {
+      draw("rail incoming", lane);
+    } else if (converging.includes(lane)) {
+      draw("rail incoming", lane);
+      draw("join", lane, column);
+    } else if (ends.some(({target}) => target === lane)) {
+      draw("rail", lane);
+    } else {
+      draw("rail through", lane);
+    }
   }
   for (const [index, {target, outside}] of ends.entries()) {
     if (column !== target) draw("join", target, column);

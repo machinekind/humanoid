@@ -15,8 +15,10 @@ page is visible.
 - **Pull requests** and **Issues** can be searched, filtered and grouped by
   repository. Select a title to read the description, reviews and linked
   issues. The number opens the item on GitHub.
-- **Commit graph** shows the history of a chosen repository and branch,
-  loading more as you scroll, and compares the two sides of a diverged history.
+- **Commit graph** loads more history as you scroll. The default branch
+  keeps the first column. Choose a repository and branch or compare the two
+  sides of a diverged history. Select a commit to see its revision and
+  message.
 
 Git reads public repositories over HTTPS without credentials and private
 ones over SSH with the machine's key. The GitHub API also answers for public
