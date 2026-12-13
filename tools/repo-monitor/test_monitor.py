@@ -218,6 +218,34 @@ class OriginHistory(unittest.TestCase):
             refs = mirror.Mirror(self.cache, project).fetch()
         self.assertEqual((refs.branch, refs.head), ("deployment", self.pin))
 
+    def test_fetch_prefers_https_and_recovers_over_ssh(self):
+        project = Project("dep", "git@github.com:fixture/dep.git", self.pin)
+        real_git = mirror.git
+        rewrites = {
+            "GIT_CONFIG_COUNT": "2",
+            "GIT_CONFIG_KEY_1": f"url.{self.dep.parent.as_uri()}/.insteadOf",
+            "GIT_CONFIG_VALUE_1": "git@github.com:fixture/",
+        }
+
+        def try_transport(directory, *args, error):
+            if "fetch" in args:
+                transport = "https"
+                if f"remote.origin.url={project.url}" in args:
+                    transport = "ssh-443" if any(" -p 443 " in arg for arg in args) else "ssh"
+                attempts.append(transport)
+                if transport != expected[-1]:
+                    raise ReadError(error)
+            return real_git(directory, *args, error=error)
+
+        for expected in (["https"], ["https", "ssh"], ["https", "ssh", "ssh-443"]):
+            with self.subTest(expected=expected):
+                attempts = []
+                head = commit(self.dep, "advance origin")
+                with patch.dict(os.environ, rewrites), patch.object(mirror, "git", side_effect=try_transport):
+                    repo = collect.inspect(self.cache, project)
+                self.assertEqual(attempts, expected)
+                self.assertEqual((repo.errors, repo.head, repo.pin), ({}, head, self.pin))
+
     def test_pull_requests_load_during_git_fetch_even_when_git_fails(self):
         both_started = Barrier(2, timeout=5)
         fetch = mirror.Mirror.fetch

@@ -14,6 +14,8 @@ REPOSITORY_ENV = {
     "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_SHALLOW_FILE", "GIT_NAMESPACE", "GIT_CONFIG",
 }
+SSH_OVER_PORT_443 = ("-c", "core.sshCommand=ssh -o Hostname=ssh.github.com -p 443 "
+                     "-o HostKeyAlias=github.com -o BatchMode=yes -o ConnectTimeout=10")
 
 
 def git(directory, *args, error):
@@ -56,8 +58,24 @@ class Mirror:
         return git(self.path, *args, error=error)
 
     def read_origin(self, *args, error):
+        *fallbacks, last = self._origins()
+        for origin in fallbacks:
+            try:
+                return self.run(*origin, *args, error=error)
+            except ReadError:
+                pass
+        return self.run(*last, *args, error=error)
+
+    def _origins(self):
         # Lazy fetches in a partial clone inherit the origin of the command.
-        return self.run("-c", f"remote.origin.url={self.project.url}", *args, error=error)
+        url = self.project.url
+        origin = ("-c", f"remote.origin.url={url}")
+        if url.startswith("https://"):
+            return [origin]
+        # HTTPS avoids an SSH handshake for each read when it has access.
+        # Private origins use SSH, also over port 443 when port 22 is blocked.
+        https = ("-c", f"remote.origin.url=https://github.com/{self.project.slug}.git")
+        return [https, origin, origin + SSH_OVER_PORT_443]
 
     def fetch(self):
         if not (self.path / "HEAD").exists():
