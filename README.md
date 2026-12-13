@@ -21,10 +21,16 @@ working one can be found when an update causes problems.
 
 ## Licence
 
-This repository is licensed under the [MIT License](LICENSE), except
-`scripts/check_docs.py`, which comes from
+This repository uses the [MIT License](LICENSE), subject to the component
+licences below.
+
+`scripts/check_docs.py` comes from
 [Wojtek](https://github.com/machinekind/w01-tek) and is licensed under the
 [Apache License 2.0](LICENSES/Apache-2.0.txt).
+
+The monitor includes [WebTUI](tools/repo-monitor/LICENSES/WebTUI.txt) under
+the MIT License. [IBM Plex Mono](tools/repo-monitor/LICENSES/IBM-Plex-Mono.txt)
+uses the SIL Open Font License 1.1.
 
 Czesio is built on components that carry their own licences, which are not
 changed by this repository's licence. Each project listed in
