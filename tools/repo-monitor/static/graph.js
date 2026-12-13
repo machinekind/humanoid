@@ -49,12 +49,12 @@ export function graphRows(commits, state, limited) {
   });
 }
 
-function graphCell(commit, {column, incoming, converging, ends}) {
+function graphCell(commit, {column, incoming, converging, ends}, merged) {
   const graph = document.createElement("div");
   graph.className = "graph";
   graph.setAttribute("role", "img");
   const parents = commit.parents.map((sha) => sha.slice(0, 8)).join(", ");
-  graph.title = parents ? "Parents: " + parents : "Root commit";
+  graph.title = (parents ? "Parents: " + parents : "Root commit") + (merged ? "" : ". Not on the default branch.");
   graph.setAttribute("aria-label", graph.title);
 
   // Lanes occupy odd columns. Even columns carry horizontal connections.
@@ -88,10 +88,12 @@ function graphCell(commit, {column, incoming, converging, ends}) {
       draw("rail outgoing", target);
     }
   }
-  draw("vertex", column).textContent = "•";
+  draw("vertex", column).textContent = merged ? "•" : "○";
   return graph;
 }
 
-export function graphCells(commits, state, limited) {
-  return graphRows(commits, state, limited).map((row, i) => graphCell(commits[i], row));
+// Commits outside the default branch get a hollow vertex.
+export function graphCells(commits, state, limited, unmerged) {
+  return graphRows(commits, state, limited).map((row, i) =>
+    graphCell(commits[i], row, !unmerged.has(commits[i].sha)));
 }

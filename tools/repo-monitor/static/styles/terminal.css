@@ -286,6 +286,9 @@ td:not(:last-child) { padding-right: 2ch; }
 .subject .number { flex: none; }
 .refs { max-width: min(36ch, round(down, 50%, 1ch)); margin-left: auto; flex: none; }
 .refs .marker { flex: none; }
+/* Commits outside the default branch fade, and their branch labels turn red. */
+.commit-table tr.unmerged :is(.item-title, .author-cell) { color: var(--foreground2); }
+.commit-table tr.unmerged .branch[is-="badge"] { --badge-text: var(--paper); --badge-color: var(--red-deep); }
 
 @media (max-width: 82rem) {
   .queue, .queue tbody { display: block; }

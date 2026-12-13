@@ -40,7 +40,7 @@ def page(cache, repo, range_id, number=0):
     selected = next((item for item in repo.ranges if item.id == range_id), None)
     if selected is None:
         raise ReadError("This history range is unavailable.")
-    return history.page(mirror.Mirror(cache, repo.project), selected, number)
+    return history.page(mirror.Mirror(cache, repo.project), selected, number, repo.head)
 
 
 def shas(commits):
@@ -110,7 +110,10 @@ class OriginHistory(unittest.TestCase):
             commits = page(self.cache, dep, range_id)["commits"]
             self.assertEqual(shas(commits), [expected])
             self.assertEqual((changes.count, changes.commits), (1, commits))
+        everything = page(self.cache, dep, "all")
         self.assertEqual(next(item for item in dep.ranges if item.id == "all").tips[0], self.head)
+        self.assertEqual(everything["unmerged"], [self.pin])
+        self.assertEqual(page(self.cache, dep, "branch")["unmerged"], [])
 
     def test_project_activity_separates_the_manifest_from_later_merges(self):
         git(self.remote, "switch", "-c", "topic")

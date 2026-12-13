@@ -338,6 +338,9 @@ td.by-cell { color: var(--foreground1); font-size: .8125rem; }
 .subject { gap: 1ch; }
 .refs { max-width: 44%; margin-left: auto; flex: none; }
 .refs .marker, .refs .number { flex: none; }
+/* Commits outside the default branch fade, and their branch labels turn red. */
+.commit-table tr.unmerged :is(.item-title, .author-cell) { color: var(--foreground2); }
+.commit-table tr.unmerged .branch[is-="badge"] { --badge-text: var(--paper); --badge-color: var(--red-deep); }
 
 @media (min-width: 941px) {
   .timeline .item-title, .queue .item-title {

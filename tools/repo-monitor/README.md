@@ -16,9 +16,10 @@ page is visible.
   repository. Select a title to read the description, reviews and linked
   issues. The number opens the item on GitHub.
 - **Commit graph** loads more history as you scroll. The default branch
-  keeps the first column. Choose a repository and branch or compare the two
-  sides of a diverged history. Select a commit to see its revision and
-  message.
+  keeps the first column. Commits outside it have a hollow vertex and faded
+  text, and their branch labels are red. Choose a repository and branch or
+  compare the two sides of a diverged history. Select a commit to see its
+  revision and message.
 
 Git reads public repositories over HTTPS without credentials and private
 ones over SSH with the machine's key. The GitHub API also answers for public
