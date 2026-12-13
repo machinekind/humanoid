@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import collect
+import history
 import manifest
 import mirror
 from model import Project
@@ -21,6 +22,10 @@ def commit(repo, subject):
     git(repo, "add", ".")
     git(repo, "commit", "-q", "--allow-empty", "-m", subject)
     return git(repo, "rev-parse", "HEAD")
+
+
+def shas(commits):
+    return [item.sha for item in commits]
 
 
 class OriginHistory(unittest.TestCase):
@@ -78,14 +83,39 @@ class OriginHistory(unittest.TestCase):
         dep = self.dep_repo
         self.assertEqual((dep.pin, dep.head, dep.ahead, dep.behind, dep.status),
                          (self.pin, self.head, 1, 1, "diverged"))
-        self.assertEqual(dep.branch, "integration")
+        self.assertEqual((dep.branch, dep.pinned.sha), ("integration", self.pin))
+        for changes, expected in ((dep.unpinned, self.head), (dep.pin_only, self.pin)):
+            self.assertEqual((changes.count, shas(changes.commits)), (1, [expected]))
+
+    def test_project_activity_separates_the_manifest_from_later_merges(self):
+        git(self.remote, "switch", "-c", "topic")
+        commit(self.remote, "Add test notes")
+        git(self.remote, "switch", "release")
+        git(self.remote, "merge", "--no-ff", "-m",
+            "Merge pull request #42 from fixture/topic\n\nDocument tests\n\nResults", "topic")
+        merge = git(self.remote, "rev-parse", "HEAD")
+        main, _ = self.collect()
+        self.assertEqual((main.head, main.manifest_change.sha, main.since_manifest), (merge, self.manifest_commit, 1))
+        latest = main.recent[0]
+        self.assertEqual((latest.pr, latest.subject, latest.body, latest.author), (42, "Document tests", "Results", "Fixture"))
+
+    def test_first_parent_preview_groups_a_merge(self):
+        git(self.dep, "switch", "-c", "topic")
+        commit(self.dep, "one")
+        commit(self.dep, "two")
+        git(self.dep, "switch", "integration")
+        git(self.dep, "merge", "--no-ff", "-m", "Merge pull request #7 from fixture/topic\n\nAdd sensor", "topic")
+        with patch.object(history, "PREVIEW_SIZE", 1):
+            _, dep = self.collect()
+        self.assertEqual(dep.ahead, 4)
+        self.assertEqual(([change.subject for change in dep.unpinned.commits], dep.unpinned.count), (["Add sensor"], 2))
 
     def test_current_pin(self):
         path = self.remote / "manifest.yaml"
         path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))
         commit(self.remote, "Pin the current revision")
         _, dep = self.collect()
-        self.assertEqual((dep.status, dep.pin), ("current", self.head))
+        self.assertEqual((dep.status, dep.recent[0].sha), ("current", self.head))
 
     def test_merge_and_branch_rename(self):
         git(self.dep, "merge", "--no-ff", "-m", "merge deployed work", "deployment")

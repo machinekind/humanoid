@@ -39,6 +39,24 @@ class Refs:
     branches: dict[str, str]
 
 
+@dataclass(frozen=True)
+class Commit:
+    sha: str
+    parents: list[str]
+    date: str
+    author: str
+    subject: str
+    body: str
+    pr: int | None
+
+
+@dataclass(frozen=True)
+class Changes:
+    """The first-parent preview of a range and the number of changes in it."""
+    commits: list[Commit]
+    count: int
+
+
 @dataclass
 class Repository:
     """One repository of the manifest as origin shows it."""
@@ -53,6 +71,12 @@ class Repository:
     ahead: int = 0
     behind: int = 0
     status: str | None = None
+    recent: list[Commit] = field(default_factory=list)
+    pinned: Commit | None = None
+    unpinned: Changes | None = None
+    pin_only: Changes | None = None
+    manifest_change: Commit | None = None
+    since_manifest: int | None = None
     errors: dict[str, str] = field(default_factory=dict)
 
 

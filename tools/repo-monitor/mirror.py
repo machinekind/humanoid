@@ -1,11 +1,12 @@
 """Read origins through isolated bare mirrors."""
 
 from hashlib import sha256
+from itertools import batched
 import os
 import re
 import subprocess
 
-from model import ReadError, Refs
+from model import Commit, ReadError, Refs
 
 
 # A Git hook can pass its working repository to a child process.
@@ -26,6 +27,21 @@ def git(directory, *args, error):
     except (OSError, subprocess.SubprocessError) as exc:
         raise ReadError(error) from exc
     return result.stdout.decode("utf-8", errors="replace")
+
+
+def _commit(sha, parents, date, author, subject, body):
+    # GitHub keeps a merged pull request's title in the merge body and
+    # appends the number to a squashed one.
+    body = body.strip()
+    pr = None
+    if merge := re.fullmatch(r"Merge pull request #(\d+) from .+", subject):
+        pr = int(merge[1])
+        if body:
+            subject, _, body = body.partition("\n")
+    elif squash := re.search(r" \(#(\d+)\)$", subject):
+        pr = int(squash[1])
+        subject = subject[:squash.start()]
+    return Commit(sha, parents.split(), date, author, subject, body.strip()[:4000], pr)
 
 
 class Mirror:
@@ -104,6 +120,19 @@ class Mirror:
                           error="Could not compare the pinned revision with HEAD.")
         only_left, only_right = map(int, counts.split())
         return only_left, only_right
+
+    def count_changes(self, tips):
+        """Count the commits on the first-parent line, where a merge is one change."""
+        return int(self.run("rev-list", "--count", "--first-parent", *tips,
+                            error="Could not count changes in the selected history."))
+
+    def log(self, tips, limit, *, first_parent=False, path=None):
+        output = self.run(
+            "log", "--topo-order", "--no-decorate", "--no-color", "--no-show-signature", "-z",
+            "--format=%H%x00%P%x00%cI%x00%an%x00%s%x00%b", f"--max-count={limit}",
+            *(["--first-parent"] if first_parent else []), *tips, "--", *([path] if path else []),
+            error="Could not read commit history.")
+        return [_commit(*fields) for fields in batched(output.split("\0")[:-1], 6, strict=True)]
 
 
 def _pin_ref(revision, refs):

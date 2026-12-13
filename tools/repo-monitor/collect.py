@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+from history import dependency_activity, project_activity
 from manifest import dependencies
 from mirror import Mirror
 from model import ReadError, Repository, Snapshot
@@ -42,6 +43,11 @@ def inspect(cache, project, refs=None):
             repo.pin = mirror.resolve(project.revision, refs)
             repo.behind, repo.ahead = mirror.divergence(repo.pin, repo.head)
         repo.status = pin_status(repo)
+    with recorded(repo.errors, "activity"):
+        if project.revision:
+            dependency_activity(mirror, repo)
+        else:
+            project_activity(mirror, repo)
     return repo
 
 
