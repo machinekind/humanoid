@@ -141,7 +141,7 @@ class OriginHistory(unittest.TestCase):
                 self.assertEqual(response.status, status)
                 return response.read()
 
-        self.assertIn(b"/style.css", get("/"))
+        self.assertIn(b"href=\"style.css\"", get("/"))
         self.assertIn(b"IBM Plex Mono", get("/style.css"))
         state = json.loads(get("/api/state"))
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
