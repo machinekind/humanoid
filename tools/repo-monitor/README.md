@@ -33,3 +33,13 @@ The default terminal style sets the page on a character grid. Run
 display titles. The monitor serves its styles and fonts locally.
 Run `pixi run test-repo-monitor` to test the monitor with local Git
 repositories and simulated GitHub responses.
+
+## Licence
+
+The monitor includes [WebTUI](LICENSES/WebTUI.txt) under
+the MIT License.
+[IBM Plex Mono](LICENSES/IBM-Plex-Mono.txt),
+[IBM Plex Sans](LICENSES/IBM-Plex-Sans.txt) and
+[Big Shoulders Display](LICENSES/Big-Shoulders-Display.txt)
+use the SIL Open Font License 1.1. The favicon and the logo come from the
+Machinekind brand kit.

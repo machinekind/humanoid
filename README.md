@@ -35,13 +35,8 @@ licences below.
 [Wojtek](https://github.com/machinekind/w01-tek) and is licensed under the
 [Apache License 2.0](LICENSES/Apache-2.0.txt).
 
-The monitor includes [WebTUI](tools/repo-monitor/LICENSES/WebTUI.txt) under
-the MIT License.
-[IBM Plex Mono](tools/repo-monitor/LICENSES/IBM-Plex-Mono.txt),
-[IBM Plex Sans](tools/repo-monitor/LICENSES/IBM-Plex-Sans.txt) and
-[Big Shoulders Display](tools/repo-monitor/LICENSES/Big-Shoulders-Display.txt)
-use the SIL Open Font License 1.1. The favicon and the logo come from the
-Machinekind brand kit.
+The repository monitor bundles assets under their own licences, listed in
+[its README](tools/repo-monitor/README.md#licence).
 
 Czesio is built on components that carry their own licences, which are not
 changed by this repository's licence. Each project listed in
