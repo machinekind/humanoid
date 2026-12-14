@@ -1,9 +1,9 @@
-# Measurements
+# Hardware reports
 
-Each directory here records one dated measurement on the hardware: the unit,
-the conditions and the results.
+Each directory here is one dated report on the hardware: a replaced part, an
+alteration, a fault, a service session or a measurement.
 
-| Date | Measurement |
+| Date | Report |
 | --- | --- |
 | 2026-12-01 | [DM-J4340P-2EC on the bench](2026-12-01-dm-j4340p-bench/README.md): the motor that the twin emulates against the real one, friction and lag behind the target |
 | 2026-12-04 | [RDK X5 boot](2026-12-04-rdk-x5-boot/README.md): the board stops while it sets up the RAM |
