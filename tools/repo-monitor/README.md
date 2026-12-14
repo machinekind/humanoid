@@ -17,13 +17,15 @@ ten minutes while the page is visible.
   and branch or compare the two sides of a diverged history. Select a
   commit to see its revision and message.
 
-Git uses the machine's Git credentials. For private repositories, the
-GitHub API also needs read access to pull requests and issues. Check results
-and issue links depend on the token's access to those details.
-Set `GH_TOKEN` in the gitignored `.env` file at the repository root.
-The monitor checks the process environment for `GH_TOKEN`
-or `GITHUB_TOKEN`, then looks for the same variables in `.env`. If neither
-source provides a token, it tries `gh` before making anonymous requests.
+Git reads public repositories over HTTPS without credentials and private
+ones over SSH with the machine's key. The GitHub API also answers for public
+repositories without a token, but anonymous requests soon reach its rate limit
+and leave out check results and linked issues. A token from your own GitHub
+account lifts both limits and needs no access to the Machinekind organization.
+Run `gh auth login`, or set `GH_TOKEN` in the gitignored `.env` file at the
+repository root. The monitor checks the process environment for `GH_TOKEN` or
+`GITHUB_TOKEN`, then `.env`, then `gh`. A token for a private repository of the
+organization needs the approval of its owners.
 
 The monitor has two [styles](STYLES.md) built on WebTUI.
 The default terminal style sets the page on a character grid. Run
