@@ -17,16 +17,12 @@ Update `manifest.yaml` on `master` when a set of revisions is known to work
 together, for example after it has run on the robot. Record each update in
 [`CHANGELOG.md`](CHANGELOG.md).
 
-## Record hardware changes
+## Record work on the hardware
 
-Record every replaced component and mechanical alteration in the
-[hardware reports](docs/reports/README.md): the date, what changed, why, and any
-problems it caused or fixed.
-
-## Record measurements
-
-Record a measurement on the hardware in a dated directory of its own under
-[`docs/reports`](docs/reports/README.md). A dated measurement is
-evidence for the setup it records. It does not become a default or a result
-for another unit. Link to it from a guide only where a statement of the guide
-rests on it.
+Record every replaced component, mechanical alteration, fault, service session
+and measurement in a dated directory of its own under
+[`docs/reports`](docs/reports/README.md), and add it to the top of the index
+there. For a change, give what changed, why, and any problems it caused or
+fixed. A dated measurement is evidence for the setup it records. It does not
+become a default or a result for another unit. Link to a report from a guide
+only where a statement of the guide rests on it.
