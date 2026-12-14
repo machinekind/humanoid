@@ -14,10 +14,3 @@ interface up at 1 Mbit/s. Unlike the rules of the RDK X5, it does not name the
 interfaces by hub port, so check the bus of each name after reconnecting the
 board. The IMU appears as `/dev/ttyUSB0` next to the gamepad receiver, but
 neither has been read yet.
-
-## 2026-12-10: make a green RBE_Board the robot's board
-
-The robot uses a green RBE_Board V2.0 in place of the original black one.
-Five green boards were ordered. Board 1 was brought up, flashed with the
-[roboto_usb2can firmware 2.0.0](reports/2026-12-10-roboto-usb2can-firmware/README.md)
-and chosen as the robot's board. The other four are not flashed yet.
