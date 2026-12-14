@@ -19,3 +19,7 @@ manifest:
     - name: humanoid-twin
       url: git@github.com:machinekind/humanoid-twin.git
       revision: a38251c
+
+    - name: humanoid-os
+      url: git@github.com:machinekind/humanoid-os.git
+      revision: c17dfba
