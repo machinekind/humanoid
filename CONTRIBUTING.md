@@ -26,7 +26,7 @@ problems it caused or fixed.
 ## Record measurements
 
 Record a measurement on the hardware in a dated directory of its own under
-[`docs/measurements`](docs/measurements/README.md). A dated measurement is
+[`docs/reports`](docs/reports/README.md). A dated measurement is
 evidence for the setup it records. It does not become a default or a result
 for another unit. Link to it from a guide only where a statement of the guide
 rests on it.
