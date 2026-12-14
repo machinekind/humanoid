@@ -1,10 +1,8 @@
-# Hardware log
-
-## 2026-12-10: replace the damaged RDK X5 with a Raspberry Pi 5
+# Raspberry Pi 5 in place of the damaged RDK X5, 2026-12-10
 
 The RDK X5 was damaged and a Raspberry Pi 5 took its place. The Pi runs
 Debian 13 with the
-[Roboto Origin Runtime](operating-system.md#use-another-control-computer)
+[Roboto Origin Runtime](../../operating-system.md#use-another-control-computer)
 container. Its kernel is not real-time, so the robot cannot walk yet.
 
 The Pi sees the four USB-to-CAN adapters of the board as `can0` to `can3`, in

@@ -20,7 +20,7 @@ together, for example after it has run on the robot. Record each update in
 ## Record hardware changes
 
 Record every replaced component and mechanical alteration in the
-[hardware log](docs/hardware-log.md): the date, what changed, why, and any
+[hardware reports](docs/reports/README.md): the date, what changed, why, and any
 problems it caused or fixed.
 
 ## Record measurements
