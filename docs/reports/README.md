@@ -10,3 +10,4 @@ the conditions and the results.
 | 2026-12-10 | [roboto_usb2can firmware 2.0.0](2026-12-10-roboto-usb2can-firmware/README.md): the stock firmware of the USB-to-CAN adapter, kept to restore it |
 | 2026-12-10 | [Driving the motors from the Raspberry Pi](2026-12-10-rpi-can-left-arm/README.md): reading all motors, the left arm under MIT control and a wave that stopped at the torque limit of the shoulder roll |
 | 2026-12-14 | [Reading the IMU from the Raspberry Pi](2026-12-14-imu/README.md): 5000 valid samples at 500 Hz with the robot upright in its harness |
+| 2026-12-14 | [Raspberry Pi 5 service notes](2026-12-14-rpi-service/README.md): Wi-Fi and VPN access restored, undervoltage on the robot's power and two failed boots of the real-time kernel |
