@@ -1,6 +1,6 @@
 # Driving the motors from the Raspberry Pi, 2026-12-10
 
-After the [RDK X5 was replaced](../../hardware-log.md#2026-12-10-replace-the-damaged-rdk-x5-with-a-raspberry-pi-5)
+After the [RDK X5 was replaced](../2026-12-10-rpi-replaces-rdk-x5/README.md)
 with a Raspberry Pi 5, the Pi read all motors and drove the left arm with a
 test script, without the robot software. The arm followed slow moves, but a
 waving motion stopped twice while the arm was rising.

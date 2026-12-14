@@ -12,4 +12,4 @@ software.
 | Start and drive the robot, or see which policies it can run | [Software](software.md) |
 | Understand how the policy and the motors move the joints | [Control](control.md) |
 | Learn what a motor does with a command and what it reports | [Motors](motors.md) |
-| Record a replaced part, an alteration or a fault | [Hardware log](hardware-log.md) |
+| Look up or record a replaced part, a fault or a measurement | [Hardware reports](reports/README.md) |
