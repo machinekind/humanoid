@@ -26,3 +26,20 @@ To check the motor feedback without moving the robot, a script enabled
 the motors for 3 s. It sent MIT commands at 100 Hz with zero stiffness,
 damping and feed-forward torque. Each motor returned all 301 feedback
 frames. No angle changed by more than 0.001 rad.
+
+## Right elbow yaw motor
+
+The right elbow yaw motor (`0x17`) was the only motor that had failed to
+respond during the
+[checks on 10 December](../2026-12-10-rpi-can-left-arm/README.md#reading-the-motors).
+It had been connected incorrectly. Correcting the wiring restored
+communication.
+
+The motor's reply on 14 December revealed a separate problem. It reported
++3.04 rad, well outside the joint limits of ±1.57 rad. To reach the default
+angle of 0 rad, the controller would have turned the forearm nearly 180°.
+
+The last link of the right arm was mounted half a turn out of position.
+This was corrected before the walking tests. When the arm was moved by
+hand close to its default pose, the reported angle matched the orientation
+of the forearm. In the final check of the day, motor `0x17` read −0.01 rad.
