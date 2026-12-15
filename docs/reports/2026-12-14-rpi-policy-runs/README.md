@@ -104,3 +104,49 @@ sent no CAN frames.
 After 10 minutes without input, the gamepad switched itself off and its
 receiver disappeared from the list of joysticks. Before the walking tests,
 `joy_node` read the gamepad's axis and button states.
+
+## Walking tests
+
+The walking tests began with power restored to the motors. Gamepad
+commands enabled the motors, moved Czesio to its default pose and started
+the walking policy. The first run lasted 47 s and ended with a pause.
+
+After the policy resumed, the controller stopped three times. The Pi
+kept running on its own supply each time.
+
+The motor replies over CAN showed how the three stops differed. The
+motors reported voltage faults without giving a voltage reading. All 23
+had the same protection thresholds of 60 V for overvoltage and 15 V for
+undervoltage. All times below are local (CET).
+
+At **19:57**, Czesio pulled on the power cable as it walked. The voltage
+at the external supply rose to about 60 V. All 23 motors reported faults
+within about 0.1 s. The leg and waist motors reported overvoltage. About
+1.3 s later, the controller stopped with `Joint 11 out of limit`.
+
+At **20:03**, the motor power cable came out. All 23 motors stopped
+replying at once. None sent a fault code. The controller stopped with
+`Motors offline`.
+
+At **20:06**, near the end of a 28 s run, motor `0x04` reported 83 N·m,
+the highest torque recorded during the walking tests. Shortly afterwards,
+three leg motors (`0x01`, `0x04` and `0x0A`) stopped replying. About 50 ms
+later, the other 20 motors reported faults, including undervoltage. The
+controller again stopped with `Motors offline`.
+
+After a clear-error command, all 23 motors replied without errors.
+
+The tests showed that Czesio could walk on the stock kernel. The effect of
+a real-time kernel on balance remains untested.
+
+## Software versions
+
+The walking tests used the `default` policy from `roboparty_deploy` at
+revision `c774a675` in the Docker container. The project manifest pinned
+`roboto_origin` at `d94afba`. Although both versions called the policy
+`default`, they used different model files (`policy.onnx`).
+
+The default pose, joint limits and PD gains were the same in both
+configurations. The pinned configuration limited policy actions to a
+magnitude of 100. In the container, `clip_actions` was set to infinity,
+leaving the actions unclipped.
