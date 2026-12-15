@@ -61,3 +61,46 @@ USB-C Power Delivery charger fed the Pi directly, and the lowest reading
 at its 5 V input during startup was 4.84 V. The external supply continued
 to power the motors through the RBE_Board, first at about 48 V and later
 at about 55 V.
+
+## CAN communication
+
+The motors had replied to every command at 100 Hz, but the walking
+controller was configured to send commands at 250 Hz. To check whether
+all 23 motors could keep up, a script sent status requests over CAN at
+close to that rate. This let the robot stay still during the test.
+
+With the motor supply off, no motor answered and all four CAN buses
+entered the `ERROR-PASSIVE` state. The buses recovered on their own when
+the motors had power again. The script then sent 1000 requests per motor
+in 4.05 s. All 23 000 replies arrived, the slowest after 2.3 ms.
+
+## Controller startup
+
+The container was running, but the controller failed to start. The Pi had
+four cores, numbered 0 to 3. The controller's default configuration assigned
+its threads to CPUs 4, 5 and 6.
+
+Moving the threads to cores 1 to 3 exposed a second problem. In
+`isolated` mode the launcher requested a real-time priority limit of 99.
+The container allowed only 98. Switching to `affinity` mode let the
+controller use the chosen cores without raising that limit.
+
+The container was recreated with these settings in the runtime's `.env`
+file.
+
+```bash
+ROBOT_INFERENCE_CPU=1
+ROBOT_CONTROL_CPU=2
+ROBOT_CAN_CPU=3
+ROBOT_CONTROL_ISOLATION=affinity
+```
+
+In a trial with motor power off,
+`start_robot.sh --robot rpo --policy default` started both the controller
+(`inference_node`) and the gamepad driver (`joy_node`). The control threads
+ran on the assigned cores. While waiting for gamepad input, the controller
+sent no CAN frames.
+
+After 10 minutes without input, the gamepad switched itself off and its
+receiver disappeared from the list of joysticks. Before the walking tests,
+`joy_node` read the gamepad's axis and button states.
