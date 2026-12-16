@@ -132,8 +132,7 @@ function preview(repos, kind, repo, item) {
     }
     fields.push([kind.related, links]);
   }
-  showDetails(repo.name + " / " + kind.name + " #" + item.number, item.title, item.body, fields,
-    githubUrl(repo, kind.path + item.number));
+  showDetails(repo, kind.name + " #" + item.number, kind.path + item.number, item.title, item.body, fields);
 }
 
 function queueRow(repos, kind, repo, item, showRepo) {

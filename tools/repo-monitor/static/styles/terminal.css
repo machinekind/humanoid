@@ -150,14 +150,9 @@ dialog {
   transform: translateY(round(up, -50%, 1lh));
 }
 article { padding-inline: 2ch; }
-article > .detail-head {
-  position: sticky; top: 0; background: var(--red); color: var(--paper);
-  padding-left: 1ch; margin-inline: -1ch; flex-wrap: wrap;
-}
-.detail-head button:focus-visible { outline-color: var(--paper); }
-.detail-head button.text-link { color: var(--paper); white-space: nowrap; }
+article > .detail-head { padding-left: 1ch; margin-inline: -1ch; }
 .detail-head button.text-link:hover { background-color: var(--red-deep); }
-.close { margin-left: auto; color: var(--paper); background: var(--red-deep); }
+.close { color: var(--paper); background: var(--red-deep); }
 dialog h2 { margin-bottom: 1lh; }
 dl { column-gap: 2ch; }
 dt { color: var(--foreground2); }
@@ -165,7 +160,6 @@ dt { color: var(--foreground2); }
 .description, .merged { margin-top: 1lh; }
 .merged li { display: grid; grid-template-columns: 2ch minmax(0, 1fr); }
 .merged li::before { content: "•"; color: var(--foreground2); }
-article > .text-link { display: inline-block; margin-top: 1lh; }
 
 /* Manifest. Each panel title occupies the first row of its WebTUI frame. */
 .repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end { align-items: start; gap: 1ch; }

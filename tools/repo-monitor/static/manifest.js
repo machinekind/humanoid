@@ -50,7 +50,7 @@ async function previewMerge(repo, merge, version) {
   if (merge.parents.length < 2) return;
   const range = "merge:" + merge.sha;
   const preview = el("section", "merged", "Loading merged commits…");
-  article.lastElementChild.before(preview);
+  article.append(preview);
   try {
     const {commits, more} = await readHistory(repo, range, version, 0);
     if (!preview.isConnected) return;

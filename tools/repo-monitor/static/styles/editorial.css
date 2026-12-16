@@ -193,13 +193,8 @@ dialog {
 }
 article { padding: 0 3ch 1.5lh; }
 .detail-head { justify-content: space-between; gap: 1.5ch; color: var(--foreground1); }
-article > .detail-head {
-  position: sticky; top: 0; background: var(--red); color: var(--paper);
-  padding: .25lh 1ch .25lh 3ch; margin-inline: -3ch;
-}
-.detail-head button:focus-visible { outline-color: var(--paper); }
+article > .detail-head { padding: .25lh 1ch .25lh 3ch; margin-inline: -3ch; }
 .detail-head button:hover { background-color: var(--red-deep); }
-.detail-head button.text-link { color: var(--paper); white-space: nowrap; }
 .close::before { content: "×"; font-size: 1.25rem; }
 dialog h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.2; margin-block: 1.5rem; }
 dl { gap: .5lh 3ch; }
@@ -208,7 +203,6 @@ dt { color: var(--foreground2); font-family: var(--body); }
 .description, .merged { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .merged { font-size: .8125rem; color: var(--foreground1); }
 .merged ol { margin-block: .5lh; list-style: disc inside; }
-article > .text-link { display: inline-block; margin-top: 1.25rem; }
 
 /* Manifest */
 .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5lh 4ch; }

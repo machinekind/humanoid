@@ -64,6 +64,24 @@ dialog { position: fixed; }
 dialog::backdrop { background: rgb(0 0 0 / 72%); }
 body:has(dialog[open]) { overflow: hidden; }
 article { overflow: auto; overflow-wrap: anywhere; }
+article > .detail-head {
+  position: sticky; top: 0; z-index: 1; flex-wrap: wrap;
+  background: var(--red); color: var(--paper);
+}
+.detail-path, .detail-path > span { display: flex; column-gap: 1ch; align-items: baseline; }
+.detail-path { flex: 1; flex-wrap: wrap; }
+.detail-path > span { color: var(--on-red); }
+.detail-path a { text-decoration: underline; text-underline-offset: .15em; }
+.detail-path > a { font-weight: 500; text-wrap: balance; }
+.detail-path a:hover { background: var(--red-deep); color: var(--paper); }
+article > .detail-head .text-link { color: var(--paper); white-space: nowrap; }
+article > .detail-head :focus-visible { outline-color: var(--paper); outline-offset: -1px; }
+@media (pointer: coarse) {
+  .detail-path a { min-height: 24px; }
+}
+@media (max-width: 40rem) {
+  article > .detail-head > button + .detail-path { order: 1; flex-basis: 100%; }
+}
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
 dd { min-width: 0; }
 dd time { color: inherit; white-space: normal; }
