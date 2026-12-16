@@ -79,11 +79,11 @@ const issues = {
     ["Assigned to", issue.assignees.join(", ") || "Unassigned"],
     ["Labels", issue.labels.join(", ")], ["Comments", issue.comments],
   ],
-  meta(issue, open) {
+  meta(issue, repo, repos) {
     const labels = el("span", "labels", ...issue.labels.map((name) => badge(name)));
     labels.title = issue.labels.join(", ");
     return [
-      ...issue.pulls.map((ref) => button("PR #" + ref.number, "related-pr", () => open(ref))),
+      ...issue.pulls.map((ref) => itemNumber(relatedRepo(repos, ref), pulls, ref.number, repo)),
       issue.labels.length > 0 && labels, issue.comments > 0 && el("span", "comments", plural(issue.comments, "comment")),
     ];
   },
@@ -109,14 +109,20 @@ const issues = {
 pulls.other = issues;
 issues.other = pulls;
 
-function find(repos, kind, ref) {
-  const repo = repos.find((item) => item.slug?.toLowerCase() === ref.slug.toLowerCase());
-  return {repo, item: repo[kind.key].find((item) => item.number === ref.number)};
+function relatedRepo(repos, ref) {
+  return repos.find((repo) => repo.slug?.toLowerCase() === ref.slug.toLowerCase());
 }
 
-function openLink(repos, kind, ref) {
-  const {repo, item} = find(repos, kind, ref);
-  preview(repos, kind, repo, item);
+function itemNumber(repo, kind, number, source) {
+  let label = "#" + number;
+  if (source) {
+    if (source !== repo) label = repo.name + label;
+    label = (kind === pulls ? "PR " : "Issue ") + label;
+  }
+  const node = link(label, githubUrl(repo, kind.path + number), source ? "text-link related-number" : "number");
+  node.title = "View " + kind.noun + " #" + number + " in " + repo.name + " on GitHub";
+  node.setAttribute("aria-label", source ? label + " on GitHub" : node.title);
+  return node;
 }
 
 function preview(repos, kind, repo, item) {
@@ -126,9 +132,11 @@ function preview(repos, kind, repo, item) {
   if (refs.length) {
     const links = el("div", "related");
     for (const ref of refs) {
-      const other = find(repos, kind.other, ref);
-      const label = (other.repo === repo ? "" : other.repo.name) + "#" + ref.number + " " + other.item.title;
-      links.append(button(label, "text-link", () => openLink(repos, kind.other, ref)));
+      const target = relatedRepo(repos, ref);
+      const other = target[kind.other.key].find((entry) => entry.number === ref.number);
+      const number = itemNumber(target, kind.other, ref.number, repo);
+      const title = button(other.title, "item-title", () => preview(repos, kind.other, target, other));
+      links.append(el("div", "", number, title));
     }
     fields.push([kind.related, links]);
   }
@@ -138,9 +146,8 @@ function preview(repos, kind, repo, item) {
 function queueRow(repos, kind, repo, item, showRepo) {
   const title = button(item.title, "item-title", () => preview(repos, kind, repo, item));
   title.title = item.title;
-  const number = link("#" + item.number, githubUrl(repo, kind.path + item.number), "number");
-  number.title = "View on GitHub";
-  const meta = kind.meta(item, (ref) => openLink(repos, kind.other, ref));
+  const number = itemNumber(repo, kind, item.number);
+  const meta = kind.meta(item, repo, repos);
   const row = el("tr", "", el("td", "title-cell", el("div", "entry", number, title, el("div", "item-meta", ...meta))));
   if (showRepo) row.append(el("td", "project-cell", link(repo.name, historyRoute(repo))));
   const author = el("td", "by-cell", el("span", "field-label", "by "), item.author || "Deleted user");

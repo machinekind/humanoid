@@ -27,8 +27,9 @@ nav .short, .field-label { display: none; }
   display: block; min-width: 0; max-width: 100%;
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
-.text-link, .switch, .related-pr, .source { display: inline; }
+.text-link, .switch, .source { display: inline; }
 .number, time { white-space: nowrap; }
+.number, .related-number, .detail-path a { text-decoration: underline; text-underline-offset: .15em; }
 .dependency-row { display: grid; grid-template-columns: 3ch minmax(0, 1fr); }
 .dependency-row .dependency { grid-column: 2; padding-inline-start: 0; }
 .dependency-row:has([aria-current]) { background: var(--red); }
@@ -52,6 +53,8 @@ html:has(.overview) { scrollbar-gutter: stable; }
 .item-meta:empty { display: none; }
 .labels .tag, .refs .tag { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
 .related { display: grid; }
+.related > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1ch; }
+.related .item-title, .related-number { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 input[type=search]::-webkit-search-cancel-button { appearance: none; }
 .select { position: relative; min-width: 0; }
 .select select { text-overflow: ellipsis; }
@@ -71,7 +74,6 @@ article > .detail-head {
 .detail-path, .detail-path > span { display: flex; column-gap: 1ch; align-items: baseline; }
 .detail-path { flex: 1; flex-wrap: wrap; }
 .detail-path > span { color: var(--on-red); }
-.detail-path a { text-decoration: underline; text-underline-offset: .15em; }
 .detail-path > a { font-weight: 500; text-wrap: balance; }
 .detail-path a:hover { background: var(--red-deep); color: var(--paper); }
 article > .detail-head .text-link { color: var(--paper); white-space: nowrap; }

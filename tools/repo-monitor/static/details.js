@@ -36,7 +36,8 @@ export function showDetails(repo, label, path, title, description, fields) {
 
 export function pullLink(repo, number, classes = "number") {
   const node = link("#" + number, githubUrl(repo, "/pull/" + number), classes);
-  node.title = "View pull request #" + number + " on GitHub";
+  node.title = "View pull request #" + number + " in " + repo.name + " on GitHub";
+  node.setAttribute("aria-label", node.title);
   return node;
 }
 
@@ -45,7 +46,7 @@ export function commitDetails(repo, commit) {
   const label = kind + " " + commit.sha.slice(0, 8);
   return showDetails(repo, label, "/commit/" + commit.sha, commit.subject || "(no subject)", commit.body, [
     ["Author", commit.author], ["Committed", timeElement(commit.date, true)],
-    ["Pull request", commit.pr && pullLink(repo, commit.pr, "text-link")],
+    ["Pull request", commit.pr && pullLink(repo, commit.pr, "text-link related-number")],
     ["Revision", el("code", "", commit.sha)],
   ]);
 }

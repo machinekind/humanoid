@@ -120,8 +120,8 @@ main { padding-block: 1lh; }
 .page-head { flex-wrap: wrap; }
 .page-head > h1 { position: absolute; clip-path: inset(50%); width: 1ch; height: 1lh; overflow: hidden; }
 .page-head [is-="separator"] { flex: 1; min-width: 1ch; }
-.text-link, .switch, .related-pr, .source { color: var(--red-soft); }
-.text-link:hover, .switch:hover, .number:hover, .project-cell a:hover, .related-pr:hover, .source:hover {
+.text-link, .switch, .source { color: var(--red-soft); }
+.text-link:hover, .switch:hover, .number:hover, .project-cell a:hover, .source:hover {
   text-decoration: underline;
 }
 .number, time { color: var(--foreground2); }
@@ -256,7 +256,6 @@ td:not(:last-child) { padding-right: 2ch; }
 .item-meta { min-width: 0; color: var(--foreground2); white-space: nowrap; flex-wrap: wrap; justify-content: end; row-gap: 0; }
 .labels, .refs { overflow: hidden; }
 .labels { flex-wrap: wrap; justify-content: end; row-gap: 0; }
-.related-pr { flex: none; }
 
 /* Commit graph */
 :root:has(.history-head) { scroll-padding-top: calc(var(--mast-height) + var(--history-height) + 2lh); }
@@ -356,7 +355,7 @@ td:not(:last-child) { padding-right: 2ch; }
   .field-label { display: inline; }
   .queue td.date-cell { grid-area: 2 / 3; }
   .item-meta { grid-area: 3 / 3; }
-  .item-meta:has(.labels, .comments) { grid-area: 4 / 2 / auto / -1; justify-content: start; }
+  .item-meta:has(.labels, .comments, .related-number) { grid-area: 4 / 2 / auto / -1; justify-content: start; }
   .labels { justify-content: start; }
   .queue td.by-cell { grid-row: 3; }
   .queue tr:not(:has(.project-cell)) .by-cell { grid-row: 2; }

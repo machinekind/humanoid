@@ -163,8 +163,8 @@ h2, .panel-head h1 { font: 500 1.125rem/var(--line-height) var(--body); letter-s
 .panel-head::after { content: ""; order: 1; flex: 1; min-width: 1ch; height: 1px; background: var(--line); }
 .panel-head > :is(.text-link, .progress, .group, .reset) { order: 2; flex: none; }
 .context, .progress { color: var(--foreground2); font-size: .8125rem; overflow-wrap: anywhere; }
-.text-link, .switch, .related-pr { font: 500 .875rem/var(--line-height) var(--body); color: var(--red-soft); }
-.text-link:hover, .switch:hover, .number:hover, .project-cell a:hover, .related-pr:hover {
+.text-link, .switch { font: 500 .875rem/var(--line-height) var(--body); color: var(--red-soft); }
+.text-link:hover, .switch:hover, .number:hover, .project-cell a:hover {
   text-decoration: underline; text-underline-offset: .22em;
 }
 code, .number, .branch, time { font: 400 .8125rem/var(--line-height) var(--mono); font-variant-numeric: tabular-nums; }
@@ -294,11 +294,11 @@ td.by-cell { color: var(--foreground1); font-size: .8125rem; }
 .entry .item-title { grid-area: 1 / 1 / auto / -1; font: 500 1rem/var(--line-height) var(--body); }
 .signal { gap: .75ch; white-space: nowrap; font: 500 .9375rem/var(--line-height) var(--body); }
 .item-meta { gap: 1.25ch; color: var(--foreground2); font-size: .8125rem; white-space: nowrap; overflow: hidden; }
+.item-meta:has(.related-number) { flex-wrap: wrap; row-gap: .25lh; overflow: visible; min-width: 0; }
 .item-meta > .tag { flex: none; }
 .labels, .refs { gap: .5ch; overflow: hidden; }
 .comments { display: flex; gap: .5ch; }
 .related { gap: .5lh; }
-.related-pr { flex: none; }
 
 /* Commit graph */
 :root:has(.history-head) { scroll-padding-top: calc(var(--mast-height) + var(--history-height) + 2.5rem); }
