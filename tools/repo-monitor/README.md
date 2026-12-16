@@ -12,11 +12,14 @@ page is visible.
   merge counts as one change and opens to show the commits it brought in. The
   count beside the last manifest update opens the graph of later changes on
   the project's default branch.
-- **Pull requests** and **Issues** can be searched, filtered and grouped by
-  repository. Select a title to read the description, reviews and linked
-  issues. The number opens the item on GitHub.
-- **Commit graph** shows the history of a chosen repository and branch,
-  loading more as you scroll, and compares the two sides of a diverged history.
+- **Pull requests** and **Issues** cover all repositories, grouped by
+  repository. Search or filter them. Select a title to read the description,
+  check reviews or follow a linked issue. The number opens the item on GitHub.
+- **Commit graph** shows all branches and loads more history as you scroll.
+  The default branch keeps the first column. Commits outside it have a hollow
+  vertex and faded text, and their branch labels are red. Choose a repository
+  and branch or compare the two sides of a diverged history. Select a commit
+  to see its revision and message.
 
 Git reads public repositories over HTTPS without credentials and private
 ones over SSH with the machine's key. The GitHub API also answers for public

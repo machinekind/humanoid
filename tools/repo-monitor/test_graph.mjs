@@ -14,7 +14,7 @@ test("a merge on the last row of a page keeps both parents in their columns", ()
   assert.deepEqual(state.lanes, ["main", "side"]);
   const second = graphRows(next, state);
   assert.deepEqual(second[0], {
-    column: 1, incoming: [0, 1], ends: [{target: 0, outside: false}],
+    column: 1, incoming: [0, 1], converging: [], ends: [{target: 0, outside: false}],
   });
   assert.deepEqual([...first, ...second], graphRows([...page, ...next], {}));
   assert.deepEqual(state.lanes, []);
@@ -39,5 +39,19 @@ test("a comparison ends outside edges without continuing them into other rows", 
   assert.deepEqual(rows[1].incoming, [1]);
   assert.deepEqual(rows[1].ends, [{target: 1, outside: true}]);
   assert.equal(state.columns, 3);
+  assert.deepEqual(state.lanes, []);
+});
+
+test("the main line keeps the first column when a branch reaches its history first", () => {
+  // A stale branch forked from base before the main line reached it.
+  const state = {main: "head"};
+  const rows = graphRows([
+    commit("stale", "base"), commit("head", "middle"), commit("middle", "base"), commit("base"),
+  ], state);
+  assert.deepEqual(rows.map((row) => row.column), [1, 0, 0, 0]);
+  assert.deepEqual(rows[0].incoming, []);
+  assert.deepEqual(rows[1].incoming, [1]);
+  assert.deepEqual(rows[3].converging, [1]);
+  assert.equal(state.main, null);
   assert.deepEqual(state.lanes, []);
 });

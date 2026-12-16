@@ -100,7 +100,7 @@ class Handler(BaseHTTPRequestHandler):
             self.data(400, {"error": "Unknown repository or history range."})
             return
         try:
-            self.data(200, page(Mirror(monitor.cache, repo.project), selected, number))
+            self.data(200, page(Mirror(monitor.cache, repo.project), selected, number, repo.head))
         except ReadError as exc:
             self.data(422, {"error": str(exc)})
 

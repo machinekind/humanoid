@@ -37,7 +37,7 @@ def _changes(mirror, tips):
 def ranges(repo):
     head, pin = repo.head, repo.pin
     found = [Range("branch", repo.branch, [head]),
-             Range("all", "All branches", list(dict.fromkeys(repo.branches.values())))]
+             Range("all", "All branches", list(dict.fromkeys([head, *repo.branches.values()])))]
     if edit := repo.manifest_change:
         found.append(Range("since-manifest", "Since manifest edit", [head, "^" + edit.sha], (edit.sha, head)))
     if pin:
@@ -66,6 +66,10 @@ def _shown(repo):
             yield from changes.commits
 
 
-def page(mirror, selected, number):
+def page(mirror, selected, number, head):
+    """Read one page of a range and the commits on it that head does not contain."""
     commits = mirror.log(selected.tips, PAGE_SIZE + 1, skip=number * PAGE_SIZE)
-    return {"commits": commits[:PAGE_SIZE], "more": len(commits) > PAGE_SIZE}
+    shown = commits[:PAGE_SIZE]
+    outside = mirror.unmerged([tip for tip in selected.tips if not tip.startswith("^")], head)
+    return {"commits": shown, "more": len(commits) > PAGE_SIZE,
+            "unmerged": [commit.sha for commit in shown if commit.sha in outside]}

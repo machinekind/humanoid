@@ -18,7 +18,7 @@ function labels(repo) {
   return refs;
 }
 
-function commitRow(repo, commit, refs, graph) {
+function commitRow(repo, commit, refs, graph, merged) {
   const title = commitTitle(repo, commit);
   const subject = el("div", "subject", title, commit.pr && pullLink(repo, commit.pr));
   const badges = refs.get(commit.sha);
@@ -30,6 +30,7 @@ function commitRow(repo, commit, refs, graph) {
   const row = el("tr", "", el("td", "trace", graph), el("td", "title-cell", subject),
     el("td", "author-cell", commit.author), el("td", "date-cell", timeElement(commit.date)));
   row.dataset.commit = commit.sha;
+  row.classList.toggle("unmerged", !merged);
   return clickableRow(row, title);
 }
 
@@ -39,7 +40,7 @@ function field(label, options, value, change) {
 
 class HistoryView {
   constructor(view, {repos, selected, params, version, sync}) {
-    Object.assign(this, {repos, repo: selected || repos[0], range: params.get("range") || "branch", version, sync});
+    Object.assign(this, {repos, repo: selected || repos[0], range: params.get("range") || "all", version, sync});
     this.controls = el("div", "filters");
     this.heading = el("div", "page-head history-head", el("h1", "", "Commit graph"), this.controls);
     this.grid = table("Commits in " + this.repo.name, [["trace", "Graph"], ["title-cell", "Commit"],
@@ -94,7 +95,7 @@ class HistoryView {
     if (!this.selected) {
       this.frame.hidden = true;
       this.end.replaceChildren(repo.errors.git || "This range is unavailable.",
-        link("Default branch", historyRoute(repo), "text-link"));
+        link("Default branch", historyRoute(repo, "branch"), "text-link"));
       return;
     }
     const [base, tip] = this.selected.compare || [];
@@ -107,9 +108,15 @@ class HistoryView {
     // Keep the reader's place and the loaded pages when the snapshot changes.
     const anchor = this.anchor();
     const pages = Math.max(1, this.page);
-    Object.assign(this, {refs: labels(repo), graph: {}, commits: [], page: 0, more: true});
+    Object.assign(this, {refs: labels(repo), graph: this.newGraph(), commits: [], unmerged: new Set(),
+      page: 0, more: true});
     this.body.replaceChildren();
     this.load(pages, anchor);
+  }
+
+  // The first tip of a range is its main line, such as the default branch.
+  newGraph() {
+    return {main: this.selected.tips.find((tip) => !tip.startsWith("^"))};
   }
 
   anchor() {
@@ -152,19 +159,21 @@ class HistoryView {
     }
   }
 
-  append({commits, more}) {
+  append({commits, more, unmerged}) {
     this.more = more;
     this.page++;
+    unmerged.forEach((sha) => this.unmerged.add(sha));
     // Lanes stay open across pages. A finished comparison is drawn again,
     // so that edges to parents outside it end on their own rows.
     const comparison = Boolean(this.selected.compare);
     if (comparison) this.commits.push(...commits);
     const finished = comparison && !more;
-    if (finished) this.graph = {};
-    const cells = graphCells(finished ? this.commits : commits, this.graph, finished);
+    if (finished) this.graph = this.newGraph();
+    const cells = graphCells(finished ? this.commits : commits, this.graph, finished, this.unmerged);
     const offset = finished ? this.body.rows.length : 0;
     if (finished) [...this.body.rows].forEach((row, i) => row.cells[0].replaceChildren(cells[i]));
-    this.body.append(...commits.map((commit, i) => commitRow(this.repo, commit, this.refs, cells[offset + i])));
+    this.body.append(...commits.map((commit, i) =>
+      commitRow(this.repo, commit, this.refs, cells[offset + i], !this.unmerged.has(commit.sha))));
     this.grid.style.setProperty("--lanes", this.graph.columns || 1);
     this.grid.classList.toggle("dense", this.graph.columns > 7);
     this.frame.hidden = !this.body.rows.length;

@@ -139,6 +139,11 @@ class Mirror:
         only_left, only_right = map(int, counts.split())
         return only_left, only_right
 
+    def unmerged(self, tips, head):
+        """List the commits reachable from tips that head does not contain."""
+        return set(self.run("rev-list", *tips, "^" + head,
+                            error="Could not compare the history with the default branch.").split())
+
     def count_changes(self, tips):
         """Count the commits on the first-parent line, where a merge is one change."""
         return int(self.run("rev-list", "--count", "--first-parent", *tips,

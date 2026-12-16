@@ -24,7 +24,7 @@ function signal([text, tone]) {
 function branches(repo, pr) {
   let source = pr.source;
   if (pr.origin_branch && repo.branches[pr.origin_branch] === pr.head_sha) {
-    const range = pr.origin_branch === repo.branch ? undefined : "branch:" + pr.origin_branch;
+    const range = pr.origin_branch === repo.branch ? "branch" : "branch:" + pr.origin_branch;
     source = link(source, historyRoute(repo, range), "text-link");
   }
   return el("code", "", source, " into ", pr.target);
@@ -174,7 +174,8 @@ export function showQueue(view, {repos, params, pending, failure}, section) {
     view.replaceChildren(el("p", "empty", failure ? "GitHub data unavailable." : "Reading GitHub activity…"));
     return;
   }
-  const filters = {q: params.get("q") || "", group: params.get("group") || ""};
+  // Results are grouped by repository unless the reader turns it off.
+  const filters = {q: params.get("q") || "", group: params.get("group") === "none" ? "none" : ""};
   const search = el("input");
   search.type = "search";
   search.setAttribute("size-", "small");
@@ -202,7 +203,7 @@ export function showQueue(view, {repos, params, pending, failure}, section) {
   group.setAttribute("aria-label", "Group by repository");
   group.setAttribute("is-", "checkbox");
   group.addEventListener("change", () => {
-    filters.group = group.checked ? "repo" : "";
+    filters.group = group.checked ? "" : "none";
     update();
   });
   const reset = link("Clear filters", "#" + section, "text-link reset");
@@ -220,7 +221,7 @@ export function showQueue(view, {repos, params, pending, failure}, section) {
     history.replaceState(null, "", url);
     document.querySelector("nav [aria-current]").href = url;
     const visible = repos.filter((repo) => !filters.repo || filters.repo === repo.name);
-    const grouped = Boolean(filters.group && !filters.repo);
+    const grouped = filters.group !== "none" && !filters.repo;
     group.checked = grouped;
     group.disabled = Boolean(filters.repo);
     reset.hidden = !Object.entries(filters).some(([key, value]) => key !== "group" && value);
