@@ -49,14 +49,14 @@ const pulls = {
     ["Branches", branches(repo, pr)],
     ["Reviews", pr.reviews?.map((r) => (r.login || "Deleted user") + " · " + reviews[r.state][0]).join(", ")
       || reviews[pr.review][0]],
-    ["Requested", pr.requested.join(", ")],
+    ["Requested", pr.requested.map((r) => r.name).join(", ")],
     ["Checks", checks[pr.checks]?.[0] || "No checks"],
     ["Merge", pr.conflict && "Conflicts with the base branch"],
   ],
   meta: (pr) => [pr.draft && badge("Draft"), pr.conflict && badge("Conflict", "tag bad")],
   cells(pr) {
     const review = signal(reviews[pr.review]);
-    review.title = pr.requested.length ? "Requested from " + pr.requested.join(", ") : "";
+    review.title = pr.requested.length ? "Requested from " + pr.requested.map((r) => r.name).join(", ") : "";
     return [el("td", "review-cell", review), el("td", "check-cell", signal(checks[pr.checks] || ["No checks", "muted"]))];
   },
   filters: () => [
@@ -68,7 +68,7 @@ const pulls = {
   ],
   matches: (pr, {state, review}) => (state !== "draft" || pr.draft) && (state !== "open" || !pr.draft)
     && (state !== "conflict" || pr.conflict) && matchesReview(pr, review),
-  terms: (pr) => [pr.source, pr.target, ...pr.requested, ...(pr.reviews || []).map((r) => r.login)],
+  terms: (pr) => [pr.source, pr.target, ...pr.requested.map((r) => r.name), ...(pr.reviews || []).map((r) => r.login)],
 };
 
 const issues = {

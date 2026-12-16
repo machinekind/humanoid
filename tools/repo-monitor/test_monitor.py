@@ -23,7 +23,7 @@ import manifest
 import mirror
 import monitor
 import server
-from model import Issue, Link, Project, Pull, ReadError, Repository, Review
+from model import Issue, Link, Project, Pull, ReadError, Repository, Review, Reviewer
 
 
 def git(path, *args):
@@ -384,13 +384,15 @@ class GitHubReads(unittest.TestCase):
         self.assertEqual((entry.number, entry.assignees, entry.labels), (7, ["dev"], ["bug"]))
 
     def test_review_and_checks_are_independent_of_draft_state(self):
+        team_url = "https://github.com/orgs/fixture/teams/team"
+        review_url = "https://github.com/fixture/root/pull/7#pullrequestreview-1"
         pr = {"number": 7, "title": "Feature", "bodyText": "Details", "updatedAt": "2026-01-01",
               "author": None, "headRefName": "feature", "headRefOid": "abc", "headRepositoryOwner": None,
               "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main",
               "isDraft": True, "mergeable": "CONFLICTING", "reviewDecision": "APPROVED",
               "closingIssuesReferences": {"nodes": [{"number": 2, "repository": {"nameWithOwner": "fixture/dep"}}]},
-              "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team"}}]},
-              "latestReviews": {"nodes": [{"author": {"login": "dev"}, "state": "APPROVED"}]},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team", "url": team_url}}]},
+              "latestReviews": {"nodes": [{"author": {"login": "dev"}, "state": "APPROVED", "url": review_url}]},
               "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "FAILURE"}}}]}}
 
         def result(nodes, more):
@@ -401,9 +403,26 @@ class GitHubReads(unittest.TestCase):
             row, = github.open_pulls("fixture/root", "test-token")
         self.assertEqual(fetch.call_args.args[3]["variables"]["after"], "cursor")
         self.assertEqual((row.draft, row.conflict, row.review), (True, True, "APPROVED"))
-        self.assertEqual((row.origin_branch, row.requested, row.checks), ("feature", ["team"], "FAILURE"))
-        self.assertEqual(row.reviews, [Review("dev", "APPROVED")])
+        self.assertEqual((row.origin_branch, row.requested, row.checks),
+                         ("feature", [Reviewer("team", True, team_url)], "FAILURE"))
+        self.assertEqual(row.reviews, [Review("dev", "APPROVED", review_url)])
         self.assertEqual(row.closes, [Link("fixture/dep", 2)])
+
+    def test_rest_distinguishes_reviewers_and_preserves_the_decisive_review(self):
+        team = "https://github.com/orgs/fixture/teams/dev"
+        user = "https://github.com/dev"
+        url = "https://github.com/fixture/root/pull/7#pullrequestreview-1"
+        item = {"number": 7, "title": "Feature", "draft": False, "updated_at": "2026-01-01",
+                "user": None, "head": {"label": "fixture:topic", "sha": "abc", "ref": "topic",
+                                        "repo": {"full_name": "fixture/root"}}, "base": {"ref": "main"},
+                "requested_reviewers": [{"login": "dev", "html_url": user}],
+                "requested_teams": [{"slug": "dev", "html_url": team}]}
+        reviews = [{"state": "APPROVED", "user": {"login": "other"}, "html_url": url},
+                   {"state": "COMMENTED", "user": {"login": "other"}}]
+        with patch.object(github, "_items", return_value=reviews):
+            pr = github._rest_pull(item, "fixture/root", None)
+        self.assertEqual(pr.requested, [Reviewer("dev", False, user), Reviewer("dev", True, team)])
+        self.assertEqual(pr.reviews, [Review("other", "APPROVED", url)])
 
     def test_failed_review_read_is_distinct_from_no_reviews(self):
         with patch.object(github, "_items", side_effect=ReadError("Reviews unavailable.")):

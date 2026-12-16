@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 from dotenv import dotenv_values
 
-from model import Issue, Link, Pull, ReadError, Review
+from model import Issue, Link, Pull, ReadError, Review, Reviewer
 
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -126,9 +126,9 @@ query($owner: String!, $name: String!, $after: String) {
         mergeable reviewDecision
         closingIssuesReferences(first: 50) { nodes { number repository { nameWithOwner } } }
         reviewRequests(first: 50) {
-          nodes { requestedReviewer { ... on User { login } ... on Team { slug } } }
+          nodes { requestedReviewer { ... on User { login url } ... on Team { slug url } } }
         }
-        latestReviews(first: 100) { nodes { author { login } state } }
+        latestReviews(first: 100) { nodes { author { login } state url } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
       }
     }
@@ -158,9 +158,13 @@ def _graphql_pull(pr, slug):
     owner = _login(pr["headRepositoryOwner"])
     origin = (pr["headRepository"] or {}).get("nameWithOwner", "").casefold() == slug.casefold()
     branch = pr["headRefName"]
-    requested = [item["requestedReviewer"] or {} for item in pr["reviewRequests"]["nodes"]]
-    requested = [reviewer.get("login") or reviewer["slug"] for reviewer in requested if reviewer]
-    reviews = [Review(_login(review["author"]), review["state"]) for review in pr["latestReviews"]["nodes"]
+    requested = []
+    for request in pr["reviewRequests"]["nodes"]:
+        reviewer = request["requestedReviewer"] or {}
+        if name := reviewer.get("login") or reviewer.get("slug"):
+            requested.append(Reviewer(name, "slug" in reviewer, reviewer.get("url")))
+    reviews = [Review(_login(review["author"]), review["state"], review.get("url"))
+               for review in pr["latestReviews"]["nodes"]
                if review["state"] not in ("PENDING", "DISMISSED")]
     issues = (pr["closingIssuesReferences"] or {}).get("nodes", [])
     commits = pr["commits"]["nodes"]
@@ -179,8 +183,8 @@ def _graphql_pull(pr, slug):
 def _rest_pull(item, slug, token):
     head = item["head"]
     origin = (head.get("repo") or {}).get("full_name", "").casefold() == slug.casefold()
-    requested = ([user["login"] for user in item.get("requested_reviewers", [])]
-                 + [team["slug"] for team in item.get("requested_teams", [])])
+    requested = ([Reviewer(user["login"], False, user.get("html_url")) for user in item.get("requested_reviewers", [])]
+                 + [Reviewer(team["slug"], True, team.get("html_url")) for team in item.get("requested_teams", [])])
     reviews = _rest_reviews(slug, token, item["number"])
     return Pull(
         item["number"], item["title"], _excerpt(item.get("body")), _login(item["user"]), item["updated_at"],
@@ -200,7 +204,7 @@ def _rest_reviews(slug, token, number):
             if state == "DISMISSED":
                 reviews.pop(login, None)
             elif state in ("APPROVED", "CHANGES_REQUESTED") or (state == "COMMENTED" and login not in reviews):
-                reviews[login] = state
+                reviews[login] = Review(login, state, review.get("html_url"))
     except ReadError:
         return None
-    return [Review(login, state) for login, state in reviews.items()]
+    return list(reviews.values())

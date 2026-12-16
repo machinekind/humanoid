@@ -68,9 +68,17 @@ class Range:
 
 
 @dataclass(frozen=True)
+class Reviewer:
+    name: str
+    team: bool
+    url: str | None
+
+
+@dataclass(frozen=True)
 class Review:
     login: str | None
     state: str
+    url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -92,7 +100,7 @@ class Pull:
     head_sha: str
     target: str
     origin_branch: str | None
-    requested: list[str]
+    requested: list[Reviewer]
     reviews: list[Review] | None
     review: str
     checks: str | None
