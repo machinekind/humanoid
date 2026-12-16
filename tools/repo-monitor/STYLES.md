@@ -19,7 +19,7 @@ monitor serves all assets locally.
 | Paper | `#ffffff` | Text on red and inverted labels |
 | Red | `#bd3e3e` | Project owner or editorial masthead, selection and solid status labels |
 | Deep red | `#9c2f2f` | Hover on a red surface |
-| Soft red | `#d86a6a` | Links, focus and status text on ink |
+| Soft red | `#d86a6a` | Focus and status text on ink |
 
 On ink, use white at 92%, 72% and 55% opacity for primary, secondary and
 muted text. Set dividers to 16%. On red, use 100% and 90% white for text
@@ -29,6 +29,9 @@ states explicit labels so they remain clear without colour. Both
 [font subsets](static/fonts) of each typeface are required for Latin and
 Polish text. Use the Machinekind [favicon](static/icon.svg) for the
 browser tab.
+
+Underline external text links in neutral colours. Reserve the standalone
+arrow for dependency shortcuts. Local actions use a background highlight.
 
 ## Terminal
 

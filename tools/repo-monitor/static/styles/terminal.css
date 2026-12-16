@@ -120,23 +120,16 @@ main { padding-block: 1lh; }
 .page-head { flex-wrap: wrap; }
 .page-head > h1 { position: absolute; clip-path: inset(50%); width: 1ch; height: 1lh; overflow: hidden; }
 .page-head [is-="separator"] { flex: 1; min-width: 1ch; }
-.text-link, .switch, .source { color: var(--red-soft); }
-.text-link:hover, .switch:hover, .number:hover, .project-cell a:hover, .source:hover {
-  text-decoration: underline;
-}
-.number, time { color: var(--foreground2); }
-.number:hover { color: var(--paper); }
-.muted { color: var(--foreground2); }
+time, .muted { color: var(--foreground2); }
 .good, .info { color: var(--foreground0); }
 .signal.bad, .end .bad, .waiting { color: var(--red-soft); }
 .item-title { color: var(--foreground0); }
-.item-title:hover { color: var(--paper); text-decoration: underline; }
+.item-title:hover { color: var(--paper); }
 .item-title:focus-visible, .dependency:focus-visible { outline-offset: -1px; }
 p.warning, #notice, .empty {
   padding-inline: 1ch; background: var(--hover); color: var(--foreground1); overflow-wrap: anywhere;
 }
 p.warning, #notice { color: var(--red-soft); }
-.warning a { text-decoration: underline; }
 
 /* Detail windows use the same type and spacing as their parent view. */
 dialog {
@@ -187,7 +180,7 @@ tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
 .repo-label .branch { color: var(--foreground2); }
 .status { color: var(--foreground1); white-space: nowrap; }
 .status.new, .status.warning { color: var(--red-soft); font-weight: 500; }
-.change .number { width: 5ch; flex: none; color: var(--red-soft); }
+.change .number { width: 5ch; flex: none; }
 .change:not(:has(.number)) .item-title { margin-left: 6ch; }
 .change time { text-align: right; min-width: 7ch; }
 .timeline .more { padding-left: 7ch; }
@@ -249,7 +242,6 @@ td:not(:last-child) { padding-right: 2ch; }
   display: grid; grid-template-columns: minmax(4ch, max-content) minmax(0, 1fr) fit-content(18ch);
   gap: 0 1ch; align-items: start;
 }
-.entry .number { color: var(--red-soft); }
 .queue .item-title { white-space: normal; overflow-wrap: anywhere; }
 .signal { white-space: nowrap; }
 .item-meta { min-width: 0; color: var(--foreground2); white-space: nowrap; flex-wrap: wrap; justify-content: end; row-gap: 0; }
@@ -349,7 +341,7 @@ td:not(:last-child) { padding-right: 2ch; }
   .commit-table td.title-cell { grid-column: 2 / -1; padding-right: 1ch; }
   .commit-table td.date-cell { padding-inline: 1ch; }
   .subject { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; }
-  .subject > .number { grid-area: 1 / 1; margin-right: 1ch; color: var(--red-soft); }
+  .subject > .number { grid-area: 1 / 1; margin-right: 1ch; }
   .subject .item-title { grid-area: 1 / 2; white-space: normal; overflow-wrap: anywhere; }
   .subject .refs { grid-column: 1 / -1; margin: 0; max-width: 100%; }
 }

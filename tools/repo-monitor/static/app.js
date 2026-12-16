@@ -54,7 +54,7 @@ function render(updated = false) {
   const selected = repos.find((repo) => repo.name === params.get("repo"));
   document.title = active.dataset.title + " · " + repos[0].name;
   if (params.has("repo") && !selected) {
-    show(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section)));
+    show(el("p", "warning", "Repository missing from this manifest. ", link("Clear selection", "#" + section, "text-link")));
     return;
   }
   const context = {repos, selected, params, version: state.version, pending: snapshot.pending,

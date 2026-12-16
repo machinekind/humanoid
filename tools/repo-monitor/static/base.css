@@ -21,7 +21,12 @@ button:disabled { text-decoration: none; }
   display: flex;
 }
 #owner:hover { background-color: var(--red-deep); }
-#project:hover { text-decoration: underline; }
+a[target="_blank"]:not(.repo-link) { text-decoration: underline; text-underline-offset: .15em; }
+a[target="_blank"]:hover { color: var(--paper); text-decoration-thickness: 2px; }
+:is(button, [is-="button"]):is(:hover, :focus) { text-decoration: none; }
+:is(.text-link:not([target]), .switch) { background: var(--background1); color: var(--foreground0); }
+:is(.text-link:not([target]), .switch):hover { background: var(--background2); color: var(--paper); }
+:is(.related, .merged) .item-title:hover { background: var(--hover); }
 nav .short, .field-label { display: none; }
 .item-title {
   display: block; min-width: 0; max-width: 100%;
@@ -29,14 +34,13 @@ nav .short, .field-label { display: none; }
 }
 .text-link, .switch, .source { display: inline; }
 .number, time { white-space: nowrap; }
-.number, .related-number, .detail-path a { text-decoration: underline; text-underline-offset: .15em; }
+.number, .text-link[target] { color: var(--foreground1); }
 .dependency-row { display: grid; grid-template-columns: 3ch minmax(0, 1fr); }
 .dependency-row .dependency { grid-column: 2; padding-inline-start: 0; }
 .dependency-row:has([aria-current]) { background: var(--red); }
 .dependency-row:has([aria-current]) > a { color: var(--paper); outline-color: var(--paper); }
 .dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
-.repo-link { color: var(--red-soft); }
-.repo-link:hover { text-decoration: underline; }
+.repo-link { color: var(--foreground1); }
 .dependency-row .repo-link { display: grid; place-items: center; }
 .dependency-row .repo-link:hover { background: var(--hover); color: var(--paper); }
 .dependency-row:has([aria-current]) > a:hover { background: var(--red-deep); }
@@ -77,7 +81,7 @@ article > .detail-head {
 .detail-path > span { color: var(--on-red); }
 .detail-path > a { font-weight: 500; text-wrap: balance; }
 .detail-path a:hover { background: var(--red-deep); color: var(--paper); }
-article > .detail-head .text-link { color: var(--paper); white-space: nowrap; }
+article > .detail-head .text-link { background: transparent; color: var(--paper); white-space: nowrap; }
 article > .detail-head :focus-visible { outline-color: var(--paper); outline-offset: -1px; }
 @media (pointer: coarse) {
   .detail-path a { min-height: 24px; }
