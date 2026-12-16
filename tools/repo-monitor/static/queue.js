@@ -151,7 +151,7 @@ function queueRow(repos, kind, repo, item, showRepo) {
   const meta = el("div", "item-meta", ...kind.meta(item, repo, repos));
   const entry = el("div", "entry", number, el("div", "item-summary", title, author), meta);
   const row = el("tr", "", el("td", "title-cell", entry));
-  if (showRepo) row.append(el("td", "project-cell", link(repo.name, historyRoute(repo))));
+  if (showRepo) row.append(el("td", "project-cell", link(repo.name, githubUrl(repo))));
   row.append(...kind.cells(item), el("td", "date-cell", timeElement(item.updated)));
   return clickableRow(row, title);
 }
@@ -164,7 +164,7 @@ function resultsTable(repos, kind, entries, grouped, showRepo) {
   for (const [repo, rows] of groups) {
     const body = node.createTBody();
     if (repo) {
-      const heading = el("th", "group-title", repo.name, el("span", "total", rows.length));
+      const heading = el("th", "group-title", link(repo.name, githubUrl(repo)), el("span", "total", rows.length));
       heading.scope = "rowgroup";
       heading.colSpan = columns.length;
       body.insertRow().append(heading);
