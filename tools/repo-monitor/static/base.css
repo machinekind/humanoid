@@ -50,6 +50,7 @@ html:has(.overview) { scrollbar-gutter: stable; }
 .change, tbody td { cursor: pointer; }
 .group { cursor: pointer; white-space: nowrap; }
 .group:has(:disabled) { display: none; }
+.byline { color: var(--foreground1); overflow-wrap: anywhere; }
 .item-meta:empty { display: none; }
 .labels .tag, .refs .tag { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
 .related { display: grid; }

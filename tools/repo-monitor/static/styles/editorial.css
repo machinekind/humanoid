@@ -239,7 +239,7 @@ dt { color: var(--foreground2); font-family: var(--body); }
 .activity .marker { order: 2; }
 .activity .author { color: var(--foreground2); font-size: .8125rem; }
 .activity time { order: 4; }
-.assigned-cell, .project-cell, .by-cell, .author-cell, .author {
+.assigned-cell, .project-cell, .author-cell, .author {
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
 
@@ -284,14 +284,14 @@ thead th.date-cell { text-align: right; }
 .check-cell { width: 8rem; }
 .project-cell { width: 13rem; }
 .assigned-cell { width: 16%; }
-.by-cell { width: 10rem; }
-td.by-cell { color: var(--foreground1); font-size: .8125rem; }
 .project-cell a { color: var(--foreground1); font-size: .8125rem; }
 .group-title { background: var(--hover); }
 .group-title .total { margin-left: 1ch; }
 .queue td { height: 4lh; padding-block: .25lh; }
 .entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25lh 1.25ch; align-items: center; }
-.entry .item-title { grid-area: 1 / 1 / auto / -1; font: 500 1rem/var(--line-height) var(--body); }
+.item-summary { grid-area: 1 / 1 / auto / -1; }
+.entry .item-title { font: 500 1rem/var(--line-height) var(--body); }
+.byline { font-size: .8125rem; }
 .signal { gap: .75ch; white-space: nowrap; font: 500 .9375rem/var(--line-height) var(--body); }
 .item-meta { gap: 1.25ch; color: var(--foreground2); font-size: .8125rem; white-space: nowrap; overflow: hidden; }
 .item-meta:has(.related-number) { flex-wrap: wrap; row-gap: .25lh; overflow: visible; min-width: 0; }

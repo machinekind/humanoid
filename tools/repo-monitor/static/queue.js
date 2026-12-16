@@ -146,19 +146,19 @@ function preview(repos, kind, repo, item) {
 function queueRow(repos, kind, repo, item, showRepo) {
   const title = button(item.title, "item-title", () => preview(repos, kind, repo, item));
   title.title = item.title;
+  const author = el("div", "byline", item.author || "Deleted user");
   const number = itemNumber(repo, kind, item.number);
-  const meta = kind.meta(item, repo, repos);
-  const row = el("tr", "", el("td", "title-cell", el("div", "entry", number, title, el("div", "item-meta", ...meta))));
+  const meta = el("div", "item-meta", ...kind.meta(item, repo, repos));
+  const entry = el("div", "entry", number, el("div", "item-summary", title, author), meta);
+  const row = el("tr", "", el("td", "title-cell", entry));
   if (showRepo) row.append(el("td", "project-cell", link(repo.name, historyRoute(repo))));
-  const author = el("td", "by-cell", el("span", "field-label", "by "), item.author || "Deleted user");
-  author.title = item.author || "Deleted user";
-  row.append(author, ...kind.cells(item), el("td", "date-cell", timeElement(item.updated)));
+  row.append(...kind.cells(item), el("td", "date-cell", timeElement(item.updated)));
   return clickableRow(row, title);
 }
 
 function resultsTable(repos, kind, entries, grouped, showRepo) {
   const columns = [["title-cell", kind.name], ...showRepo ? [["project-cell", "Repository"]] : [],
-    ["by-cell", "Author"], ...kind.columns, ["date-cell", "Updated"]];
+    ...kind.columns, ["date-cell", "Updated"]];
   const node = table(kind.name + "s", columns, "queue");
   const groups = grouped ? Map.groupBy(entries, ({repo}) => repo) : new Map([[null, entries]]);
   for (const [repo, rows] of groups) {
