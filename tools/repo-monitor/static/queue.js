@@ -1,5 +1,5 @@
 import {showDetails} from "./details.js";
-import {badge, button, clickableRow, el, githubUrl, historyRoute, link, plural, repositoryOptions, route,
+import {badge, button, clickableRow, el, githubUrl, link, plural, repositoryOptions, route,
   select, table, timeElement} from "./dom.js";
 
 const reviews = {
@@ -15,19 +15,53 @@ const checks = {
   SUCCESS: ["Passed", "good"], FAILURE: ["Failed", "bad"], ERROR: ["Error", "bad"],
   PENDING: ["Running", "waiting"], EXPECTED: ["Waiting", "waiting"], UNKNOWN: ["Unavailable", "muted"],
 };
+const noChecks = ["No checks", "muted"];
 
-function signal([text, tone]) {
-  return el("span", "signal " + tone, text);
+function signal([text, tone], url) {
+  return el("span", "signal " + tone, githubLink(text, url));
 }
 
-// A pull request's source branch links to its graph while origin still has that commit.
-function branches(repo, pr) {
-  let source = pr.source;
-  if (pr.origin_branch && repo.branches[pr.origin_branch] === pr.head_sha) {
-    const range = pr.origin_branch === repo.branch ? "branch" : "branch:" + pr.origin_branch;
-    source = link(source, historyRoute(repo, range), "text-link");
+function githubLink(label, url) {
+  return url?.startsWith("https://github.com/") ? link(label, url) : label;
+}
+
+function profile(login) {
+  if (!login) return "Deleted user";
+  return /^[\w-]+$/.test(login) ? link(login, "https://github.com/" + login) : login;
+}
+
+function commaList(values, render) {
+  if (!values.length) return null;
+  const list = el("span");
+  for (const value of values) {
+    if (list.hasChildNodes()) list.append(", ");
+    list.append(render(value));
   }
-  return el("code", "", source, " into ", pr.target);
+  return list;
+}
+
+function reviewer(r) {
+  if (r.team) return githubLink("Team " + r.name, r.url);
+  return r.url ? githubLink(r.name, r.url) : profile(r.name);
+}
+
+function branches(repo, pr) {
+  function branch(slug, name, label) {
+    if (!slug || !name) return label;
+    if (slug.toLowerCase() === repo.slug.toLowerCase() && !Object.hasOwn(repo.branches, name)) return label;
+    const path = name.split("/").map(encodeURIComponent).join("/");
+    return link(label, githubUrl({slug}, "/tree/" + path));
+  }
+  return el("code", "", branch(pr.source_repo, pr.source_branch, pr.source), " into ",
+    branch(repo.slug, pr.target, pr.target));
+}
+
+function reviewFields(pr) {
+  const requested = commaList(pr.requested, reviewer);
+  if (requested && pr.reviews?.length === 0) return [[el("span", "waiting", "Review requested"), requested]];
+  const submitted = commaList(pr.reviews || [], (r) =>
+    el("span", "", profile(r.login), " · ", signal(reviews[r.state], r.url)));
+  return [["Reviews", submitted || signal(reviews[pr.review])], ["Requested", requested]];
 }
 
 function matchesReview(pr, choice) {
@@ -47,17 +81,15 @@ const pulls = {
   links: (pr) => pr.closes,
   fields: (repo, pr) => [
     ["Branches", branches(repo, pr)],
-    ["Reviews", pr.reviews?.map((r) => (r.login || "Deleted user") + " · " + reviews[r.state][0]).join(", ")
-      || reviews[pr.review][0]],
-    ["Requested", pr.requested.join(", ")],
-    ["Checks", checks[pr.checks]?.[0] || "No checks"],
-    ["Merge", pr.conflict && "Conflicts with the base branch"],
+    ...reviewFields(pr),
+    [link("Checks", githubUrl(repo, "/pull/" + pr.number + "/checks")), signal(checks[pr.checks] || noChecks)],
+    ["Merge", pr.conflict && signal(["Conflicts with the base branch", "bad"])],
   ],
   meta: (pr) => [pr.draft && badge("Draft"), pr.conflict && badge("Conflict", "tag bad")],
   cells(pr) {
     const review = signal(reviews[pr.review]);
-    review.title = pr.requested.length ? "Requested from " + pr.requested.join(", ") : "";
-    return [el("td", "review-cell", review), el("td", "check-cell", signal(checks[pr.checks] || ["No checks", "muted"]))];
+    review.title = pr.requested.length ? "Requested from " + pr.requested.map((r) => r.name).join(", ") : "";
+    return [el("td", "review-cell", review), el("td", "check-cell", signal(checks[pr.checks] || noChecks))];
   },
   filters: () => [
     ["state", "Pull request state", [["", "All states"], ["open", "Non-drafts"], ["draft", "Drafts"],
@@ -68,7 +100,7 @@ const pulls = {
   ],
   matches: (pr, {state, review}) => (state !== "draft" || pr.draft) && (state !== "open" || !pr.draft)
     && (state !== "conflict" || pr.conflict) && matchesReview(pr, review),
-  terms: (pr) => [pr.source, pr.target, ...pr.requested, ...(pr.reviews || []).map((r) => r.login)],
+  terms: (pr) => [pr.source, pr.target, ...pr.requested.map((r) => r.name), ...(pr.reviews || []).map((r) => r.login)],
 };
 
 const issues = {
@@ -76,20 +108,22 @@ const issues = {
   columns: [["assigned-cell", "Assignees"]],
   links: (issue) => issue.pulls,
   fields: (repo, issue) => [
-    ["Assigned to", issue.assignees.join(", ") || "Unassigned"],
-    ["Labels", issue.labels.join(", ")], ["Comments", issue.comments],
+    ["Assigned to", commaList(issue.assignees, profile) || "Unassigned"],
+    ["Labels", issue.labels.join(", ")],
+    [link("Comments", githubUrl(repo, "/issues/" + issue.number)), issue.comments],
   ],
-  meta(issue, open) {
+  meta(issue, repo, repos) {
     const labels = el("span", "labels", ...issue.labels.map((name) => badge(name)));
     labels.title = issue.labels.join(", ");
     return [
-      ...issue.pulls.map((ref) => button("PR #" + ref.number, "related-pr", () => open(ref))),
+      ...issue.pulls.map((ref) => itemNumber(relatedRepo(repos, ref), pulls, ref.number, repo)),
       issue.labels.length > 0 && labels, issue.comments > 0 && el("span", "comments", plural(issue.comments, "comment")),
     ];
   },
   cells(issue) {
     const names = issue.assignees.join(", ");
-    const cell = names ? el("td", "assigned-cell", el("span", "field-label", "Assigned to "), names)
+    const cell = names ? el("td", "assigned-cell", el("span", "field-label", "Assigned to "),
+      commaList(issue.assignees, profile))
       : el("td", "assigned-cell muted unassigned", "—");
     cell.title = names || "Unassigned";
     return [cell];
@@ -109,56 +143,62 @@ const issues = {
 pulls.other = issues;
 issues.other = pulls;
 
-function find(repos, kind, ref) {
-  const repo = repos.find((item) => item.slug?.toLowerCase() === ref.slug.toLowerCase());
-  return {repo, item: repo[kind.key].find((item) => item.number === ref.number)};
+function relatedRepo(repos, ref) {
+  return repos.find((repo) => repo.slug?.toLowerCase() === ref.slug.toLowerCase());
 }
 
-function openLink(repos, kind, ref) {
-  const {repo, item} = find(repos, kind, ref);
-  preview(repos, kind, repo, item);
+function itemNumber(repo, kind, number, source) {
+  let label = "#" + number;
+  if (source) {
+    if (source !== repo) label = repo.name + label;
+    label = (kind === pulls ? "PR " : "Issue ") + label;
+  }
+  const node = link(label, githubUrl(repo, kind.path + number), source ? "text-link related-number" : "number");
+  node.title = "View " + kind.noun + " #" + number + " in " + repo.name + " on GitHub";
+  node.setAttribute("aria-label", source ? label + " on GitHub" : node.title);
+  return node;
 }
 
 function preview(repos, kind, repo, item) {
-  const fields = [["Opened by", item.author], ["Last update", timeElement(item.updated, true)],
+  const fields = [["Opened by", profile(item.author)], ["Last update", timeElement(item.updated, true)],
     ...kind.fields(repo, item)];
   const refs = kind.links(item);
   if (refs.length) {
     const links = el("div", "related");
     for (const ref of refs) {
-      const other = find(repos, kind.other, ref);
-      const label = (other.repo === repo ? "" : other.repo.name) + "#" + ref.number + " " + other.item.title;
-      links.append(button(label, "text-link", () => openLink(repos, kind.other, ref)));
+      const target = relatedRepo(repos, ref);
+      const other = target[kind.other.key].find((entry) => entry.number === ref.number);
+      const number = itemNumber(target, kind.other, ref.number, repo);
+      const title = button(other.title, "item-title", () => preview(repos, kind.other, target, other));
+      links.append(el("div", "", number, title));
     }
     fields.push([kind.related, links]);
   }
-  showDetails(repo.name + " / " + kind.name + " #" + item.number, item.title, item.body, fields,
-    githubUrl(repo, kind.path + item.number));
+  showDetails(repo, kind.name + " #" + item.number, kind.path + item.number, item.title, item.body, fields);
 }
 
 function queueRow(repos, kind, repo, item, showRepo) {
   const title = button(item.title, "item-title", () => preview(repos, kind, repo, item));
   title.title = item.title;
-  const number = link("#" + item.number, githubUrl(repo, kind.path + item.number), "number");
-  number.title = "View on GitHub";
-  const meta = kind.meta(item, (ref) => openLink(repos, kind.other, ref));
-  const row = el("tr", "", el("td", "title-cell", el("div", "entry", number, title, el("div", "item-meta", ...meta))));
-  if (showRepo) row.append(el("td", "project-cell", link(repo.name, historyRoute(repo))));
-  const author = el("td", "by-cell", el("span", "field-label", "by "), item.author || "Deleted user");
-  author.title = item.author || "Deleted user";
-  row.append(author, ...kind.cells(item), el("td", "date-cell", timeElement(item.updated)));
+  const author = el("div", "byline", profile(item.author));
+  const number = itemNumber(repo, kind, item.number);
+  const meta = el("div", "item-meta", ...kind.meta(item, repo, repos));
+  const entry = el("div", "entry", number, el("div", "item-summary", title, author), meta);
+  const row = el("tr", "", el("td", "title-cell", entry));
+  if (showRepo) row.append(el("td", "project-cell", link(repo.name, githubUrl(repo))));
+  row.append(...kind.cells(item), el("td", "date-cell", timeElement(item.updated)));
   return clickableRow(row, title);
 }
 
 function resultsTable(repos, kind, entries, grouped, showRepo) {
   const columns = [["title-cell", kind.name], ...showRepo ? [["project-cell", "Repository"]] : [],
-    ["by-cell", "Author"], ...kind.columns, ["date-cell", "Updated"]];
+    ...kind.columns, ["date-cell", "Updated"]];
   const node = table(kind.name + "s", columns, "queue");
   const groups = grouped ? Map.groupBy(entries, ({repo}) => repo) : new Map([[null, entries]]);
   for (const [repo, rows] of groups) {
     const body = node.createTBody();
     if (repo) {
-      const heading = el("th", "group-title", repo.name, el("span", "total", rows.length));
+      const heading = el("th", "group-title", link(repo.name, githubUrl(repo)), el("span", "total", rows.length));
       heading.scope = "rowgroup";
       heading.colSpan = columns.length;
       body.insertRow().append(heading);

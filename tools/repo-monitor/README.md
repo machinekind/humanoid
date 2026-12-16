@@ -9,9 +9,10 @@ page is visible.
 
 - **Manifest** lists the components that changed since their pinned
   revisions. Select one to preview the changes on its default branch, where a
-  merge counts as one change and opens to show the commits it brought in. The
-  count beside the last manifest update opens the graph of later changes on
-  the project's default branch.
+  merge counts as one change and opens to show the commits it brought in.
+  Expand earlier changes in place or select the commit count to compare the
+  revisions on GitHub. The project's recent activity shows how many changes
+  followed the last manifest update.
 - **Pull requests** and **Issues** cover all repositories, grouped by
   repository. Search or filter them. Select a title to read the description,
   check reviews or follow a linked issue. The number opens the item on GitHub.

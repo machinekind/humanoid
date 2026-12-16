@@ -7,11 +7,12 @@ import os
 from pathlib import Path
 import subprocess
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from dotenv import dotenv_values
 
-from model import Issue, Link, Pull, ReadError, Review
+from model import Issue, Link, Pull, ReadError, Review, Reviewer
 
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -122,13 +123,13 @@ query($owner: String!, $name: String!, $after: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number title bodyText updatedAt author { login } isDraft headRefName headRefOid baseRefName
-        headRepository { nameWithOwner } headRepositoryOwner { login }
+        headRepository { nameWithOwner } headRepositoryOwner { login } headRef { name }
         mergeable reviewDecision
         closingIssuesReferences(first: 50) { nodes { number repository { nameWithOwner } } }
         reviewRequests(first: 50) {
-          nodes { requestedReviewer { ... on User { login } ... on Team { slug } } }
+          nodes { requestedReviewer { ... on User { login url } ... on Team { slug url } } }
         }
-        latestReviews(first: 100) { nodes { author { login } state } }
+        latestReviews(first: 100) { nodes { author { login } state url } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
       }
     }
@@ -156,11 +157,16 @@ def _graphql_pulls(slug, token):
 
 def _graphql_pull(pr, slug):
     owner = _login(pr["headRepositoryOwner"])
-    origin = (pr["headRepository"] or {}).get("nameWithOwner", "").casefold() == slug.casefold()
+    source_repo = (pr["headRepository"] or {}).get("nameWithOwner")
+    origin = source_repo and source_repo.casefold() == slug.casefold()
     branch = pr["headRefName"]
-    requested = [item["requestedReviewer"] or {} for item in pr["reviewRequests"]["nodes"]]
-    requested = [reviewer.get("login") or reviewer["slug"] for reviewer in requested if reviewer]
-    reviews = [Review(_login(review["author"]), review["state"]) for review in pr["latestReviews"]["nodes"]
+    requested = []
+    for request in pr["reviewRequests"]["nodes"]:
+        reviewer = request["requestedReviewer"] or {}
+        if name := reviewer.get("login") or reviewer.get("slug"):
+            requested.append(Reviewer(name, "slug" in reviewer, reviewer.get("url")))
+    reviews = [Review(_login(review["author"]), review["state"], review.get("url"))
+               for review in pr["latestReviews"]["nodes"]
                if review["state"] not in ("PENDING", "DISMISSED")]
     issues = (pr["closingIssuesReferences"] or {}).get("nodes", [])
     commits = pr["commits"]["nodes"]
@@ -168,7 +174,8 @@ def _graphql_pull(pr, slug):
     return Pull(
         pr["number"], pr["title"], _excerpt(pr["bodyText"]), _login(pr["author"]), pr["updatedAt"],
         draft=pr["isDraft"], source=branch if origin or not owner else f"{owner}:{branch}",
-        head_sha=pr["headRefOid"], target=pr["baseRefName"], origin_branch=branch if origin else None,
+        head_sha=pr["headRefOid"], target=pr["baseRefName"], source_branch=branch,
+        source_repo=source_repo if pr.get("headRef") else None,
         requested=requested, reviews=reviews, review=review_state(pr["reviewDecision"], reviews, requested),
         checks=checks and checks["state"],
         conflict={"MERGEABLE": False, "CONFLICTING": True}.get(pr["mergeable"]),
@@ -178,14 +185,22 @@ def _graphql_pull(pr, slug):
 
 def _rest_pull(item, slug, token):
     head = item["head"]
-    origin = (head.get("repo") or {}).get("full_name", "").casefold() == slug.casefold()
-    requested = ([user["login"] for user in item.get("requested_reviewers", [])]
-                 + [team["slug"] for team in item.get("requested_teams", [])])
+    source_repo = (head.get("repo") or {}).get("full_name")
+    origin = source_repo and source_repo.casefold() == slug.casefold()
+    # REST retains deleted branch names. Only origin's refs are available locally.
+    if source_repo and not origin:
+        try:
+            _request(f"https://api.github.com/repos/{source_repo}/git/ref/heads/{quote(head['ref'])}",
+                     token, "fork branch")
+        except ReadError:
+            source_repo = None
+    requested = ([Reviewer(user["login"], False, user.get("html_url")) for user in item.get("requested_reviewers", [])]
+                 + [Reviewer(team["slug"], True, team.get("html_url")) for team in item.get("requested_teams", [])])
     reviews = _rest_reviews(slug, token, item["number"])
     return Pull(
         item["number"], item["title"], _excerpt(item.get("body")), _login(item["user"]), item["updated_at"],
         draft=item["draft"], source=head["ref"] if origin else head["label"], head_sha=head["sha"],
-        target=item["base"]["ref"], origin_branch=head["ref"] if origin else None,
+        target=item["base"]["ref"], source_repo=source_repo, source_branch=head["ref"],
         requested=requested, reviews=reviews, review=review_state(None, reviews, requested),
         checks="UNKNOWN", conflict=None, closes=[],
     )
@@ -200,7 +215,7 @@ def _rest_reviews(slug, token, number):
             if state == "DISMISSED":
                 reviews.pop(login, None)
             elif state in ("APPROVED", "CHANGES_REQUESTED") or (state == "COMMENTED" and login not in reviews):
-                reviews[login] = state
+                reviews[login] = Review(login, state, review.get("html_url"))
     except ReadError:
         return None
-    return [Review(login, state) for login, state in reviews.items()]
+    return list(reviews.values())

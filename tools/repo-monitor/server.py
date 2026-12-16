@@ -85,7 +85,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             name, range_id = query["repo"][0], query["range"][0]
             version, number = int(query["version"][0]), int(query.get("page", ["0"])[0])
-            if not 0 <= number <= 10_000_000:
+            offsets = {key: int(query[key][0]) for key in ("changes_from", "merge_at") if key in query}
+            if len(offsets) > 1 or not all(0 <= n <= 10_000_000 for n in (number, *offsets.values())):
+                raise ValueError
+            if offsets and range_id not in ("unpinned", "pin-only", "since-manifest"):
                 raise ValueError
         except (KeyError, ValueError):
             self.data(400, {"error": "Invalid history request."})
@@ -100,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             self.data(400, {"error": "Unknown repository or history range."})
             return
         try:
-            self.data(200, page(Mirror(monitor.cache, repo.project), selected, number, repo.head))
+            self.data(200, page(Mirror(monitor.cache, repo.project), selected, number, repo.head, **offsets))
         except ReadError as exc:
             self.data(422, {"error": str(exc)})
 

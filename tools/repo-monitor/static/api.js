@@ -14,7 +14,7 @@ export async function readState(previous, refresh = false) {
 }
 
 // History pages belong to one snapshot. A newer snapshot answers with status 409.
-export function readHistory(repo, range, version, page, signal) {
-  const query = new URLSearchParams({repo: repo.name, range, version, page});
+export function readHistory(repo, range, version, {signal, ...options} = {}) {
+  const query = new URLSearchParams({repo: repo.name, range, version, ...options});
   return read("api/history?" + query, {signal});
 }

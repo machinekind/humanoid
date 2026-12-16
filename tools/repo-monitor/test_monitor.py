@@ -23,7 +23,7 @@ import manifest
 import mirror
 import monitor
 import server
-from model import Issue, Link, Project, Pull, ReadError, Repository, Review
+from model import Issue, Link, Project, Pull, ReadError, Repository, Review, Reviewer
 
 
 def git(path, *args):
@@ -151,10 +151,40 @@ class OriginHistory(unittest.TestCase):
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
         path = "/api/history?repo=dep&range=unpinned&version=" + str(state["version"])
         self.assertEqual([entry["sha"] for entry in json.loads(get(path))["commits"]], [self.head])
+        self.assertEqual(json.loads(get(path + "&changes_from=1")), {"commits": [], "more": False})
+        with redirect_stderr(io.StringIO()):
+            get(path + "&changes_from=-1", 400)
+            get(path + "&merge_at=HEAD", 400)
+            get(path + "&merge_at=0&changes_from=0", 400)
+            get(path + "&merge_at=0", 422)
         service.refresh()
         with redirect_stderr(io.StringIO()):
             get("/api/history?repo=dep&range=HEAD~1&version=" + str(service.version), 400)
             self.assertIn("error", json.loads(get(path, 409)))
+            get(path + "&changes_from=1", 409)
+
+    def test_expanding_changes_keeps_merges_and_their_children_separate(self):
+        git(self.remote, "switch", "-c", "topic")
+        child = commit(self.remote, "Implement feature")
+        git(self.remote, "switch", "release")
+        git(self.remote, "merge", "--no-ff", "-m", "Merge feature", "topic")
+        merge = git(self.remote, "rev-parse", "HEAD")
+        head = commit(self.remote, "Latest change")
+        with patch.object(history, "PREVIEW_SIZE", 1):
+            root, _ = self.collect()
+        self.assertEqual(shas(root.recent), [head])
+        self.assertEqual(root.since_manifest, 2)
+        selected = next(item for item in root.ranges if item.id == "since-manifest")
+        cache = mirror.Mirror(self.cache, root.project)
+        with patch.object(history, "PAGE_SIZE", 1):
+            first = history.page(cache, selected, 0, head, changes_from=0)
+            self.assertEqual((shas(first["commits"]), first["more"]), ([head], True))
+            second = history.page(cache, selected, 0, head, changes_from=1)
+            self.assertEqual((shas(second["commits"]), second["more"]), ([merge], False))
+            details = history.page(cache, selected, 0, head, merge_at=1)
+            self.assertEqual(shas(details["commits"]), [child])
+        with self.assertRaises(ReadError):
+            history.page(cache, selected, 0, head, merge_at=2)
 
     def test_first_parent_preview_groups_a_merge_without_hiding_graph_commits(self):
         git(self.dep, "switch", "-c", "topic")
@@ -371,7 +401,7 @@ class GitHubToken(unittest.TestCase):
 
 def _pull():
     return Pull(7, "Feature", "", None, "2026-01-01", draft=False, source="feature", head_sha="abc",
-                       target="main", origin_branch="feature", requested=[], reviews=[], review="NONE",
+                       target="main", source_repo="fixture/root", source_branch="feature", requested=[], reviews=[], review="NONE",
                        checks=None, conflict=None, closes=[])
 
 
@@ -384,13 +414,15 @@ class GitHubReads(unittest.TestCase):
         self.assertEqual((entry.number, entry.assignees, entry.labels), (7, ["dev"], ["bug"]))
 
     def test_review_and_checks_are_independent_of_draft_state(self):
+        team_url = "https://github.com/orgs/fixture/teams/team"
+        review_url = "https://github.com/fixture/root/pull/7#pullrequestreview-1"
         pr = {"number": 7, "title": "Feature", "bodyText": "Details", "updatedAt": "2026-01-01",
               "author": None, "headRefName": "feature", "headRefOid": "abc", "headRepositoryOwner": None,
-              "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main",
+              "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main", "headRef": {"name": "feature"},
               "isDraft": True, "mergeable": "CONFLICTING", "reviewDecision": "APPROVED",
               "closingIssuesReferences": {"nodes": [{"number": 2, "repository": {"nameWithOwner": "fixture/dep"}}]},
-              "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team"}}]},
-              "latestReviews": {"nodes": [{"author": {"login": "dev"}, "state": "APPROVED"}]},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team", "url": team_url}}]},
+              "latestReviews": {"nodes": [{"author": {"login": "dev"}, "state": "APPROVED", "url": review_url}]},
               "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "FAILURE"}}}]}}
 
         def result(nodes, more):
@@ -401,9 +433,47 @@ class GitHubReads(unittest.TestCase):
             row, = github.open_pulls("fixture/root", "test-token")
         self.assertEqual(fetch.call_args.args[3]["variables"]["after"], "cursor")
         self.assertEqual((row.draft, row.conflict, row.review), (True, True, "APPROVED"))
-        self.assertEqual((row.origin_branch, row.requested, row.checks), ("feature", ["team"], "FAILURE"))
-        self.assertEqual(row.reviews, [Review("dev", "APPROVED")])
+        self.assertEqual((row.source_branch, row.requested, row.checks),
+                         ("feature", [Reviewer("team", True, team_url)], "FAILURE"))
+        self.assertEqual(row.reviews, [Review("dev", "APPROVED", review_url)])
         self.assertEqual(row.closes, [Link("fixture/dep", 2)])
+        self.assertEqual(row.source_repo, "fixture/ROOT")
+        fork = dict(pr, headRepository={"nameWithOwner": "contributor/renamed"},
+                    headRepositoryOwner={"login": "contributor"})
+        row = github._graphql_pull(fork, "fixture/root")
+        self.assertEqual((row.source, row.source_repo, row.source_branch),
+                         ("contributor:feature", "contributor/renamed", "feature"))
+        self.assertIsNone(github._graphql_pull(dict(fork, headRef=None), "fixture/root").source_repo)
+
+    def test_rest_fork_links_require_an_existing_branch(self):
+        item = {"number": 7, "title": "Feature", "draft": False, "updated_at": "2026-01-01",
+                "user": None, "head": {"label": "dev:fix/issue#7", "sha": "abc", "ref": "fix/issue#7",
+                                        "repo": {"full_name": "dev/fork"}}, "base": {"ref": "main"}}
+        with (patch.object(github, "_rest_reviews", return_value=[]),
+              patch.object(github, "_request", side_effect=[({}, False), ReadError("Not found")]) as fetch):
+            row = github._rest_pull(item, "fixture/root", None)
+            self.assertEqual(fetch.call_args.args[0], "https://api.github.com/repos/dev/fork/git/ref/heads/fix/issue%237")
+            self.assertEqual((row.source_repo, row.source_branch), ("dev/fork", "fix/issue#7"))
+            self.assertIsNone(github._rest_pull(item, "fixture/root", None).source_repo)
+            item["head"]["repo"] = None
+            self.assertIsNone(github._rest_pull(item, "fixture/root", None).source_repo)
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_rest_distinguishes_reviewers_and_preserves_the_decisive_review(self):
+        team = "https://github.com/orgs/fixture/teams/dev"
+        user = "https://github.com/dev"
+        url = "https://github.com/fixture/root/pull/7#pullrequestreview-1"
+        item = {"number": 7, "title": "Feature", "draft": False, "updated_at": "2026-01-01",
+                "user": None, "head": {"label": "fixture:topic", "sha": "abc", "ref": "topic",
+                                        "repo": {"full_name": "fixture/root"}}, "base": {"ref": "main"},
+                "requested_reviewers": [{"login": "dev", "html_url": user}],
+                "requested_teams": [{"slug": "dev", "html_url": team}]}
+        reviews = [{"state": "APPROVED", "user": {"login": "other"}, "html_url": url},
+                   {"state": "COMMENTED", "user": {"login": "other"}}]
+        with patch.object(github, "_items", return_value=reviews):
+            pr = github._rest_pull(item, "fixture/root", None)
+        self.assertEqual(pr.requested, [Reviewer("dev", False, user), Reviewer("dev", True, team)])
+        self.assertEqual(pr.reviews, [Review("other", "APPROVED", url)])
 
     def test_failed_review_read_is_distinct_from_no_reviews(self):
         with patch.object(github, "_items", side_effect=ReadError("Reviews unavailable.")):
@@ -426,7 +496,7 @@ class GitHubReads(unittest.TestCase):
         with (patch.object(github, "urlopen", side_effect=[response(2, True), response(1, False)]) as fetch,
               patch.object(github, "_rest_reviews", return_value=[])):
             pulls = github.open_pulls("fixture/root", None)
-        self.assertEqual([(pr.number, pr.head_sha, pr.origin_branch) for pr in pulls], [(2, "abc", "topic"), (1, "abc", "topic")])
+        self.assertEqual([(pr.number, pr.head_sha, pr.source_branch) for pr in pulls], [(2, "abc", "topic"), (1, "abc", "topic")])
         self.assertIn("page=2", fetch.call_args.args[0].full_url)
 
         denied = HTTPError("", 403, "", {"X-RateLimit-Remaining": "0"}, None)

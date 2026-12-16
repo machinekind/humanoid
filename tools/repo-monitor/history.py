@@ -1,6 +1,6 @@
 """Summarise the history of a repository and name the ranges the browser can open."""
 
-from model import Changes, Range
+from model import Changes, Range, ReadError
 
 
 PAGE_SIZE = 40
@@ -50,15 +50,20 @@ def ranges(repo):
     # A merge shown in this snapshot opens the commits it brought in. The
     # browser only sends a range id, so no revision it supplies reaches Git.
     merges = {commit.sha: commit for commit in _shown(repo) if len(commit.parents) > 1}
-    for sha, merge in merges.items():
-        first, *merged = merge.parents
-        label = (f"PR #{merge.pr} · " if merge.pr else "") + merge.subject
-        found.append(Range("merge:" + sha, label, [*merged, "^" + first], (first, sha), listed=False))
+    found.extend(merge_range(merge) for merge in merges.values())
     return found
+
+
+def merge_range(merge):
+    first, *merged = merge.parents
+    label = (f"PR #{merge.pr} · " if merge.pr else "") + merge.subject
+    return Range("merge:" + merge.sha, label, [*merged, "^" + first], (first, merge.sha), listed=False)
 
 
 def _shown(repo):
     yield from repo.recent
+    if repo.manifest_change:
+        yield repo.manifest_change
     if repo.pinned:
         yield repo.pinned
     for changes in (repo.unpinned, repo.pin_only):
@@ -66,8 +71,18 @@ def _shown(repo):
             yield from changes.commits
 
 
-def page(mirror, selected, number, head):
+def page(mirror, selected, number, head, *, changes_from=None, merge_at=None):
     """Read one page of a range and the commits on it that head does not contain."""
+    if changes_from is not None:
+        changes = mirror.log(selected.tips, PAGE_SIZE + 1, skip=changes_from, first_parent=True)
+        return {"commits": changes[:PAGE_SIZE], "more": len(changes) > PAGE_SIZE}
+    if merge_at is not None:
+        # Older changes are outside the snapshot preview. Resolve their position
+        # in the same range without accepting revision names from the browser.
+        changes = mirror.log(selected.tips, 1, skip=merge_at, first_parent=True)
+        if not changes or len(changes[0].parents) < 2:
+            raise ReadError("This change is not a merge.")
+        selected = merge_range(changes[0])
     commits = mirror.log(selected.tips, PAGE_SIZE + 1, skip=number * PAGE_SIZE)
     shown = commits[:PAGE_SIZE]
     outside = mirror.unmerged([tip for tip in selected.tips if not tip.startswith("^")], head)
