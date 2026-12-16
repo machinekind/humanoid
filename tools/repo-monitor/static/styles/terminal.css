@@ -96,9 +96,9 @@ header { position: sticky; top: 0; z-index: 3; background: var(--background1); }
 }
 .mast { gap: 2ch; }
 .brand { min-width: 0; gap: 0; font-weight: 500; }
-.brand span, nav a, #refresh, .close, .total { padding-inline: 1ch; white-space: nowrap; }
+.brand a, nav a, #refresh, .close, .total { padding-inline: 1ch; white-space: nowrap; }
+.brand a:focus-visible { outline-color: var(--paper); outline-offset: -1px; }
 #owner { background: var(--red); color: var(--paper); }
-#owner:empty { display: none; }
 #project { background: var(--hover); text-overflow: ellipsis; overflow: hidden; }
 nav a {
   --button-primary: transparent; --button-secondary: var(--foreground1);

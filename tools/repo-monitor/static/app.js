@@ -1,6 +1,6 @@
 import {readState} from "./api.js";
 import {closeDetails} from "./details.js";
-import {el, link, timeElement} from "./dom.js";
+import {el, githubUrl, link, timeElement} from "./dom.js";
 import {showHistory} from "./history.js";
 import {showManifest} from "./manifest.js";
 import {showQueue} from "./queue.js";
@@ -82,8 +82,10 @@ function showHeader(offline) {
   const snapshot = state?.snapshot;
   if (snapshot) {
     const [root] = snapshot.repos;
-    document.getElementById("owner").textContent = root.slug?.split("/")[0] || "";
-    document.getElementById("project").textContent = root.name;
+    const project = document.getElementById("project");
+    project.textContent = root.name;
+    project.href = githubUrl(root);
+    project.title = "Open " + root.name + " on GitHub";
     for (const key of ["pulls", "issues"]) {
       const count = document.getElementById(key);
       const partial = snapshot.repos.some((repo) => repo[key] === null);

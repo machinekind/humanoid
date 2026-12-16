@@ -20,6 +20,8 @@ button:disabled { text-decoration: none; }
 .repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end {
   display: flex;
 }
+#owner:hover { background-color: var(--red-deep); }
+#project:hover { text-decoration: underline; }
 nav .short, .field-label { display: none; }
 .item-title {
   display: block; min-width: 0; max-width: 100%;

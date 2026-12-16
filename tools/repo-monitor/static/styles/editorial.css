@@ -359,7 +359,7 @@ td.by-cell { color: var(--foreground1); font-size: .8125rem; }
   .filters { gap: 1ch; }
 }
 @media (max-width: 1060px) {
-  nav a { padding-inline: 1ch; font-size: .8125rem; }
+  nav a { padding-inline: .75ch; font-size: .8125rem; }
   .brand, .mast { gap: 1ch; }
 }
 @media (max-width: 1000px) {
