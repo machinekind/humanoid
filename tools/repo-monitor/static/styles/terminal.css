@@ -171,7 +171,7 @@ article > .text-link { display: inline-block; margin-top: 1lh; }
 .repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end { align-items: start; gap: 1ch; }
 .manifest-head { justify-content: start; padding-inline: 1ch; }
 .since { overflow-wrap: anywhere; }
-.overview { display: grid; grid-template-columns: 46ch minmax(0, 1fr); }
+.overview { grid-template-columns: round(down, 50%, 1ch) minmax(0, 1fr); }
 section[box-], .filter-panel { padding: 0 1ch 1lh; min-width: 0; }
 .panel-head { gap: 0; flex-wrap: wrap; }
 .panel-head > * { background: var(--ink); padding-inline: 1ch; }
@@ -200,7 +200,14 @@ tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
 .change time { text-align: right; min-width: 7ch; }
 .timeline .more { padding-left: 7ch; }
 .divergence { padding-inline: 1ch; background: var(--hover); }
-.activity .author { width: 20ch; color: var(--foreground1); margin-left: 1ch; }
+.activity .author { color: var(--foreground2); }
+@media (width > 60rem) {
+  .activity .change { display: grid; grid-template-columns: 5ch minmax(0, 1fr) auto auto; row-gap: 0; }
+  .activity .change .item-title { grid-area: 1 / 2 / auto / -1; margin: 0; }
+  .activity .author { grid-area: 2 / 2; }
+  .activity .marker { grid-area: 2 / 3; }
+  .activity time { grid-area: 2 / 4; }
+}
 .assigned-cell, .project-cell, .by-cell, .author-cell, .author, .repo-label strong, .repo-label .branch {
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
@@ -317,6 +324,7 @@ td:not(:last-child) { padding-right: 2ch; }
 }
 @media (max-width: 60rem) {
   .overview { grid-template-columns: minmax(0, 1fr); }
+  .overview .activity { grid-row: 1; }
   .activity .author { display: none; }
   .history-head label > :first-child { display: none; }
 }

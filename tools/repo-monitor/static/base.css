@@ -27,6 +27,9 @@ nav .short, .field-label { display: none; }
 }
 .text-link, .switch, .related-pr, .source { display: inline; }
 .number, time { white-space: nowrap; }
+/* Switching dependencies can bring the page scrollbar in and out of view. */
+html:has(.overview) { scrollbar-gutter: stable; }
+.overview { display: grid; align-items: start; reading-flow: grid-rows; }
 .change, tbody td { cursor: pointer; }
 .group { cursor: pointer; white-space: nowrap; }
 .group:has(:disabled) { display: none; }

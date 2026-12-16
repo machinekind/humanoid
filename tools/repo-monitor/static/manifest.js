@@ -149,14 +149,15 @@ export function showManifest(view, {repos, selected, version}) {
   deps.sort((a, b) => status(a)[2] - status(b)[2]);
   const repo = selected && selected !== root ? selected : deps[0];
   view.replaceChildren(manifestHeading(root));
+  const activity = projectActivity(root, version);
   if (repo) {
     const current = deps.filter((item) => item.status === "current").length;
     const choices = panel("dependencies", "Dependencies", el("span", "progress", current + "/" + deps.length + " current"));
     choices.append(...deps.map((item) => dependency(item, item === repo)));
     const side = repo.ahead ? "unpinned" : repo.behind ? "pin-only" : "branch";
-    view.append(el("div", "overview", choices, changeList(repo, side, version)));
+    const components = el("div", "components", choices, changeList(repo, side, version));
+    view.append(el("div", "overview", components, activity));
   } else {
-    view.append(el("p", "empty", "The manifest lists no dependencies."));
+    view.append(el("p", "empty", "The manifest lists no dependencies."), activity);
   }
-  view.append(projectActivity(root, version));
 }
