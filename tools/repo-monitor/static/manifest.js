@@ -155,6 +155,7 @@ export function showManifest(view, {repos, selected, version}) {
   const [root, ...deps] = repos;
   deps.sort((a, b) => status(a)[2] - status(b)[2]);
   const repo = selected && selected !== root ? selected : deps[0];
+  const refocus = view.querySelector(".dependency:focus")?.hash === location.hash;
   view.replaceChildren(manifestHeading(root));
   const activity = projectActivity(root, version);
   if (repo) {
@@ -164,6 +165,7 @@ export function showManifest(view, {repos, selected, version}) {
     const side = repo.ahead ? "unpinned" : repo.behind ? "pin-only" : "branch";
     const components = el("div", "components", choices, changeList(repo, side, version));
     view.append(el("div", "overview", components, activity));
+    if (refocus) choices.querySelector("[aria-current]").focus({preventScroll: true});
   } else {
     view.append(el("p", "empty", "The manifest lists no dependencies."), activity);
   }
