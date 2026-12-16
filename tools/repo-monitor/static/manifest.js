@@ -27,6 +27,13 @@ function graphLink(repo, range, label = "Commit graph") {
   return link(label, historyRoute(repo, range), "text-link");
 }
 
+function repositoryLink(repo) {
+  const node = link("↗", githubUrl(repo), "repo-link");
+  node.title = "Open " + repo.slug + " on GitHub";
+  node.setAttribute("aria-label", node.title);
+  return node;
+}
+
 function dependency(repo, selected) {
   const [label, tone] = status(repo);
   const name = el("span", "repo-label", el("strong", "", repo.name), repo.branch && el("span", "branch", repo.branch));
@@ -34,7 +41,7 @@ function dependency(repo, selected) {
   node.title = [repo.name, repo.branch].filter(Boolean).join(" / ");
   node.append(el("span", "status " + tone, label));
   if (selected) node.setAttribute("aria-current", "true");
-  return node;
+  return el("div", "dependency-row", repo.slug && repositoryLink(repo), node);
 }
 
 // A merge lists the commits it brought in. Each one opens with a way back.

@@ -214,16 +214,13 @@ article > .text-link { display: inline-block; margin-top: 1.25rem; }
 .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5lh 4ch; }
 .changes { margin-top: 1.5lh; }
 .dependency { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 2.5lh; gap: 1.25ch; padding: .2lh 1.5ch; }
-.dependency + .dependency, .change + .change, .timeline .more { border-top: 1px solid var(--line); }
+.dependency-row + .dependency-row, .change + .change, .timeline .more { border-top: 1px solid var(--line); }
 .dependency:hover, .change:hover, tbody tr:has(td):hover { background-color: var(--hover); }
-.dependency[aria-current] { background: var(--red); color: var(--paper); outline-color: var(--paper); }
-.dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
 .repo-label { display: block; min-width: 0; overflow-wrap: anywhere; }
 .repo-label strong { display: block; }
 .repo-label .branch { display: block; color: var(--foreground2); font-size: var(--micro); line-height: 1rem; }
 .status { color: var(--foreground1); white-space: nowrap; font-size: .8125rem; }
 .status.new, .status.warning { color: var(--red-soft); font-weight: 500; }
-.status::after { content: "  ›"; white-space: pre; color: var(--foreground2); }
 .context .branch { color: var(--foreground2); }
 .change { position: relative; min-height: 2.5lh; gap: 1.5ch; padding: .25lh 1ch; }
 .change .item-title { flex: 1; }

@@ -27,6 +27,20 @@ nav .short, .field-label { display: none; }
 }
 .text-link, .switch, .related-pr, .source { display: inline; }
 .number, time { white-space: nowrap; }
+.dependency-row { display: grid; grid-template-columns: 3ch minmax(0, 1fr); }
+.dependency-row .dependency { grid-column: 2; padding-inline-start: 0; }
+.dependency-row:has([aria-current]) { background: var(--red); }
+.dependency-row:has([aria-current]) > a { color: var(--paper); outline-color: var(--paper); }
+.dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
+.repo-link { color: var(--red-soft); }
+.repo-link:hover { text-decoration: underline; }
+.dependency-row .repo-link { display: grid; place-items: center; }
+.dependency-row .repo-link:hover { background: var(--hover); color: var(--paper); }
+.dependency-row:has([aria-current]) > a:hover { background: var(--red-deep); }
+.dependency-row .repo-link:focus-visible { outline-offset: -1px; }
+@media (pointer: coarse) {
+  .dependency-row { grid-template-columns: 4ch minmax(0, 1fr); }
+}
 /* Switching dependencies can bring the page scrollbar in and out of view. */
 html:has(.overview) { scrollbar-gutter: stable; }
 .overview { display: grid; align-items: start; reading-flow: grid-rows; }

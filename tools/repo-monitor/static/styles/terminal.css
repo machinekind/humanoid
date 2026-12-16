@@ -188,8 +188,6 @@ tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
 .dependency:hover, .change:is(:hover, :focus-within), tbody tr:has(td):is(:hover, :focus-within) {
   background-color: var(--hover); color: var(--paper);
 }
-.dependency[aria-current] { background: var(--red); color: var(--paper); outline-color: var(--paper); }
-.dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
 .repo-label { min-width: 0; flex: 1; }
 .repo-label strong { width: 22ch; flex: none; }
 .repo-label .branch { color: var(--foreground2); }
