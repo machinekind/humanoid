@@ -1,5 +1,5 @@
 import {showDetails} from "./details.js";
-import {badge, button, clickableRow, el, githubUrl, historyRoute, link, plural, repositoryOptions, route,
+import {badge, button, clickableRow, el, githubUrl, link, plural, repositoryOptions, route,
   select, table, timeElement} from "./dom.js";
 
 const reviews = {
@@ -44,14 +44,23 @@ function reviewer(r) {
   return r.url ? githubLink(r.name, r.url) : profile(r.name);
 }
 
-// A pull request's source branch links to its graph while origin still has that commit.
 function branches(repo, pr) {
-  let source = pr.source;
-  if (pr.origin_branch && repo.branches[pr.origin_branch] === pr.head_sha) {
-    const range = pr.origin_branch === repo.branch ? "branch" : "branch:" + pr.origin_branch;
-    source = link(source, historyRoute(repo, range), "text-link");
+  function branch(slug, name, label) {
+    if (!slug || !name) return label;
+    if (slug.toLowerCase() === repo.slug.toLowerCase() && !Object.hasOwn(repo.branches, name)) return label;
+    const path = name.split("/").map(encodeURIComponent).join("/");
+    return link(label, githubUrl({slug}, "/tree/" + path));
   }
-  return el("code", "", source, " into ", pr.target);
+  return el("code", "", branch(pr.source_repo, pr.source_branch, pr.source), " into ",
+    branch(repo.slug, pr.target, pr.target));
+}
+
+function reviewFields(pr) {
+  const requested = commaList(pr.requested, reviewer);
+  if (requested && pr.reviews?.length === 0) return [["Review requested", requested]];
+  const submitted = commaList(pr.reviews || [], (r) =>
+    el("span", "", profile(r.login), " · ", githubLink(reviews[r.state][0], r.url)));
+  return [["Reviews", submitted || reviews[pr.review][0]], ["Requested", requested]];
 }
 
 function matchesReview(pr, choice) {
@@ -71,10 +80,8 @@ const pulls = {
   links: (pr) => pr.closes,
   fields: (repo, pr) => [
     ["Branches", branches(repo, pr)],
-    ["Reviews", commaList(pr.reviews || [], (r) => el("span", "", profile(r.login), " · ", reviews[r.state][0]))
-      || reviews[pr.review][0]],
-    ["Requested", commaList(pr.requested, reviewer)],
-    ["Checks", checks[pr.checks]?.[0] || "No checks"],
+    ...reviewFields(pr),
+    [link("Checks", githubUrl(repo, "/pull/" + pr.number + "/checks")), checks[pr.checks]?.[0] || "No checks"],
     ["Merge", pr.conflict && "Conflicts with the base branch"],
   ],
   meta: (pr) => [pr.draft && badge("Draft"), pr.conflict && badge("Conflict", "tag bad")],
@@ -101,7 +108,8 @@ const issues = {
   links: (issue) => issue.pulls,
   fields: (repo, issue) => [
     ["Assigned to", commaList(issue.assignees, profile) || "Unassigned"],
-    ["Labels", issue.labels.join(", ")], ["Comments", issue.comments],
+    ["Labels", issue.labels.join(", ")],
+    [link("Comments", githubUrl(repo, "/issues/" + issue.number)), issue.comments],
   ],
   meta(issue, repo, repos) {
     const labels = el("span", "labels", ...issue.labels.map((name) => badge(name)));

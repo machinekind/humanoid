@@ -99,7 +99,8 @@ class Pull:
     source: str
     head_sha: str
     target: str
-    origin_branch: str | None
+    source_repo: str | None
+    source_branch: str
     requested: list[Reviewer]
     reviews: list[Review] | None
     review: str

@@ -371,7 +371,7 @@ class GitHubToken(unittest.TestCase):
 
 def _pull():
     return Pull(7, "Feature", "", None, "2026-01-01", draft=False, source="feature", head_sha="abc",
-                       target="main", origin_branch="feature", requested=[], reviews=[], review="NONE",
+                       target="main", source_repo="fixture/root", source_branch="feature", requested=[], reviews=[], review="NONE",
                        checks=None, conflict=None, closes=[])
 
 
@@ -388,7 +388,7 @@ class GitHubReads(unittest.TestCase):
         review_url = "https://github.com/fixture/root/pull/7#pullrequestreview-1"
         pr = {"number": 7, "title": "Feature", "bodyText": "Details", "updatedAt": "2026-01-01",
               "author": None, "headRefName": "feature", "headRefOid": "abc", "headRepositoryOwner": None,
-              "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main",
+              "headRepository": {"nameWithOwner": "fixture/ROOT"}, "baseRefName": "main", "headRef": {"name": "feature"},
               "isDraft": True, "mergeable": "CONFLICTING", "reviewDecision": "APPROVED",
               "closingIssuesReferences": {"nodes": [{"number": 2, "repository": {"nameWithOwner": "fixture/dep"}}]},
               "reviewRequests": {"nodes": [{"requestedReviewer": {"slug": "team", "url": team_url}}]},
@@ -403,10 +403,31 @@ class GitHubReads(unittest.TestCase):
             row, = github.open_pulls("fixture/root", "test-token")
         self.assertEqual(fetch.call_args.args[3]["variables"]["after"], "cursor")
         self.assertEqual((row.draft, row.conflict, row.review), (True, True, "APPROVED"))
-        self.assertEqual((row.origin_branch, row.requested, row.checks),
+        self.assertEqual((row.source_branch, row.requested, row.checks),
                          ("feature", [Reviewer("team", True, team_url)], "FAILURE"))
         self.assertEqual(row.reviews, [Review("dev", "APPROVED", review_url)])
         self.assertEqual(row.closes, [Link("fixture/dep", 2)])
+        self.assertEqual(row.source_repo, "fixture/ROOT")
+        fork = dict(pr, headRepository={"nameWithOwner": "contributor/renamed"},
+                    headRepositoryOwner={"login": "contributor"})
+        row = github._graphql_pull(fork, "fixture/root")
+        self.assertEqual((row.source, row.source_repo, row.source_branch),
+                         ("contributor:feature", "contributor/renamed", "feature"))
+        self.assertIsNone(github._graphql_pull(dict(fork, headRef=None), "fixture/root").source_repo)
+
+    def test_rest_fork_links_require_an_existing_branch(self):
+        item = {"number": 7, "title": "Feature", "draft": False, "updated_at": "2026-01-01",
+                "user": None, "head": {"label": "dev:fix/issue#7", "sha": "abc", "ref": "fix/issue#7",
+                                        "repo": {"full_name": "dev/fork"}}, "base": {"ref": "main"}}
+        with (patch.object(github, "_rest_reviews", return_value=[]),
+              patch.object(github, "_request", side_effect=[({}, False), ReadError("Not found")]) as fetch):
+            row = github._rest_pull(item, "fixture/root", None)
+            self.assertEqual(fetch.call_args.args[0], "https://api.github.com/repos/dev/fork/git/ref/heads/fix/issue%237")
+            self.assertEqual((row.source_repo, row.source_branch), ("dev/fork", "fix/issue#7"))
+            self.assertIsNone(github._rest_pull(item, "fixture/root", None).source_repo)
+            item["head"]["repo"] = None
+            self.assertIsNone(github._rest_pull(item, "fixture/root", None).source_repo)
+            self.assertEqual(fetch.call_count, 2)
 
     def test_rest_distinguishes_reviewers_and_preserves_the_decisive_review(self):
         team = "https://github.com/orgs/fixture/teams/dev"
@@ -445,7 +466,7 @@ class GitHubReads(unittest.TestCase):
         with (patch.object(github, "urlopen", side_effect=[response(2, True), response(1, False)]) as fetch,
               patch.object(github, "_rest_reviews", return_value=[])):
             pulls = github.open_pulls("fixture/root", None)
-        self.assertEqual([(pr.number, pr.head_sha, pr.origin_branch) for pr in pulls], [(2, "abc", "topic"), (1, "abc", "topic")])
+        self.assertEqual([(pr.number, pr.head_sha, pr.source_branch) for pr in pulls], [(2, "abc", "topic"), (1, "abc", "topic")])
         self.assertIn("page=2", fetch.call_args.args[0].full_url)
 
         denied = HTTPError("", 403, "", {"X-RateLimit-Remaining": "0"}, None)
