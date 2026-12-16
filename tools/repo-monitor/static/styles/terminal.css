@@ -193,7 +193,7 @@ tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
   .activity .marker { grid-area: 2 / 3; }
   .activity time { grid-area: 2 / 4; }
 }
-.assigned-cell, .project-cell, .author-cell, .author, .repo-label strong, .repo-label .branch {
+.project-cell, .author-cell, .author, .repo-label strong, .repo-label .branch {
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
 

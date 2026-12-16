@@ -232,7 +232,7 @@ dt { color: var(--foreground2); font-family: var(--body); }
 .activity .marker { order: 2; }
 .activity .author { color: var(--foreground2); font-size: .8125rem; }
 .activity time { order: 4; }
-.assigned-cell, .project-cell, .author-cell, .author {
+.project-cell, .author-cell, .author {
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
 

@@ -20,6 +20,30 @@ function signal([text, tone]) {
   return el("span", "signal " + tone, text);
 }
 
+function githubLink(label, url) {
+  return url?.startsWith("https://github.com/") ? link(label, url) : label;
+}
+
+function profile(login) {
+  if (!login) return "Deleted user";
+  return /^[\w-]+$/.test(login) ? link(login, "https://github.com/" + login) : login;
+}
+
+function commaList(values, render) {
+  if (!values.length) return null;
+  const list = el("span");
+  for (const value of values) {
+    if (list.hasChildNodes()) list.append(", ");
+    list.append(render(value));
+  }
+  return list;
+}
+
+function reviewer(r) {
+  if (r.team) return githubLink("Team " + r.name, r.url);
+  return r.url ? githubLink(r.name, r.url) : profile(r.name);
+}
+
 // A pull request's source branch links to its graph while origin still has that commit.
 function branches(repo, pr) {
   let source = pr.source;
@@ -47,9 +71,9 @@ const pulls = {
   links: (pr) => pr.closes,
   fields: (repo, pr) => [
     ["Branches", branches(repo, pr)],
-    ["Reviews", pr.reviews?.map((r) => (r.login || "Deleted user") + " · " + reviews[r.state][0]).join(", ")
+    ["Reviews", commaList(pr.reviews || [], (r) => el("span", "", profile(r.login), " · ", reviews[r.state][0]))
       || reviews[pr.review][0]],
-    ["Requested", pr.requested.map((r) => r.name).join(", ")],
+    ["Requested", commaList(pr.requested, reviewer)],
     ["Checks", checks[pr.checks]?.[0] || "No checks"],
     ["Merge", pr.conflict && "Conflicts with the base branch"],
   ],
@@ -76,7 +100,7 @@ const issues = {
   columns: [["assigned-cell", "Assignees"]],
   links: (issue) => issue.pulls,
   fields: (repo, issue) => [
-    ["Assigned to", issue.assignees.join(", ") || "Unassigned"],
+    ["Assigned to", commaList(issue.assignees, profile) || "Unassigned"],
     ["Labels", issue.labels.join(", ")], ["Comments", issue.comments],
   ],
   meta(issue, repo, repos) {
@@ -89,7 +113,8 @@ const issues = {
   },
   cells(issue) {
     const names = issue.assignees.join(", ");
-    const cell = names ? el("td", "assigned-cell", el("span", "field-label", "Assigned to "), names)
+    const cell = names ? el("td", "assigned-cell", el("span", "field-label", "Assigned to "),
+      commaList(issue.assignees, profile))
       : el("td", "assigned-cell muted unassigned", "—");
     cell.title = names || "Unassigned";
     return [cell];
@@ -126,7 +151,7 @@ function itemNumber(repo, kind, number, source) {
 }
 
 function preview(repos, kind, repo, item) {
-  const fields = [["Opened by", item.author], ["Last update", timeElement(item.updated, true)],
+  const fields = [["Opened by", profile(item.author)], ["Last update", timeElement(item.updated, true)],
     ...kind.fields(repo, item)];
   const refs = kind.links(item);
   if (refs.length) {
@@ -146,7 +171,7 @@ function preview(repos, kind, repo, item) {
 function queueRow(repos, kind, repo, item, showRepo) {
   const title = button(item.title, "item-title", () => preview(repos, kind, repo, item));
   title.title = item.title;
-  const author = el("div", "byline", item.author || "Deleted user");
+  const author = el("div", "byline", profile(item.author));
   const number = itemNumber(repo, kind, item.number);
   const meta = el("div", "item-meta", ...kind.meta(item, repo, repos));
   const entry = el("div", "entry", number, el("div", "item-summary", title, author), meta);
