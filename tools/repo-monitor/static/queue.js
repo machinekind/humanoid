@@ -15,9 +15,10 @@ const checks = {
   SUCCESS: ["Passed", "good"], FAILURE: ["Failed", "bad"], ERROR: ["Error", "bad"],
   PENDING: ["Running", "waiting"], EXPECTED: ["Waiting", "waiting"], UNKNOWN: ["Unavailable", "muted"],
 };
+const noChecks = ["No checks", "muted"];
 
-function signal([text, tone]) {
-  return el("span", "signal " + tone, text);
+function signal([text, tone], url) {
+  return el("span", "signal " + tone, githubLink(text, url));
 }
 
 function githubLink(label, url) {
@@ -57,10 +58,10 @@ function branches(repo, pr) {
 
 function reviewFields(pr) {
   const requested = commaList(pr.requested, reviewer);
-  if (requested && pr.reviews?.length === 0) return [["Review requested", requested]];
+  if (requested && pr.reviews?.length === 0) return [[el("span", "waiting", "Review requested"), requested]];
   const submitted = commaList(pr.reviews || [], (r) =>
-    el("span", "", profile(r.login), " · ", githubLink(reviews[r.state][0], r.url)));
-  return [["Reviews", submitted || reviews[pr.review][0]], ["Requested", requested]];
+    el("span", "", profile(r.login), " · ", signal(reviews[r.state], r.url)));
+  return [["Reviews", submitted || signal(reviews[pr.review])], ["Requested", requested]];
 }
 
 function matchesReview(pr, choice) {
@@ -81,14 +82,14 @@ const pulls = {
   fields: (repo, pr) => [
     ["Branches", branches(repo, pr)],
     ...reviewFields(pr),
-    [link("Checks", githubUrl(repo, "/pull/" + pr.number + "/checks")), checks[pr.checks]?.[0] || "No checks"],
-    ["Merge", pr.conflict && "Conflicts with the base branch"],
+    [link("Checks", githubUrl(repo, "/pull/" + pr.number + "/checks")), signal(checks[pr.checks] || noChecks)],
+    ["Merge", pr.conflict && signal(["Conflicts with the base branch", "bad"])],
   ],
   meta: (pr) => [pr.draft && badge("Draft"), pr.conflict && badge("Conflict", "tag bad")],
   cells(pr) {
     const review = signal(reviews[pr.review]);
     review.title = pr.requested.length ? "Requested from " + pr.requested.map((r) => r.name).join(", ") : "";
-    return [el("td", "review-cell", review), el("td", "check-cell", signal(checks[pr.checks] || ["No checks", "muted"]))];
+    return [el("td", "review-cell", review), el("td", "check-cell", signal(checks[pr.checks] || noChecks))];
   },
   filters: () => [
     ["state", "Pull request state", [["", "All states"], ["open", "Non-drafts"], ["draft", "Drafts"],

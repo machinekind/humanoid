@@ -1,4 +1,36 @@
-/* Behaviour shared by both styles. Each style sets the look and the layout. */
+/* Shared palette and behaviour. Each style sets its type and layout. */
+:root {
+  color-scheme: dark;
+  --ink: #0d0f10;
+  --ink-1: #2b3234;
+  --ink-2: #4e5558;
+  --ink-3: #6b7376;
+  --paper: #fff;
+  --red: #bd3e3e;
+  --red-deep: #9c2f2f;
+  --red-soft: #d86a6a;
+  --on-red: rgb(255 255 255 / 94%);
+
+  --surface: #1d2224;
+  --group-head: #354044;
+  --hover: #322326;
+  --accent: #f48f8f;
+  --failure: #ff7777;
+  --pending: #e6bc76;
+  --success: #8bc9aa;
+  --branch: #8da7bd;
+
+  --background0: var(--ink);
+  --background1: var(--ink-1);
+  --background2: var(--ink-2);
+  --background3: var(--ink-3);
+  --foreground0: rgb(255 255 255 / 92%);
+  --foreground1: rgb(255 255 255 / 72%);
+  --foreground2: rgb(255 255 255 / 56%);
+}
+::selection { color: var(--paper); background: var(--red); }
+input[type=search]::placeholder { color: var(--foreground1); opacity: 1; }
+
 html, body { word-break: normal; font-synthesis: none; font-variant-ligatures: none; }
 body { min-width: 0; }
 [hidden] { display: none !important; }
@@ -16,31 +48,34 @@ button:disabled { text-decoration: none; }
 .skip { position: fixed; z-index: 4; }
 .skip:not(:focus) { top: -10rem; }
 
-.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head, .filters, .group, .signal,
+.mast, .brand, nav, .sync, .page-head, .panel-head, .detail-head, .filters, .group, .queue .signal,
 .repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end {
   display: flex;
 }
 #owner:hover { background-color: var(--red-deep); }
-a[target="_blank"]:not(.repo-link) { text-decoration: underline; text-underline-offset: .15em; }
-a[target="_blank"]:hover { color: var(--paper); text-decoration-thickness: 2px; }
+a[target="_blank"]:not(.repo-link) {
+  text-decoration: underline; text-underline-offset: .15em;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+a[target="_blank"]:hover { color: var(--paper); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 :is(button, [is-="button"]):is(:hover, :focus) { text-decoration: none; }
 :is(.text-link:not([target]), .switch) { background: var(--background1); color: var(--foreground0); }
+.more .switch { background: transparent; color: var(--foreground1); }
 :is(.text-link:not([target]), .switch):hover { background: var(--background2); color: var(--paper); }
 :is(.related, .merged) .item-title:hover { background: var(--hover); }
 nav .short, .field-label { display: none; }
 .item-title {
-  display: block; min-width: 0; max-width: 100%;
+  color: var(--foreground0); display: block; min-width: 0; max-width: 100%;
   text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
 .text-link, .switch, .source { display: inline; }
 .number, time { white-space: nowrap; }
-.number, .text-link[target] { color: var(--foreground1); }
+.number, .text-link[target], .source, .repo-link { color: var(--accent); }
 .dependency-row { display: grid; grid-template-columns: 3ch minmax(0, 1fr); }
 .dependency-row .dependency { grid-column: 2; padding-inline-start: 0; }
 .dependency-row:has([aria-current]) { background: var(--red); }
 .dependency-row:has([aria-current]) > a { color: var(--paper); outline-color: var(--paper); }
 .dependency[aria-current] :is(.status, .branch) { color: var(--on-red); }
-.repo-link { color: var(--foreground1); }
 .dependency-row .repo-link { display: grid; place-items: center; }
 .dependency-row .repo-link:hover { background: var(--hover); color: var(--paper); }
 .dependency-row:has([aria-current]) > a:hover { background: var(--red-deep); }
@@ -54,8 +89,7 @@ html:has(.overview) { scrollbar-gutter: stable; }
 .change, tbody td { cursor: pointer; }
 .group { cursor: pointer; white-space: nowrap; }
 .group:has(:disabled) { display: none; }
-.byline { color: var(--foreground1); overflow-wrap: anywhere; }
-.assigned-cell { overflow-wrap: anywhere; }
+.byline, .assigned-cell { color: var(--foreground1); overflow-wrap: anywhere; }
 .item-meta:empty { display: none; }
 .labels .tag, .refs .tag { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
 .related { display: grid; }
@@ -64,10 +98,27 @@ html:has(.overview) { scrollbar-gutter: stable; }
 input[type=search]::-webkit-search-cancel-button { appearance: none; }
 .select { position: relative; min-width: 0; }
 .select select { text-overflow: ellipsis; }
+
+/* Keep permanent headings distinct from the row under the pointer or keyboard focus. */
 table { width: 100%; table-layout: fixed; }
 :is(td, th)::before { pointer-events: none; }
 .date-cell { text-align: right; }
 .date-cell time { display: block; }
+thead th { background: var(--surface); color: var(--foreground1); }
+.group-title { background: var(--group-head); color: var(--paper); }
+.group-title .total { background: transparent; color: var(--foreground1); }
+.dependency:not([aria-current]):is(:hover, :focus-visible), .change:is(:hover, :focus-within),
+tbody tr:has(td):is(:hover, :focus-within) { background-color: var(--hover); }
+.item-title:is(:hover, :focus-visible) { color: var(--paper); }
+
+time, .muted, dt, .status.current { color: var(--foreground2); }
+.good { color: var(--success); }
+.waiting, .status.new { color: var(--pending); }
+.signal.bad, .end .bad, .warning, #notice { color: var(--failure); }
+.status.new, .status.warning { font-weight: 500; }
+[is-="badge"] { --badge-text: var(--foreground1); --badge-color: var(--background1); }
+.marker[is-="badge"] { --badge-text: var(--ink); --badge-color: var(--paper); }
+.bad[is-="badge"] { --badge-text: var(--paper); --badge-color: var(--red); }
 
 dialog { position: fixed; }
 dialog::backdrop { background: rgb(0 0 0 / 72%); }
@@ -98,6 +149,12 @@ dd time { color: inherit; white-space: normal; }
 
 /* Graph lanes are grid columns. Lines meet where each row's vertex sits, at
    --vertex-y from the top, and grow with the row when its text wraps. */
+.lane-0 { color: var(--accent); }
+.lane-1 { color: var(--paper); }
+.lane-2 { color: var(--branch); }
+.lane-3 { color: var(--pending); }
+.commit-table tr.unmerged :is(.item-title, .author-cell) { color: var(--foreground2); }
+.commit-table tr.unmerged .branch[is-="badge"] { --badge-text: var(--ink); --badge-color: var(--branch); }
 .commit-table td.trace { padding: 0; }
 .graph {
   position: absolute; inset: 0 var(--lane-width); display: grid; isolation: isolate;

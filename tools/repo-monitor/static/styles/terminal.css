@@ -27,31 +27,13 @@
 }
 
 :root {
-  color-scheme: dark;
-  --red: #bd3e3e;
-  --red-deep: #9c2f2f;
-  --red-soft: #d86a6a;
-  --ink: #0d0f10;
-  --ink-1: #2b3234;
-  --ink-2: #4e5558;
-  --ink-3: #6b7376;
-  --paper: #fff;
-  --on-red: rgb(255 255 255 / 90%);
   --stripe: color-mix(in srgb, var(--ink-1) 25%, var(--ink));
-  --hover: color-mix(in srgb, var(--ink-1) 78%, var(--ink));
 
   /* One font cell is the unit of layout for every WebTUI component. */
   --font-family: "IBM Plex Mono", ui-monospace, monospace;
   --font-size: .9375rem;
   --line-height: 1.25rem;
   --font-weight-bold: 500;
-  --background0: var(--ink);
-  --background1: var(--ink-1);
-  --background2: var(--ink-2);
-  --background3: var(--ink-3);
-  --foreground0: rgb(255 255 255 / 92%);
-  --foreground1: rgb(255 255 255 / 72%);
-  --foreground2: rgb(255 255 255 / 55%);
   --box-border-color: var(--ink-2);
   --table-border-width: 1px;
   --separator-width: 1px;
@@ -78,13 +60,9 @@
 }
 
 [box-]::before { --box-border-width: 1px; }
-[is-="badge"] { --badge-text: var(--foreground0); --badge-color: var(--background1); }
-.marker[is-="badge"] { --badge-text: var(--ink); --badge-color: var(--paper); }
-.bad[is-="badge"] { --badge-text: var(--paper); --badge-color: var(--red); }
 h1, h2, strong, th { font: inherit; font-weight: 500; }
 button:disabled { color: var(--foreground2); }
-:focus-visible { outline: 1px solid var(--red-soft); outline-offset: 1px; }
-::selection { color: var(--paper); background: var(--red); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .shell { width: var(--grid-width); padding-inline: var(--gutter); margin-inline: auto; }
 .skip { left: 1ch; background: var(--ink); padding: 0 1ch; }
 .skip:focus { top: 1lh; }
@@ -99,19 +77,19 @@ header { position: sticky; top: 0; z-index: 3; background: var(--background1); }
 .brand a, nav a, #refresh, .close, .total { padding-inline: 1ch; white-space: nowrap; }
 .brand a:focus-visible { outline-color: var(--paper); outline-offset: -1px; }
 #owner { background: var(--red); color: var(--paper); }
-#project { background: var(--hover); text-overflow: ellipsis; overflow: hidden; }
+#project { background: var(--surface); text-overflow: ellipsis; overflow: hidden; }
 nav a {
   --button-primary: transparent; --button-secondary: var(--foreground1);
   color: var(--mapped-secondary); height: 1lh; gap: 1ch; position: relative;
 }
 nav a:hover { --button-primary: var(--background2); --button-secondary: var(--paper); }
 nav a[aria-current] { --button-primary: var(--paper); --button-secondary: var(--ink); font-weight: 500; }
-.count { color: var(--red-soft); }
+.count { color: var(--foreground1); }
 [aria-current] .count { color: inherit; }
 .total, #refresh, .close { background-color: var(--background1); color: var(--foreground0); }
 .sync { margin-left: auto; color: var(--foreground1); white-space: nowrap; }
-#refresh { background: var(--hover); }
-#checked.stale { color: var(--red-soft); }
+#refresh { background: var(--surface); }
+#checked.stale { color: var(--failure); }
 #refresh:enabled:hover, .close:hover { background-color: var(--red); color: var(--paper); }
 
 /* Views and common states */
@@ -120,16 +98,11 @@ main { padding-block: 1lh; }
 .page-head { flex-wrap: wrap; }
 .page-head > h1 { position: absolute; clip-path: inset(50%); width: 1ch; height: 1lh; overflow: hidden; }
 .page-head [is-="separator"] { flex: 1; min-width: 1ch; }
-time, .muted { color: var(--foreground2); }
-.good, .info { color: var(--foreground0); }
-.signal.bad, .end .bad, .waiting { color: var(--red-soft); }
-.item-title { color: var(--foreground0); }
-.item-title:hover { color: var(--paper); }
 .item-title:focus-visible, .dependency:focus-visible { outline-offset: -1px; }
 p.warning, #notice, .empty {
-  padding-inline: 1ch; background: var(--hover); color: var(--foreground1); overflow-wrap: anywhere;
+  padding-inline: 1ch; background: var(--surface); overflow-wrap: anywhere;
 }
-p.warning, #notice { color: var(--red-soft); }
+.empty { color: var(--foreground1); }
 
 /* Detail windows use the same type and spacing as their parent view. */
 dialog {
@@ -148,7 +121,6 @@ article > .detail-head { padding-left: 1ch; margin-inline: -1ch; }
 .close { color: var(--paper); background: var(--red-deep); }
 dialog h2 { margin-bottom: 1lh; }
 dl { column-gap: 2ch; }
-dt { color: var(--foreground2); }
 .description { color: var(--foreground1); }
 .description, .merged { margin-top: 1lh; }
 .merged li { display: grid; grid-template-columns: 2ch minmax(0, 1fr); }
@@ -167,23 +139,19 @@ section[box-], .filter-panel { padding: 0 1ch 1lh; min-width: 0; }
 .panel-head .progress { color: var(--foreground1); }
 .panel-head .text-link, .panel-head .progress { flex: none; margin-left: auto; }
 .dependency, .change { padding-inline: 1ch; min-height: 1lh; }
-.change:has(.marker) { background: var(--stripe); color: var(--foreground1); }
+.change:where(:has(.marker)) { background: var(--stripe); color: var(--foreground1); }
 .change:has(.marker) ~ .change { color: var(--foreground2); }
 .change .item-title { color: inherit; white-space: normal; overflow-wrap: anywhere; flex: 1; }
-tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
-.dependency:hover, .change:is(:hover, :focus-within), tbody tr:has(td):is(:hover, :focus-within) {
-  background-color: var(--hover); color: var(--paper);
-}
+tbody tr:where(:nth-child(even)):has(td) { background-color: var(--stripe); }
 .repo-label { min-width: 0; flex: 1; }
 .repo-label strong { width: 22ch; flex: none; }
 .repo-label .branch { color: var(--foreground2); }
-.status { color: var(--foreground1); white-space: nowrap; }
-.status.new, .status.warning { color: var(--red-soft); font-weight: 500; }
+.status { white-space: nowrap; }
 .change .number { width: 5ch; flex: none; }
 .change:not(:has(.number)) .item-title { margin-left: 6ch; }
 .change time { text-align: right; min-width: 7ch; }
 .more { padding-inline: 1ch; overflow-wrap: anywhere; }
-.divergence { padding-inline: 1ch; background: var(--hover); }
+.divergence { padding-inline: 1ch; background: var(--surface); }
 .activity .author { color: var(--foreground2); }
 @media (width > 60rem) {
   .activity .change { display: grid; grid-template-columns: 5ch minmax(0, 1fr) auto auto; row-gap: 0; }
@@ -224,7 +192,7 @@ select:hover, input[type=search]:hover { background-color: var(--background2); }
 /* Work queues */
 th, td { padding: 0 1ch; vertical-align: top; }
 thead th {
-  background: var(--hover); color: var(--foreground1); position: sticky; top: var(--mast-height);
+  position: sticky; top: var(--mast-height);
   z-index: 1; text-transform: uppercase; height: 1lh;
 }
 td:not(:last-child) { padding-right: 2ch; }
@@ -235,14 +203,13 @@ td:not(:last-child) { padding-right: 2ch; }
 .assigned-cell { width: 19ch; }
 .field-label { color: var(--foreground2); }
 .project-cell a { color: var(--foreground1); }
-.group-title { background: var(--hover); color: var(--foreground0); }
 .group-title .total, .filter-panel .total { margin-left: 1ch; }
 .entry {
   display: grid; grid-template-columns: minmax(4ch, max-content) minmax(0, 1fr) fit-content(18ch);
   gap: 0 1ch; align-items: start;
 }
 .queue .item-title { white-space: normal; overflow-wrap: anywhere; }
-.signal { white-space: nowrap; }
+.queue .signal { white-space: nowrap; }
 .item-meta { min-width: 0; color: var(--foreground2); white-space: nowrap; flex-wrap: wrap; justify-content: end; row-gap: 0; }
 .labels, .refs { overflow: hidden; }
 .labels { flex-wrap: wrap; justify-content: end; row-gap: 0; }
@@ -267,16 +234,9 @@ td:not(:last-child) { padding-right: 2ch; }
   --trace-width: max(7ch, 3ch + (var(--lanes) - 1) * (1ch + var(--lane-gap)));
 }
 .commit-table .trace { width: var(--trace-width); }
-.lane-0 { color: var(--red-soft); }
-.lane-1 { color: var(--paper); }
-.lane-2 { color: var(--ink-3); }
-.lane-3 { color: var(--red); }
 .subject .number { flex: none; }
 .refs { max-width: min(36ch, round(down, 50%, 1ch)); margin-left: auto; flex: none; }
 .refs .marker { flex: none; }
-/* Commits outside the default branch fade, and their branch labels turn red. */
-.commit-table tr.unmerged :is(.item-title, .author-cell) { color: var(--foreground2); }
-.commit-table tr.unmerged .branch[is-="badge"] { --badge-text: var(--paper); --badge-color: var(--red-deep); }
 
 @media (max-width: 82rem) {
   .queue, .queue tbody { display: block; }

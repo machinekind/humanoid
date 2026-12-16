@@ -1,9 +1,9 @@
 # Repository monitor styles
 
-Both styles use the dark palette from the Machinekind brand book, first
-edition, August 2026. They share the page structure and the
-[behaviour](static/base.css), and each sets its own type and layout. The
-monitor serves all assets locally.
+Both styles build on the dark palette from the Machinekind brand book,
+first edition, August 2026. They share the page structure,
+[colours and behaviour](static/base.css), and each sets its own type and
+layout. The monitor serves all assets locally.
 
 | Style | Start | Type and layout |
 | --- | --- | --- |
@@ -15,22 +15,31 @@ monitor serves all assets locally.
 | Colour | Value | Use in the monitor |
 | --- | --- | --- |
 | Ink | `#0d0f10` | Page and dialog background |
-| Ink shades | `#2b3234`, `#4e5558`, `#6b7376` | Table headers, labels, controls and graph lanes |
+| Ink shades | `#2b3234`, `#4e5558`, `#6b7376` | Labels, controls and borders |
+| Surface | `#1d2224` | Column headings and secondary panels |
+| Slate | `#354044` | Repository group headings |
+| Warm highlight | `#322326` | Row under the pointer or keyboard focus |
 | Paper | `#ffffff` | Text on red and inverted labels |
 | Red | `#bd3e3e` | Project owner or editorial masthead, selection and solid status labels |
 | Deep red | `#9c2f2f` | Hover on a red surface |
-| Soft red | `#d86a6a` | Focus and status text on ink |
+| Soft red | `#d86a6a` | Merge dots and warning borders |
+| Coral | `#f48f8f` | PR and issue numbers, manifest shortcuts, keyboard focus and the main graph lane |
+| Light red | `#ff7777` | Errors, failed checks and requests for changes |
+| Amber | `#e6bc76` | Pending checks, review requests and updates to dependencies |
+| Mint | `#8bc9aa` | Approvals and passed checks |
+| Steel blue | `#8da7bd` | Branch labels outside the default branch and a secondary graph lane |
 
-On ink, use white at 92%, 72% and 55% opacity for primary, secondary and
-muted text. Set dividers to 16%. On red, use 100% and 90% white for text
-and 34% for dividers. Soft red on ink has a contrast ratio of 5.66 to 1.
+On ink, use white at 92%, 72% and 56% opacity for primary, secondary and
+muted text. Set dividers to 16%. On red, use 100% and 94% white for text
+and 34% for dividers.
 Reserve brand red on ink for graphical accents. Give review and build
 states explicit labels so they remain clear without colour. Both
 [font subsets](static/fonts) of each typeface are required for Latin and
 Polish text. Use the Machinekind [favicon](static/icon.svg) for the
 browser tab.
 
-Underline external text links in neutral colours. Reserve the standalone
+Underline external text links. Keep names and usernames neutral so that
+the title and item number stand out in each row. Reserve the standalone
 arrow for dependency shortcuts. Local actions use a background highlight.
 
 ## Terminal
