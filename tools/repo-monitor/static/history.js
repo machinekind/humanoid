@@ -135,7 +135,7 @@ class HistoryView {
       while (pages > 0 && this.more) {
         const version = this.version;
         try {
-          const data = await readHistory(this.repo, this.range, version, this.page, request.signal);
+          const data = await readHistory(this.repo, this.range, version, {page: this.page, signal: request.signal});
           if (request.signal.aborted) return;
           this.append(data);
           pages--;

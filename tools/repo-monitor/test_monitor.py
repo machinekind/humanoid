@@ -151,10 +151,40 @@ class OriginHistory(unittest.TestCase):
         self.assertNotIn("snapshot", json.loads(get("/api/state?" + urlencode({"since": state["snapshot"]["checked_at"]}))))
         path = "/api/history?repo=dep&range=unpinned&version=" + str(state["version"])
         self.assertEqual([entry["sha"] for entry in json.loads(get(path))["commits"]], [self.head])
+        self.assertEqual(json.loads(get(path + "&changes_from=1")), {"commits": [], "more": False})
+        with redirect_stderr(io.StringIO()):
+            get(path + "&changes_from=-1", 400)
+            get(path + "&merge_at=HEAD", 400)
+            get(path + "&merge_at=0&changes_from=0", 400)
+            get(path + "&merge_at=0", 422)
         service.refresh()
         with redirect_stderr(io.StringIO()):
             get("/api/history?repo=dep&range=HEAD~1&version=" + str(service.version), 400)
             self.assertIn("error", json.loads(get(path, 409)))
+            get(path + "&changes_from=1", 409)
+
+    def test_expanding_changes_keeps_merges_and_their_children_separate(self):
+        git(self.remote, "switch", "-c", "topic")
+        child = commit(self.remote, "Implement feature")
+        git(self.remote, "switch", "release")
+        git(self.remote, "merge", "--no-ff", "-m", "Merge feature", "topic")
+        merge = git(self.remote, "rev-parse", "HEAD")
+        head = commit(self.remote, "Latest change")
+        with patch.object(history, "PREVIEW_SIZE", 1):
+            root, _ = self.collect()
+        self.assertEqual(shas(root.recent), [head])
+        self.assertEqual(root.since_manifest, 2)
+        selected = next(item for item in root.ranges if item.id == "since-manifest")
+        cache = mirror.Mirror(self.cache, root.project)
+        with patch.object(history, "PAGE_SIZE", 1):
+            first = history.page(cache, selected, 0, head, changes_from=0)
+            self.assertEqual((shas(first["commits"]), first["more"]), ([head], True))
+            second = history.page(cache, selected, 0, head, changes_from=1)
+            self.assertEqual((shas(second["commits"]), second["more"]), ([merge], False))
+            details = history.page(cache, selected, 0, head, merge_at=1)
+            self.assertEqual(shas(details["commits"]), [child])
+        with self.assertRaises(ReadError):
+            history.page(cache, selected, 0, head, merge_at=2)
 
     def test_first_parent_preview_groups_a_merge_without_hiding_graph_commits(self):
         git(self.dep, "switch", "-c", "topic")

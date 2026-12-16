@@ -157,7 +157,6 @@ dt { color: var(--foreground2); }
 /* Manifest. Each panel title occupies the first row of its WebTUI frame. */
 .repo-label, .dependency, .change, .item-meta, .labels, .refs, .subject, .end { align-items: start; gap: 1ch; }
 .manifest-head { justify-content: start; padding-inline: 1ch; }
-.since { overflow-wrap: anywhere; }
 .overview { grid-template-columns: round(down, 50%, 1ch) minmax(0, 1fr); }
 section[box-], .filter-panel { padding: 0 1ch 1lh; min-width: 0; }
 .panel-head { gap: 0; flex-wrap: wrap; }
@@ -183,7 +182,7 @@ tbody tr:nth-child(even):has(td) { background-color: var(--stripe); }
 .change .number { width: 5ch; flex: none; }
 .change:not(:has(.number)) .item-title { margin-left: 6ch; }
 .change time { text-align: right; min-width: 7ch; }
-.timeline .more { padding-left: 7ch; }
+.more { padding-inline: 1ch; overflow-wrap: anywhere; }
 .divergence { padding-inline: 1ch; background: var(--hover); }
 .activity .author { color: var(--foreground2); }
 @media (width > 60rem) {
@@ -365,8 +364,6 @@ td:not(:last-child) { padding-right: 2ch; }
   .page-head, .detail-head { column-gap: 1ch; }
   article { padding-inline: 1ch; }
   dl { column-gap: 1ch; }
-  .manifest-head [is-="separator"] { display: none; }
-  .manifest-head .since { width: 100%; }
   .panel-head .context { order: 1; width: 100%; }
   .context .branch { display: inline; }
   .repo-label .branch { display: none; }

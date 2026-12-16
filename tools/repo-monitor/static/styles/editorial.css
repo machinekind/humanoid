@@ -201,7 +201,9 @@ dt { color: var(--foreground2); font-family: var(--body); }
 .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5lh 4ch; }
 .changes { margin-top: 1.5lh; }
 .dependency { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 2.5lh; gap: 1.25ch; padding: .2lh 1.5ch; }
-.dependency-row + .dependency-row, .change + .change, .timeline .more { border-top: 1px solid var(--line); }
+.dependency-row + .dependency-row, .change + .change, .more { border-top: 1px solid var(--line); }
+.activity .panel-head { flex-wrap: wrap; row-gap: .25lh; }
+.activity .panel-head > .progress { flex-shrink: 1; }
 .dependency:hover, .change:hover, tbody tr:has(td):hover { background-color: var(--hover); }
 .repo-label { display: block; min-width: 0; overflow-wrap: anywhere; }
 .repo-label strong { display: block; }
@@ -224,7 +226,7 @@ dt { color: var(--foreground2); font-family: var(--body); }
 .change time { order: 3; text-align: right; min-width: 6ch; }
 .change.pin:not(:first-child) { border-top: 1px dashed var(--ink-3); }
 .change.pin .item-title { color: var(--foreground1); }
-.timeline .more { padding: .5lh 1ch .5lh 4.5ch; }
+.more { padding: .5lh 1ch; }
 .divergence { padding: .5lh 1ch; background: var(--hover); }
 .activity .change { min-height: 2lh; }
 .activity .number { order: 0; width: 4ch; }
