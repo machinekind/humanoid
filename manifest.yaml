@@ -10,7 +10,7 @@ manifest:
 
     - name: humanoid-construction
       url: git@github.com:machinekind/humanoid-construction.git
-      revision: f8b4a50
+      revision: 7c3a5da
 
     - name: Roboto-Origin-Runtime
       url: git@github.com:AntonVynohradov/Roboto-Origin-Runtime.git
@@ -18,8 +18,8 @@ manifest:
 
     - name: humanoid-twin
       url: git@github.com:machinekind/humanoid-twin.git
-      revision: a38251c
+      revision: 40722bb
 
     - name: humanoid-os
       url: git@github.com:machinekind/humanoid-os.git
-      revision: c17dfba
+      revision: 8a7090a
