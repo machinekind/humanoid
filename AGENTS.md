@@ -7,7 +7,7 @@ rather than in a monorepo.
 ## Repository map and boundaries
 
 - `manifest.yaml` pins the deployed configuration; see the
-  [README](README.md#manifest) and the update rule in
+  [README](README.md#dependencies) and the update rule in
   [CONTRIBUTING](CONTRIBUTING.md#update-the-manifest). It uses the west
   manifest format; this project does not use west.
 - `pixi.toml` defines the Pixi workspace.
