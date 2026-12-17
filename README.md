@@ -10,10 +10,18 @@ component repositories.
 
 **[Start with the documentation](docs/README.md).**
 
-## Manifest
+## Dependencies
 
-[`manifest.yaml`](manifest.yaml) lists the component repositories for hardware,
-robot software, policy training and simulation, and pins their revisions.
+| Repository | Role |
+| --- | --- |
+| [roboto_origin](https://github.com/Roboparty/roboto_origin) | RoboParty's hardware designs, robot models and control software |
+| [humanoid-lab](https://github.com/machinekind/humanoid-lab) | Training, evaluation and export of walking policies |
+| [humanoid-construction](https://github.com/machinekind/humanoid-construction) | FreeCAD assemblies of Czesio and RoboParty V2.0, parts and CNC drawings |
+| [Roboto-Origin-Runtime](https://github.com/AntonVynohradov/Roboto-Origin-Runtime) | Docker image for running `roboparty_deploy` on the robot computer |
+| [humanoid-twin](https://github.com/machinekind/humanoid-twin) | MuJoCo simulation for testing the robot software with emulated hardware |
+| [humanoid-os](https://github.com/machinekind/humanoid-os) | Ansible environment for Czesio's Raspberry Pi 5 |
+
+[`manifest.yaml`](manifest.yaml) lists these projects and pins their revisions.
 Together, the pinned revisions form the configuration in which the robot is
 deployed, so they must be consistent with one another. The
 [changelog](CHANGELOG.md) keeps the history of these configurations, so the last
