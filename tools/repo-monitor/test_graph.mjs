@@ -69,3 +69,23 @@ test("a branch based on a merge at the main tip turns into the first column befo
   assert.deepEqual(merge.ends.map(({target}) => target), [0, 1]);
   assert.deepEqual(state.lanes, ["base", "side"]);
 });
+
+test("successive merges of one branch meet its continuing history at the shared parent", () => {
+  const state = {main: "newer"};
+  const [, , older] = graphRows([
+    commit("newer", "older", "tip"), commit("tip", "shared"), commit("older", "base", "shared"),
+  ], state);
+  assert.deepEqual(older.incoming, [0, 1]);
+  assert.deepEqual(older.ends.map(({target}) => target), [0, 0.5]);
+  assert.equal(state.columns, 2);
+
+  const [shared, first, base] = graphRows([
+    commit("shared", "first"), commit("first", "base"), commit("base"),
+  ], state);
+  assert.equal(shared.column, 1);
+  assert.deepEqual(shared.incoming, [0, 1, 0.5]);
+  assert.deepEqual(shared.converging, [0.5]);
+  assert.deepEqual(first.incoming, [0, 1]);
+  assert.deepEqual(first.ends, [{target: 0, outside: false}]);
+  assert.deepEqual(base.incoming, [0]);
+});

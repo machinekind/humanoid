@@ -10,6 +10,7 @@ function vacant(lanes, start = 0) {
 export function graphRows(commits, state, limited) {
   const visible = limited && new Set(commits.map((commit) => commit.sha));
   const lanes = state.lanes ??= [];
+  const joins = state.joins ??= new Map();
   return commits.map((commit) => {
     const incoming = [];
     lanes.forEach((sha, index) => {
@@ -20,18 +21,32 @@ export function graphRows(commits, state, limited) {
     const column = main ? 0 : waiting[0] ?? vacant(lanes, state.main ? 1 : 0);
     for (const index of waiting) lanes[index] = null;
     const converging = waiting.filter((index) => index !== column);
+    for (const [gap, sha] of joins) {
+      incoming.push(gap);
+      if (sha === commit.sha) {
+        converging.push(gap);
+        joins.delete(gap);
+      }
+    }
 
-    // Continue the first parent straight down. A known parent joins its
-    // existing lane, except that the main line always keeps its column.
     const parents = commit.parents.map((sha, index) => {
       if (visible && !visible.has(sha)) return null;
+      const existing = lanes.indexOf(sha);
+      // When the merged branch continued past this parent, run the merge
+      // edge in the gap beside its lane until both reach the parent vertex.
+      if (index > 0 && existing >= 0 && existing !== column) {
+        const gap = existing + (existing < column ? 0.5 : -0.5);
+        if (!joins.has(gap) || joins.get(gap) === sha) {
+          joins.set(gap, sha);
+          return gap;
+        }
+      }
+      if (existing >= 0 && !(main && index === 0)) return existing;
       // A newer branch can point to the main tip before its row arrives.
       if (sha === state.main) {
         lanes[0] = sha;
         return 0;
       }
-      const existing = lanes.indexOf(sha);
-      if (existing >= 0 && !(main && index === 0)) return existing;
       const target = index === 0 ? column : vacant(lanes, column + 1);
       lanes[target] = sha;
       return target;
@@ -58,10 +73,13 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
   graph.title = (parents ? "Parents: " + parents : "Root commit") + (merged ? "" : ". Not on the default branch.");
   graph.setAttribute("aria-label", graph.title);
 
-  // Lanes occupy odd columns. Even columns carry horizontal connections.
+  // Whole lanes occupy odd grid columns. Half steps use the gaps between them.
   function draw(name, lane, other = lane) {
     const part = document.createElement("span");
-    part.className = name + " lane-" + lane % 4;
+    part.className = name + " lane-" + Math.ceil(lane) % 4;
+    if (lane !== other && !Number.isInteger(lane)) {
+      part.className += lane < other ? " gap-left" : " gap-right";
+    }
     const start = 2 * Math.min(lane, other) + 1;
     const span = 2 * Math.abs(lane - other) + 1;
     part.style.gridColumn = start + " / span " + span;

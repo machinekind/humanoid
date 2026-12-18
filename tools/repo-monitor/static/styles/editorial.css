@@ -283,6 +283,10 @@ thead th.date-cell { text-align: right; }
 .commit-table { --lanes: 1; --trace-width: calc(var(--lanes) * (var(--lane-width) + var(--lane-gap)) + 2 * var(--lane-width)); }
 .commit-table .trace { width: max(70px, var(--trace-width)); }
 .graph { font-family: var(--mono); }
+@media (width > 640px) {
+  /* Connect rails across the top border of the next row. */
+  .graph { bottom: -1px; }
+}
 .vertex { font-size: 1.25rem; }
 .subject { gap: 1ch; }
 .refs { max-width: 44%; margin-left: auto; flex: none; }
