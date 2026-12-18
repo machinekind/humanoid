@@ -233,6 +233,24 @@ class OriginHistory(unittest.TestCase):
         self.assertIn("integration", updated.branches)
         self.assertNotIn("HEAD", updated.branches)
 
+    def test_branch_and_tag_targets_follow_origin_across_refreshes(self):
+        git(self.remote, "tag", "stable")
+        git(self.dep, "branch", "release/current")
+        git(self.dep, "tag", "release/current")
+        git(self.dep, "tag", "-a", "v1", "-m", "First release")
+        git(self.dep, "tag", "deployed", self.pin)
+        git(self.dep, "tag", "files", "HEAD^{tree}")
+        main, dep = self.collect()
+        self.assertEqual(main.tags, {"stable": self.manifest_commit})
+        self.assertEqual(dep.branches, {"integration": self.head, "release/current": self.head, "deployment": self.pin})
+        self.assertEqual(dep.tags, {"release/current": self.head, "v1": self.head, "deployed": self.pin})
+
+        git(self.dep, "tag", "-d", "deployed")
+        git(self.dep, "tag", "-f", "release/current", self.pin)
+        _, updated = self.collect()
+        self.assertEqual(updated.tags, {"release/current": self.pin, "v1": self.head})
+        self.assertEqual(updated.branches, dep.branches)
+
     def test_large_manifest_is_loaded_from_the_fetched_commit(self):
         (self.remote / "manifest.yaml").write_text("manifest: {projects: []}\n" + "# padding\n" * 150)
         head = commit(self.remote, "grow manifest beyond the blob filter")

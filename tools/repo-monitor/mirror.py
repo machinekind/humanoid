@@ -92,20 +92,26 @@ class Mirror:
             "fetch", "--atomic", "--prune", "--no-tags",
             "--filter=tree:0" if self.project.revision else "--filter=blob:limit=1024", "origin",
             error="Could not fetch history from origin.")
-        listing = self.run("for-each-ref", "--format=%(refname:lstrip=3)%09%(objectname)%09%(symref:lstrip=3)",
-                           "refs/remotes/origin", error="Could not read the refs on origin.")
-        branches, default = {}, None
+        listing = self.run(
+            "for-each-ref", "--format=%(refname)%09%(symref:lstrip=3)%09%(objecttype)%09%(objectname)"
+            "%09%(*objecttype)%09%(*objectname)", "refs/remotes/origin", "refs/tags",
+            error="Could not read the refs on origin.")
+        branches, tags, default = {}, {}, None
         for line in listing.splitlines():
-            name, sha, target = line.split("\t")
-            if not target:
-                branches[name] = sha
-            elif name == "HEAD":
+            ref, target, kind, sha, peeled_kind, peeled_sha = line.split("\t")
+            if ref.startswith("refs/tags/"):
+                # Annotated tags have their own object ID. Follow it to the commit.
+                if (peeled_kind or kind) == "commit":
+                    tags[ref.removeprefix("refs/tags/")] = peeled_sha or sha
+            elif not target:
+                branches[ref.removeprefix("refs/remotes/origin/")] = sha
+            elif ref == "refs/remotes/origin/HEAD":
                 default = target
         # Git before 2.48 does not set origin/HEAD during a fetch.
         default = default or self._advertised_head()
         if default not in branches:
             raise ReadError("The default branch changed during the fetch. Refresh to try again.")
-        return Refs(default, branches[default], branches)
+        return Refs(default, branches[default], branches, tags)
 
     def _advertised_head(self):
         advertised = self.read_origin("ls-remote", "--symref", "origin", "HEAD",
