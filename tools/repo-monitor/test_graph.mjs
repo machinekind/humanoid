@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {graphRows} from "./static/graph.js";
+import {graphCells, graphRows} from "./static/graph.js";
 
 const commit = (sha, ...parents) => ({sha, parents});
 
@@ -88,4 +88,21 @@ test("successive merges of one branch meet its continuing history at the shared 
   assert.deepEqual(first.incoming, [0, 1]);
   assert.deepEqual(first.ends, [{target: 0, outside: false}]);
   assert.deepEqual(base.incoming, [0]);
+});
+
+test("a merge draws both bends when it reuses a lane that ends on its row", (t) => {
+  globalThis.document = {
+    createElement() {
+      return {style: {}, children: [], setAttribute() {}, append(child) { this.children.push(child); }};
+    },
+  };
+  t.after(() => { delete globalThis.document; });
+
+  const [, , merge] = graphCells([
+    commit("stale", "merge"), commit("head", "merge"), commit("merge", "base", "side"),
+  ], {main: "head"}, false, new Set());
+  const parts = merge.children.map((part) => part.className);
+  assert.ok(parts.includes("rail outgoing lane-1"));
+  assert.ok(parts.includes("join early lane-1"));
+  assert.ok(parts.includes("join lane-1"));
 });

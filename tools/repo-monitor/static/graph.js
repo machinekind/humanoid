@@ -91,8 +91,10 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
     if (lane === column) {
       draw("rail incoming", lane);
     } else if (converging.includes(lane)) {
-      draw("rail incoming", lane);
-      draw("join", lane, column);
+      // Separate the two bends when a parent leaves on the same side.
+      const overlap = ends.some(({target}) => Math.sign(target - column) === Math.sign(lane - column));
+      draw(overlap ? "rail incoming early" : "rail incoming", lane);
+      draw(overlap ? "join early" : "join", lane, column);
     } else if (ends.some(({target}) => target === lane)) {
       draw("rail", lane);
     } else {
@@ -103,7 +105,7 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
     if (column !== target) draw("join", target, column);
     if (outside) {
       draw("rail boundary", target).title = "Parent outside this view: " + commit.parents[index];
-    } else if (target === column || !incoming.includes(target)) {
+    } else if (target === column || converging.includes(target) || !incoming.includes(target)) {
       draw("rail outgoing", target);
     }
   }
