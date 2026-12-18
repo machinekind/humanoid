@@ -55,3 +55,17 @@ test("the main line keeps the first column when a branch reaches its history fir
   assert.equal(state.main, null);
   assert.deepEqual(state.lanes, []);
 });
+
+test("a branch based on a merge at the main tip turns into the first column before the merge", () => {
+  const state = {main: "merge"};
+  const [tip] = graphRows([commit("new", "merge")], state);
+  assert.equal(tip.column, 1);
+  assert.deepEqual(tip.ends, [{target: 0, outside: false}]);
+  assert.deepEqual(state.lanes, ["merge"]);
+
+  const [merge] = graphRows([commit("merge", "base", "side")], state);
+  assert.deepEqual(merge.incoming, [0]);
+  assert.deepEqual(merge.converging, []);
+  assert.deepEqual(merge.ends.map(({target}) => target), [0, 1]);
+  assert.deepEqual(state.lanes, ["base", "side"]);
+});

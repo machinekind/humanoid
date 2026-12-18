@@ -1,6 +1,3 @@
-// The first column waits for the main line until its first commit arrives.
-const MAIN = Symbol("main line");
-
 // A lane keeps its column until its pending parent arrives, even across pages.
 function vacant(lanes, start = 0) {
   let index = start;
@@ -12,16 +9,15 @@ function vacant(lanes, start = 0) {
 // column. Several lanes can wait for one commit and converge on its row.
 export function graphRows(commits, state, limited) {
   const visible = limited && new Set(commits.map((commit) => commit.sha));
-  const lanes = state.lanes ??= state.main ? [MAIN] : [];
+  const lanes = state.lanes ??= [];
   return commits.map((commit) => {
     const incoming = [];
     lanes.forEach((sha, index) => {
-      if (sha && sha !== MAIN) incoming.push(index);
+      if (sha) incoming.push(index);
     });
     const main = commit.sha === state.main;
-    if (main && lanes[0] === MAIN) lanes[0] = commit.sha;
     const waiting = incoming.filter((index) => lanes[index] === commit.sha);
-    const column = main ? 0 : waiting[0] ?? vacant(lanes);
+    const column = main ? 0 : waiting[0] ?? vacant(lanes, state.main ? 1 : 0);
     for (const index of waiting) lanes[index] = null;
     const converging = waiting.filter((index) => index !== column);
 
@@ -29,6 +25,11 @@ export function graphRows(commits, state, limited) {
     // existing lane, except that the main line always keeps its column.
     const parents = commit.parents.map((sha, index) => {
       if (visible && !visible.has(sha)) return null;
+      // A newer branch can point to the main tip before its row arrives.
+      if (sha === state.main) {
+        lanes[0] = sha;
+        return 0;
+      }
       const existing = lanes.indexOf(sha);
       if (existing >= 0 && !(main && index === 0)) return existing;
       const target = index === 0 ? column : vacant(lanes, column + 1);
