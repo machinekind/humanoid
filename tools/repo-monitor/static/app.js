@@ -1,5 +1,5 @@
 import {readState} from "./api.js";
-import {closeDetails} from "./details.js";
+import {closeDetails, updateCommitRefs} from "./details.js";
 import {el, githubUrl, link, timeElement} from "./dom.js";
 import {showHistory} from "./history.js";
 import {showManifest} from "./manifest.js";
@@ -69,6 +69,7 @@ function render(updated = false) {
 
 // A new snapshot replaces the view. Focus returns to the control with the same label.
 function rerender() {
+  updateCommitRefs(state.snapshot?.repos || []);
   const focus = view.contains(document.activeElement) && document.activeElement;
   const label = focus && focus.getAttribute("aria-label");
   render(true);

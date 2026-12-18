@@ -1,5 +1,6 @@
-import {button, el, githubUrl, link, timeElement} from "./dom.js";
+import {button, commaList, el, githubRefUrl, githubUrl, link, timeElement} from "./dom.js";
 
+let repositories;
 const dialog = document.getElementById("details");
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
@@ -41,14 +42,43 @@ export function pullLink(repo, number, classes = "number") {
   return node;
 }
 
+// History rows and merge previews can outlive the snapshot that created them.
+export function updateCommitRefs(repos) {
+  repositories = repos;
+  if (dialog.open) renderCommitRefs(dialog.firstElementChild);
+}
+
+export function renderCommitRefs(article, initial) {
+  const {name, slug, sha} = article.dataset;
+  if (!sha) return;
+  const repo = repositories ? repositories.find((item) => item.name === name && item.slug === slug) : initial;
+  const info = article.querySelector("dl");
+  function names(targets = {}) {
+    return Object.keys(targets).filter((name) => targets[name] === sha).sort();
+  }
+  const branches = names(repo?.branches);
+  const tags = names(repo?.tags);
+  const key = JSON.stringify([branches, tags]);
+  if (info.dataset.refs === key) return;
+  info.dataset.refs = key;
+  for (const field of info.querySelectorAll(".commit-ref")) field.remove();
+  for (const [label, refs, path] of [["Branches", branches, "/tree/"], ["Tags", tags, "/releases/tag/"]]) {
+    const links = commaList(refs, (name) => link(name, githubRefUrl(repo, path, name)));
+    if (links) info.append(el("dt", "commit-ref", label), el("dd", "commit-ref", el("code", "", links)));
+  }
+}
+
 export function commitDetails(repo, commit) {
   const kind = commit.parents.length > 1 ? "Merge" : "Commit";
   const label = kind + " " + commit.sha.slice(0, 8);
-  return showDetails(repo, label, "/commit/" + commit.sha, commit.subject || "(no subject)", commit.body, [
+  const article = showDetails(repo, label, "/commit/" + commit.sha, commit.subject || "(no subject)", commit.body, [
     ["Author", commit.author], ["Committed", timeElement(commit.date, true)],
     ["Pull request", commit.pr && pullLink(repo, commit.pr, "text-link related-number")],
     ["Revision", el("code", "", commit.sha)],
   ]);
+  Object.assign(article.dataset, {name: repo.name, slug: repo.slug, sha: commit.sha});
+  renderCommitRefs(article, repo);
+  return article;
 }
 
 export function commitTitle(repo, commit, open = () => commitDetails(repo, commit)) {

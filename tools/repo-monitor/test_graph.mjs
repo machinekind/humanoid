@@ -106,3 +106,45 @@ test("a merge draws both bends when it reuses a lane that ends on its row", (t) 
   assert.ok(parts.includes("join early lane-1"));
   assert.ok(parts.includes("join lane-1"));
 });
+
+test("commit details link every matching branch and tag, including after a refresh", async (t) => {
+  const fields = new Map();
+  const info = {
+    dataset: {},
+    append(label, value) { fields.set(label.children[0], value); },
+    querySelectorAll() { return [...fields.keys()].map((key) => ({remove: () => fields.delete(key)})); },
+  };
+  const project = {name: "project", slug: "fixture/project"};
+  const article = {dataset: {...project, sha: "tip"}, querySelector: () => info};
+  const dialog = {open: true, firstElementChild: article, addEventListener() {}};
+  globalThis.document = {
+    getElementById: () => dialog,
+    createElement() {
+      return {
+        children: [],
+        append(...parts) { this.children.push(...parts); },
+        hasChildNodes() { return this.children.length > 0; },
+      };
+    },
+  };
+  t.after(() => { delete globalThis.document; });
+  const {updateCommitRefs} = await import("./static/details.js");
+  function links(label) {
+    const list = fields.get(label).children[0].children[0];
+    return list.children.filter((node) => node.href).map((node) => [node.children[0], node.href]);
+  }
+  const repo = {...project, branches: {main: "tip", "fix/#5": "tip", other: "base"}, tags: {main: "tip", v1: "tip"}};
+  updateCommitRefs([repo]);
+  assert.deepEqual(links("Branches"), [
+    ["fix/#5", "https://github.com/fixture/project/tree/fix/%235"],
+    ["main", "https://github.com/fixture/project/tree/main"],
+  ]);
+  assert.deepEqual(links("Tags"), [
+    ["main", "https://github.com/fixture/project/releases/tag/main"],
+    ["v1", "https://github.com/fixture/project/releases/tag/v1"],
+  ]);
+  updateCommitRefs([{...repo, tags: {v1: "base"}}]);
+  assert.deepEqual([...fields.keys()], ["Branches"]);
+  updateCommitRefs([{...project, branches: {main: "base"}, tags: {}}]);
+  assert.equal(fields.size, 0);
+});

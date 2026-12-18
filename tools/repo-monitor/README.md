@@ -20,7 +20,8 @@ page is visible.
   The default branch keeps the first column. Commits outside it have a hollow
   vertex and faded text, and their branch labels are red. Choose a repository
   and branch or compare the two sides of a diverged history. Select a commit
-  to see its revision and message.
+  to see its revision, message and links to the branches and tags that point
+  to it on `origin`.
 
 Git reads public repositories over HTTPS without credentials and private
 ones over SSH with the machine's key. The GitHub API also answers for public

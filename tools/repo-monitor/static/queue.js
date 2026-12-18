@@ -1,5 +1,5 @@
 import {showDetails} from "./details.js";
-import {badge, button, clickableRow, el, githubUrl, link, plural, repositoryOptions, route,
+import {badge, button, clickableRow, commaList, el, githubRefUrl, githubUrl, link, plural, repositoryOptions, route,
   select, table, timeElement} from "./dom.js";
 
 const reviews = {
@@ -30,16 +30,6 @@ function profile(login) {
   return /^[\w-]+$/.test(login) ? link(login, "https://github.com/" + login) : login;
 }
 
-function commaList(values, render) {
-  if (!values.length) return null;
-  const list = el("span");
-  for (const value of values) {
-    if (list.hasChildNodes()) list.append(", ");
-    list.append(render(value));
-  }
-  return list;
-}
-
 function reviewer(r) {
   if (r.team) return githubLink("Team " + r.name, r.url);
   return r.url ? githubLink(r.name, r.url) : profile(r.name);
@@ -49,8 +39,7 @@ function branches(repo, pr) {
   function branch(slug, name, label) {
     if (!slug || !name) return label;
     if (slug.toLowerCase() === repo.slug.toLowerCase() && !Object.hasOwn(repo.branches, name)) return label;
-    const path = name.split("/").map(encodeURIComponent).join("/");
-    return link(label, githubUrl({slug}, "/tree/" + path));
+    return link(label, githubRefUrl({slug}, "/tree/", name));
   }
   return el("code", "", branch(pr.source_repo, pr.source_branch, pr.source), " into ",
     branch(repo.slug, pr.target, pr.target));
