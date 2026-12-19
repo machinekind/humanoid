@@ -217,9 +217,12 @@ class OriginHistory(unittest.TestCase):
             self.assertEqual(first["unmerged"], [follow_up])
             self.assertEqual(first["main"], self.head)
             self.assertEqual(first["next"], feature)
+            self.assertEqual(first["main_parents"], [])
+            self.assertEqual(page(self.cache, dep, "branch:follow-up", 1)["main_parents"], [self.head])
             self.assertEqual(page(self.cache, dep, "branch:feature")["main"], self.head)
             everything = page(self.cache, dep, "all")
             self.assertEqual(everything["main"], dep.head)
+            self.assertEqual(everything["main_parents"], [self.head])
             self.assertTrue(page(self.cache, dep, "all", 1)["unmerged"])
             self.assertEqual(everything["next"], feature)
 

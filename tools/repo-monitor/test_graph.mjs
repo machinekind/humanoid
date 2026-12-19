@@ -209,6 +209,89 @@ function mockGraphDocument(t) {
   t.after(() => { delete globalThis.document; });
 }
 
+test("a fork takes the base colour and a merge takes the incoming branch colour at every depth", (t) => {
+  mockGraphDocument(t);
+  const cells = graphCells([
+    commit("main", "base", "trunk"), commit("trunk", "start", "topic"),
+    commit("topic", "start"), commit("start", "base"), commit("base"),
+  ], {main: "main"}, false, new Set());
+  const [main, trunk, topic, start] = cells;
+  const bend = (cell) => cell.children.find((part) => part.className.startsWith("join ")).className;
+  assert.equal(bend(main), "join lane-1");  // Merge trunk into main.
+  assert.equal(bend(trunk), "join lane-2"); // Merge topic into trunk.
+  assert.equal(bend(topic), "join lane-1"); // Fork topic from trunk.
+  assert.equal(bend(start), "join lane-0"); // Fork trunk from main.
+});
+
+test("merges from main and a new branch use coral even when they share the same parent", (t) => {
+  mockGraphDocument(t);
+  const open = new Set(["courses", "docs", "deploy", "start", "notes"]);
+  const cells = graphCells([
+    commit("courses", "start", "main"), commit("docs", "notes", "main"), commit("deploy", "main"),
+    commit("main", "base", "feature"), commit("feature", "base"), commit("start", "base"),
+    commit("notes", "base"), commit("base"),
+  ], {main: "main"}, false, open);
+  const joins = cells.slice(0, 4).flatMap((cell) => cell.children).filter((part) => part.className.startsWith("join "));
+  assert.deepEqual(joins.map((part) => part.className), [
+    "join lane-0", "join lane-0 gap-left", "join lane-0", "join early lane-0 gap-right", "join lane-1",
+  ]);
+  const vertex = cells[2].children.find((part) => part.className.startsWith("vertex "));
+  assert.equal(vertex.style.gridColumn, "9 / span 1");
+  assert.doesNotMatch(vertex.className, /\blane-0\b/);
+});
+
+test("a merge reaching across an occupied column follows its source branch across pages", (t) => {
+  mockGraphDocument(t);
+  const state = {main: "head"};
+  const open = new Set(["open"]);
+  const [, , merge] = graphCells([
+    commit("head", "merge", "trunk"), commit("trunk", "start", "shared"), commit("merge", "base", "shared"),
+  ], state, false, open, "shared");
+  assert.ok(merge.children.some((part) => part.className === "join lane-2 gap-right"));
+  const [middle, shared] = graphCells([
+    commit("open", "base"), commit("shared", "start"), commit("start", "base"), commit("base"),
+  ], state, false, open);
+  const rails = [merge, middle, shared].map((cell) =>
+    cell.children.find((part) => part.style.gridColumn === "4 / span 1"));
+  assert.deepEqual(rails.map((part) => part.className), [
+    "rail outgoing lane-2", "rail through lane-2", "rail incoming early lane-2",
+  ]);
+  assert.ok(shared.children.some((part) => part.className === "join early lane-2 gap-left"));
+});
+
+test("a branch from an older main commit follows that commit even through a temporary lane", (t) => {
+  mockGraphDocument(t);
+  const state = {main: "head"};
+  const open = new Set(["topic"]);
+  const [topic, head] = graphCells([commit("topic", "base"), commit("head", "middle")], state, false, open);
+  const [middle, base] = graphCells([commit("middle", "base"), commit("base")], state, false, open);
+  for (const cell of [topic, head, middle, base]) {
+    const rail = cell.children.find((part) => part.style.gridColumn === "5 / span 1" && part.className.startsWith("rail"));
+    assert.match(rail.className, /\blane-0\b/);
+  }
+  assert.ok(base.children.some((part) => part.className === "join lane-0"));
+  assert.ok(topic.children.some((part) => part.className === "vertex lane-2"));
+});
+
+test("a fork and a merge from older main commits are coral before those commits load", (t) => {
+  mockGraphDocument(t);
+  const state = {main: "head", mainParents: ["base", "release"]};
+  const [fork, merge] = graphCells([
+    commit("fork", "base"), commit("sync", "start", "release"),
+  ], state, false, new Set(["fork", "sync", "start"]));
+  assert.ok(fork.children.some((part) => part.className === "rail outgoing lane-0"));
+  assert.ok(merge.children.some((part) => part.className === "join lane-0"));
+  assert.ok(merge.children.some((part) => part.className === "rail outgoing lane-0"));
+  assert.ok(merge.children.some((part) => part.className === "rail outgoing lane-3"));
+});
+
+test("a comparison keeps the colour of the excluded mainline parent", (t) => {
+  mockGraphDocument(t);
+  const state = {main: "base", mainParents: ["base"]};
+  const [tip] = graphCells([commit("tip", "base")], state, true, new Set(["tip"]));
+  assert.deepEqual(tip.children.map((part) => part.className), ["rail boundary lane-0", "vertex lane-2"]);
+});
+
 test("a merge draws both bends when it reuses a lane that ends on its row", (t) => {
   mockGraphDocument(t);
   const [, , merge] = graphCells([
@@ -216,7 +299,7 @@ test("a merge draws both bends when it reuses a lane that ends on its row", (t) 
   ], {main: "head"}, false, new Set());
   const parts = merge.children.map((part) => part.className);
   assert.ok(parts.includes("rail outgoing lane-1"));
-  assert.ok(parts.includes("join early lane-1"));
+  assert.ok(parts.includes("join early lane-0"));
   assert.ok(parts.includes("join lane-1"));
 });
 
@@ -227,7 +310,7 @@ test("an octopus merge connects a nested merge arriving from a side lane to its 
     commit("nested", "start", "inner"), commit("inner", "start"), commit("start", "base"), commit("base"),
   ], {main: "octopus"}, false, new Set());
   const parts = cells[2].children.map((part) => part.className);
-  assert.ok(parts.includes("join early lane-2"));
+  assert.ok(parts.includes("join early lane-1"));
   assert.ok(parts.includes("rail stem lane-1"));
   assert.ok(parts.includes("vertex lane-1"));
   assert.ok(parts.includes("rail outgoing lane-2"));

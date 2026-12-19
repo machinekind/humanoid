@@ -108,7 +108,7 @@ class HistoryView {
     // Keep the reader's place and the loaded pages when the snapshot changes.
     const anchor = this.anchor();
     const pages = Math.max(1, this.page);
-    Object.assign(this, {refs: labels(repo), commits: [], unmerged: new Set(),
+    Object.assign(this, {refs: labels(repo), commits: [], mainParents: [], unmerged: new Set(),
       page: 0, more: true});
     this.body.replaceChildren();
     this.load(pages, anchor);
@@ -154,7 +154,7 @@ class HistoryView {
     }
   }
 
-  append({commits, more, unmerged, main = this.repo.head, next}) {
+  append({commits, more, unmerged, main = this.repo.head, main_parents = [], next}) {
     this.more = more;
     if (!this.page) this.mainTip = main;
     this.page++;
@@ -162,9 +162,13 @@ class HistoryView {
     // Lanes stay open across pages. A finished comparison is drawn again,
     // so that edges to parents outside it end on their own rows.
     const comparison = Boolean(this.selected.compare);
-    if (comparison) this.commits.push(...commits);
+    if (comparison) {
+      this.commits.push(...commits);
+      this.mainParents.push(...main_parents);
+    }
     const finished = comparison && !more;
     if (this.page === 1 || finished) this.graph = {main: this.mainTip};
+    this.graph.mainParents = finished ? this.mainParents : main_parents;
     const cells = graphCells(finished ? this.commits : commits, this.graph, finished, this.unmerged, next);
     const offset = finished ? this.body.rows.length : 0;
     if (finished) [...this.body.rows].forEach((row, i) => row.cells[0].replaceChildren(cells[i]));

@@ -169,6 +169,17 @@ class Mirror:
         _, *parents = rows[-1].split()
         return parents[0] if parents else None
 
+    def mainline_parents(self, parents, head):
+        """Identify off-page parents on the default branch's first-parent line."""
+        if not parents:
+            return []
+        if len(parents) == 1:
+            parent, = parents
+            return [parent] if self.mainline_tip([parent], head) == parent else []
+        history = self.run("rev-list", "--first-parent", head,
+                           error="Could not identify parents on the default branch.")
+        return [sha for sha in history.splitlines() if sha in parents]
+
     def count_changes(self, tips):
         """Count the commits on the first-parent line, where a merge is one change."""
         return int(self.run("rev-list", "--count", "--first-parent", *tips,

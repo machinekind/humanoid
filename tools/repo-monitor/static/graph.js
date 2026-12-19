@@ -102,7 +102,11 @@ export function graphRows(commits, state, limited, unmerged = new Set(), next) {
   });
 }
 
-function graphCell(commit, {column, incoming, converging, ends}, merged) {
+function laneClass(column) {
+  return "lane-" + (column === 0 ? 0 : 1 + (column - 1) % 3);
+}
+
+function graphCell(commit, {column, incoming, converging, ends}, merged, sources, edges) {
   const graph = document.createElement("div");
   graph.className = "graph";
   graph.setAttribute("role", "img");
@@ -110,15 +114,17 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
   graph.title = (parents ? "Parents: " + parents : "Root commit") + (merged ? "" : ". Not on the default branch.");
   graph.setAttribute("aria-label", graph.title);
 
+  const colour = laneClass(column);
   // Whole lanes occupy odd grid columns. Half steps use the gaps between them.
-  function draw(name, lane, other = lane) {
+  function draw(name, lane, {to = lane, edge} = {}) {
     const part = document.createElement("span");
-    part.className = name + " lane-" + Math.ceil(lane) % 4;
-    if (lane !== other && !Number.isInteger(lane)) {
-      part.className += lane < other ? " gap-left" : " gap-right";
+    part.className = name + " " + (edge?.colour ?? colour);
+    edge?.parts?.push(part);
+    if (lane !== to && !Number.isInteger(lane)) {
+      part.className += lane < to ? " gap-left" : " gap-right";
     }
-    const start = 2 * Math.min(lane, other) + 1;
-    const span = 2 * Math.abs(lane - other) + 1;
+    const start = 2 * Math.min(lane, to) + 1;
+    const span = 2 * Math.abs(lane - to) + 1;
     part.style.gridColumn = start + " / span " + span;
     graph.append(part);
     return part;
@@ -126,29 +132,43 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
 
   let earlyJoin = false;
   for (const lane of incoming) {
+    const edge = edges.get(lane);
+    if (lane !== column && !converging.includes(lane)) {
+      const connected = ends.some(({target}) => target === lane);
+      draw(connected ? "rail" : "rail through", lane, {edge});
+      continue;
+    }
+
+    // A parent below the previous page may arrive in a different column
+    // from the one reserved for its edge. Finish the entire edge in its colour.
+    if (edge?.parts && edge.colour !== colour) {
+      for (const part of edge.parts) part.className = part.className.replace(edge.colour, colour);
+    }
+    edges.delete(lane);
     if (lane === column) {
       draw("rail incoming", lane);
-    } else if (converging.includes(lane)) {
+    } else {
       // Separate the two bends when a parent leaves on the same side.
       const overlap = ends.some(({target}) => Math.sign(target - column) === Math.sign(lane - column));
       earlyJoin ||= overlap;
       draw(overlap ? "rail incoming early" : "rail incoming", lane);
-      draw(overlap ? "join early" : "join", lane, column);
-    } else if (ends.some(({target}) => target === lane)) {
-      draw("rail", lane);
-    } else {
-      draw("rail through", lane);
+      draw(overlap ? "join early" : "join", lane, {to: column});
     }
   }
   // A feature can arrive entirely from side lanes. Connect the upper bend
   // to the vertex when there is no vertical line in its own column.
   if (earlyJoin && !incoming.includes(column)) draw("rail stem", column);
   for (const [index, {target, outside}] of ends.entries()) {
-    if (column !== target) draw("join", target, column);
+    // Git lists parents below their children. The parent supplies the
+    // colour at a fork and on each branch brought in by a merge.
+    const edge = edges.get(target) ?? sources.get(commit.parents[index]) ??
+      {colour: laneClass(index === 0 ? column : target)};
+    if (!outside) edges.set(target, edge);
+    if (column !== target) draw("join", target, {to: column, edge});
     if (outside) {
-      draw("rail boundary", target).title = "Parent outside this view: " + commit.parents[index];
+      draw("rail boundary", target, {edge}).title = "Parent outside this view: " + commit.parents[index];
     } else if (target === column || converging.includes(target) || !incoming.includes(target)) {
-      draw("rail outgoing", target);
+      draw("rail outgoing", target, {edge});
     }
   }
   draw("vertex", column).textContent = merged ? "•" : "○";
@@ -157,6 +177,13 @@ function graphCell(commit, {column, incoming, converging, ends}, merged) {
 
 // Commits outside the default branch get a hollow vertex.
 export function graphCells(commits, state, limited, unmerged, next) {
-  return graphRows(commits, state, limited, unmerged, next).map((row, i) =>
-    graphCell(commits[i], row, !unmerged.has(commits[i].sha)));
+  const rows = graphRows(commits, state, limited, unmerged, next);
+  const sources = new Map(commits.map(({sha}, i) => [sha, {colour: laneClass(rows[i].column)}]));
+  for (const sha of state.mainParents ?? []) sources.set(sha, {colour: laneClass(0)});
+  // Only keep references to strokes whose source column is still unknown.
+  state.lanes.forEach((sha, lane) => {
+    if (sha && !sources.has(sha)) sources.set(sha, {colour: laneClass(lane), parts: []});
+  });
+  const edges = state.edges ??= new Map();
+  return rows.map((row, i) => graphCell(commits[i], row, !unmerged.has(commits[i].sha), sources, edges));
 }

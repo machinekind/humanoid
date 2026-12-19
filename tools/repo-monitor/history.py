@@ -87,7 +87,11 @@ def page(mirror, selected, number, head, *, changes_from=None, merge_at=None):
     shown = commits[:PAGE_SIZE]
     tips = [tip for tip in selected.tips if not tip.startswith("^")]
     outside = mirror.unmerged(tips, head)
+    # A branch can start on an older mainline commit several pages below it.
+    parents = {sha for commit in shown for sha in commit.parents}
+    pending = parents - {commit.sha for commit in shown} - outside
     result = {"commits": shown, "more": len(commits) > PAGE_SIZE,
+              "main_parents": mirror.mainline_parents(pending, head),
               "unmerged": [commit.sha for commit in shown if commit.sha in outside]}
     if number == 0:
         result["main"] = mirror.mainline_tip(tips, head)
