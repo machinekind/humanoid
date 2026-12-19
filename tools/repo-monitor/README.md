@@ -17,11 +17,13 @@ page is visible.
   repository. Search or filter them. Select a title to read the description,
   check reviews or follow a linked issue. The number opens the item on GitHub.
 - **Commit graph** shows all branches and loads more history as you scroll.
-  The default branch keeps the first column. Commits outside it have a hollow
-  vertex and faded text, and their branch labels are red. Choose a repository
-  and branch or compare the two sides of a diverged history. Select a commit
-  to see its revision, message and links to the branches and tags that point
-  to it on `origin`.
+  The first column follows the default branch. The second is reserved for
+  branches merged into it. Each line follows first parents straight down.
+  Nested branches start in the next free column to the right. Unmerged
+  commits start in the third column and have a hollow vertex and faded text.
+  Choose a repository and branch or compare the two sides of a diverged
+  history. Select a commit to see its revision, message and links to the
+  branches and tags that point to it on `origin`.
 
 Git reads public repositories over HTTPS without credentials and private
 ones over SSH with the machine's key. The GitHub API also answers for public
