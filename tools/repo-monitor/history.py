@@ -85,6 +85,16 @@ def page(mirror, selected, number, head, *, changes_from=None, merge_at=None):
         selected = merge_range(changes[0])
     commits = mirror.log(selected.tips, PAGE_SIZE + 1, skip=number * PAGE_SIZE)
     shown = commits[:PAGE_SIZE]
-    outside = mirror.unmerged([tip for tip in selected.tips if not tip.startswith("^")], head)
-    return {"commits": shown, "more": len(commits) > PAGE_SIZE,
-            "unmerged": [commit.sha for commit in shown if commit.sha in outside]}
+    tips = [tip for tip in selected.tips if not tip.startswith("^")]
+    outside = mirror.unmerged(tips, head)
+    result = {"commits": shown, "more": len(commits) > PAGE_SIZE,
+              "unmerged": [commit.sha for commit in shown if commit.sha in outside]}
+    if number == 0:
+        result["main"] = mirror.mainline_tip(tips, head)
+    if result["more"]:
+        # Unmerged work may fill several pages between a merge and its branch.
+        following = commits[PAGE_SIZE].sha
+        if following in outside and len(result["unmerged"]) < len(shown):
+            following = mirror.next_merged(selected.tips, (number + 1) * PAGE_SIZE, outside)
+        result["next"] = following
+    return result

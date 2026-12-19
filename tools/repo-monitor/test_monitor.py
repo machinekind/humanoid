@@ -203,6 +203,26 @@ class OriginHistory(unittest.TestCase):
             with self.assertRaises(ReadError):
                 page(self.cache, dep, range_id)
 
+    def test_graph_keeps_the_default_first_parent_line_in_filtered_histories(self):
+        git(self.dep, "switch", "-c", "feature")
+        feature = commit(self.dep, "merged work")
+        git(self.dep, "switch", "-c", "follow-up", "feature")
+        follow_up = commit(self.dep, "unmerged work")
+        git(self.dep, "switch", "integration")
+        git(self.dep, "merge", "--no-ff", "-m", "merge feature", "feature")
+        _, dep = self.collect()
+
+        with patch.object(history, "PAGE_SIZE", 1):
+            first = page(self.cache, dep, "branch:follow-up")
+            self.assertEqual(first["unmerged"], [follow_up])
+            self.assertEqual(first["main"], self.head)
+            self.assertEqual(first["next"], feature)
+            self.assertEqual(page(self.cache, dep, "branch:feature")["main"], self.head)
+            everything = page(self.cache, dep, "all")
+            self.assertEqual(everything["main"], dep.head)
+            self.assertTrue(page(self.cache, dep, "all", 1)["unmerged"])
+            self.assertEqual(everything["next"], feature)
+
     def test_current_pin_and_isolated_issues_failure(self):
         path = self.remote / "manifest.yaml"
         path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))

@@ -150,6 +150,25 @@ class Mirror:
         return set(self.run("rev-list", *tips, "^" + head,
                             error="Could not compare the history with the default branch.").split())
 
+    def next_merged(self, tips, skip, outside):
+        """Look past unmerged work in the same order as the paged log."""
+        rows = self.run("rev-list", "--topo-order", f"--skip={skip}", f"--max-count={len(outside) + 1}",
+                        *tips, error="Could not trace the merged branch across pages.")
+        return next((sha for sha in rows.splitlines() if sha not in outside), None)
+
+    def mainline_tip(self, tips, head):
+        """Find the newest first-parent commit of head reachable from the selected tips."""
+        if head in tips:
+            return head
+        # Walk the default branch until it enters the selected history.
+        # The last excluded commit's first parent is where the two meet.
+        rows = self.run("rev-list", "--first-parent", "--parents", head, "--not", *tips,
+                        error="Could not locate the default branch in this history.").splitlines()
+        if not rows:
+            return head
+        _, *parents = rows[-1].split()
+        return parents[0] if parents else None
+
     def count_changes(self, tips):
         """Count the commits on the first-parent line, where a merge is one change."""
         return int(self.run("rev-list", "--count", "--first-parent", *tips,
