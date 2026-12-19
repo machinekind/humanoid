@@ -1,5 +1,5 @@
 import {readHistory} from "./api.js";
-import {commitDetails, commitTitle, pullLink} from "./details.js";
+import {commitDetails, commitTitle, pullLink, renderCommitRefs} from "./details.js";
 import {badge, button, clickableRow, el, githubUrl, link, plural, route, timeElement} from "./dom.js";
 
 const statuses = {
@@ -63,6 +63,7 @@ async function previewMerge(repo, merge, version, position) {
       const title = commitTitle(repo, commit, () => {
         const detail = commitDetails(repo, commit);
         detail.querySelector(".detail-head").prepend(button("Back to merge", "text-link", () => {
+          renderCommitRefs(article, repo);
           detail.replaceWith(article);
           title.focus();
         }));

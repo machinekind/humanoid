@@ -37,6 +37,7 @@ class Refs:
     branch: str
     head: str
     branches: dict[str, str]
+    tags: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -132,6 +133,7 @@ class Repository:
     branch: str | None = None
     head: str | None = None
     branches: dict[str, str] = field(default_factory=dict)
+    tags: dict[str, str] = field(default_factory=dict)
     pin: str | None = None
     ahead: int = 0
     behind: int = 0

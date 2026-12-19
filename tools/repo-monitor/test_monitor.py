@@ -203,6 +203,29 @@ class OriginHistory(unittest.TestCase):
             with self.assertRaises(ReadError):
                 page(self.cache, dep, range_id)
 
+    def test_graph_keeps_the_default_first_parent_line_in_filtered_histories(self):
+        git(self.dep, "switch", "-c", "feature")
+        feature = commit(self.dep, "merged work")
+        git(self.dep, "switch", "-c", "follow-up", "feature")
+        follow_up = commit(self.dep, "unmerged work")
+        git(self.dep, "switch", "integration")
+        git(self.dep, "merge", "--no-ff", "-m", "merge feature", "feature")
+        _, dep = self.collect()
+
+        with patch.object(history, "PAGE_SIZE", 1):
+            first = page(self.cache, dep, "branch:follow-up")
+            self.assertEqual(first["unmerged"], [follow_up])
+            self.assertEqual(first["main"], self.head)
+            self.assertEqual(first["next"], feature)
+            self.assertEqual(first["main_parents"], [])
+            self.assertEqual(page(self.cache, dep, "branch:follow-up", 1)["main_parents"], [self.head])
+            self.assertEqual(page(self.cache, dep, "branch:feature")["main"], self.head)
+            everything = page(self.cache, dep, "all")
+            self.assertEqual(everything["main"], dep.head)
+            self.assertEqual(everything["main_parents"], [self.head])
+            self.assertTrue(page(self.cache, dep, "all", 1)["unmerged"])
+            self.assertEqual(everything["next"], feature)
+
     def test_current_pin_and_isolated_issues_failure(self):
         path = self.remote / "manifest.yaml"
         path.write_text(path.read_text().replace(self.pin[:8], self.head[:8]))
@@ -232,6 +255,24 @@ class OriginHistory(unittest.TestCase):
         self.assertEqual((updated.branch, updated.head), ("stable", self.head))
         self.assertIn("integration", updated.branches)
         self.assertNotIn("HEAD", updated.branches)
+
+    def test_branch_and_tag_targets_follow_origin_across_refreshes(self):
+        git(self.remote, "tag", "stable")
+        git(self.dep, "branch", "release/current")
+        git(self.dep, "tag", "release/current")
+        git(self.dep, "tag", "-a", "v1", "-m", "First release")
+        git(self.dep, "tag", "deployed", self.pin)
+        git(self.dep, "tag", "files", "HEAD^{tree}")
+        main, dep = self.collect()
+        self.assertEqual(main.tags, {"stable": self.manifest_commit})
+        self.assertEqual(dep.branches, {"integration": self.head, "release/current": self.head, "deployment": self.pin})
+        self.assertEqual(dep.tags, {"release/current": self.head, "v1": self.head, "deployed": self.pin})
+
+        git(self.dep, "tag", "-d", "deployed")
+        git(self.dep, "tag", "-f", "release/current", self.pin)
+        _, updated = self.collect()
+        self.assertEqual(updated.tags, {"release/current": self.pin, "v1": self.head})
+        self.assertEqual(updated.branches, dep.branches)
 
     def test_large_manifest_is_loaded_from_the_fetched_commit(self):
         (self.remote / "manifest.yaml").write_text("manifest: {projects: []}\n" + "# padding\n" * 150)

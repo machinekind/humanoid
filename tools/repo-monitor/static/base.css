@@ -171,7 +171,11 @@ dd time { color: inherit; white-space: normal; }
 .outgoing, .boundary { margin-top: var(--vertex-y); }
 .boundary { border-left-style: dashed; }
 .join { margin: var(--vertex-y) calc(var(--lane-width) / 2) 0; border-top: 1px solid currentColor; }
+.join.gap-left { margin-left: calc(var(--lane-gap) / 2); }
+.join.gap-right { margin-right: calc(var(--lane-gap) / 2); }
+.incoming.early, .stem { height: calc(var(--vertex-y) / 2); }
+.join.early, .stem { margin-top: calc(var(--vertex-y) / 2); }
 .vertex {
-  height: calc(2 * var(--vertex-y)); line-height: calc(2 * var(--vertex-y));
+  line-height: calc(2 * var(--vertex-y));
   text-align: center; font-weight: 500; -webkit-text-stroke: 1px;
 }

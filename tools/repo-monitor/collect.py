@@ -38,6 +38,7 @@ def inspect(cache, project, refs=None):
         mirror = Mirror(cache, project)
         refs = refs or mirror.fetch()
         repo.branch, repo.head, repo.branches = refs.branch, refs.head, refs.branches
+        repo.tags = refs.tags
     if not repo.head:
         return repo
     if project.revision:

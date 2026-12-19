@@ -13,6 +13,16 @@ export function plural(count, noun) {
   return count + " " + noun + (count === 1 ? "" : "s");
 }
 
+export function commaList(values, render) {
+  if (!values.length) return null;
+  const list = el("span");
+  for (const value of values) {
+    if (list.hasChildNodes()) list.append(", ");
+    list.append(render(value));
+  }
+  return list;
+}
+
 export function link(text, href, classes = "") {
   const anchor = el("a", classes, text);
   anchor.href = href;
@@ -100,6 +110,10 @@ export function historyRoute(repo, range) {
 
 export function githubUrl(repo, path = "") {
   return "https://github.com/" + repo.slug + path;
+}
+
+export function githubRefUrl(repo, path, name) {
+  return githubUrl(repo, path + name.split("/").map(encodeURIComponent).join("/"));
 }
 
 export function repositoryOptions(repos) {
