@@ -128,21 +128,3 @@ in Chinese, shows the chain of every limb.
 
 *Motors, viewed from the front. Line colors match the tape on Czesio's harnesses
 at the RBE_Board.*
-
-## Free interfaces
-
-The GH1.25 connectors draw from the 5 V budget described in [Power](#power).
-
-| Interface | Board | Use |
-| --- | --- | --- |
-| USB 3.0 Type-A ×4 | RDK X5 | `USB2CAN`, IMU, gamepad receiver, one free |
-| USB 2.0 Type-C | RDK X5 | Free, device mode by default, host with a jumper |
-| MIPI CSI, 4-lane ×2 | RDK X5 | Free |
-| Gigabit Ethernet with PoE | RDK X5 | Free |
-| Wi-Fi, Bluetooth | RDK X5 | Free |
-| 40-pin GPIO | RDK X5 | Free |
-| HDMI, MIPI DSI | RDK X5 | Free |
-| Audio jack, input and output | RDK X5 | Free |
-| CAN FD | RDK X5 | Free, named `can4` by the udev rules |
-| XT30 48 V | RBE_Board | Free, behind the emergency stop |
-| GH1.25 5 V ×2 | RBE_Board | Free, intended for fans |

@@ -7,7 +7,7 @@ robot software.
 
 | I want to… | Start here |
 | --- | --- |
-| Look up the power paths, the motor buses and the free interfaces | [Electronics](electronics.md) |
+| Look up the power paths, the communication and the motor buses | [Electronics](electronics.md) |
 | Install the operating system and the robot software | [Operating system](operating-system.md) |
 | Start and drive the robot, or see which policies it can run | [Software](software.md) |
 | Understand how the policy and the motors move the joints | [Control](control.md) |
