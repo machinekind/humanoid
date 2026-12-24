@@ -1,9 +1,9 @@
 # Czesio documentation
 
 Czesio is controlled by a neural-network policy trained in simulation. The
-policy runs on an RDK X5, which drives 23 Damiao motors over four CAN buses. To
-bring up a robot, install the operating system first, then start the robot
-software.
+policy runs on a Raspberry Pi 5, which drives 23 Damiao motors over four CAN
+buses. To bring up a robot, install the operating system first, then start the
+robot software.
 
 | I want to… | Start here |
 | --- | --- |

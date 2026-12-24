@@ -1,13 +1,15 @@
 # Electronics
 
-Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0 with an
-[RDK X5](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5)
-as the main computer. At the centre of the system is the
+Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0, except for the
+on-board computer. The robot came with an RDK X5, which was damaged and
+[replaced with a Raspberry Pi 5](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
+
+At the centre of the system is the
 [RBE_Board V2.0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb),
 which combines three functions on one PCB: 48 V power distribution, a 48 V to
-5 V converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5
-and all 23 Damiao motors connect to this board. The RDK X5 also reads an IMU
-and a gamepad receiver over USB.
+5 V converter and a four-channel USB-to-CAN adapter. The battery, the
+on-board computer and all 23 Damiao motors connect to this board. The on-board
+computer also reads an IMU over USB and a gamepad over Bluetooth.
 
 ![RBE_Board V2.0 top view](https://raw.githubusercontent.com/Roboparty/roboto_origin/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb/00_Docs/Images/RBE_Board_v2.0_interface_top.PNG)
 
