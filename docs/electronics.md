@@ -46,12 +46,21 @@ power at all. Damiao
 against hot-plugging the motors above 36 V.
 Press the emergency stop before connecting a motor harness.
 
-The 5 V path branches off before the emergency stop, so the RDK X5 keeps
-running when the motors are off. On this path, the 48 V to 5 V converter
-delivers up to 8 A. Of that, the RDK X5 needs 5 A, which leaves about 3 A for
-other devices. On the backplate, the power switch turns only the RDK X5 on and
-off. Two GH1.25 connectors for fans sit before the switch and are unused. A
+The 5 V path branches off before the emergency stop, so the on-board computer
+keeps running when the motors are off. On this path, the 48 V to 5 V converter
+is rated for up to 8 A, and the Raspberry Pi 5 needs a supply of 5 A. On the
+backplate, the power switch turns only this supply of the on-board computer on
+and off. Two GH1.25 connectors for fans sit before the switch and are unused. A
 voltmeter, connected before the emergency stop, shows the battery voltage.
+
+> [!WARNING]
+> For now, power the Raspberry Pi 5 from a USB-C Power Delivery mains supply
+> instead of the board. On the board's supply it reports undervoltage. Its 5 V
+> input [read about 4.7 V](reports/2026-12-14-rpi-service/README.md#comparing-robot-and-external-power),
+> and it
+> [shut down](reports/2026-12-14-rpi-policy-runs/README.md#powering-the-pi)
+> while the container with the robot software was starting. The power switch
+> does not turn the mains supply off.
 
 No switch disconnects the pack. To cut all power, unplug the XT60. The board
 has no fuse. Overcurrent protection relies only on the pack's BMS, and its
