@@ -70,28 +70,33 @@ limits are not documented.
 
 ## Communication
 
-The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
-USB.
+The on-board computer talks to the motors over CAN, reads the IMU over USB and
+the gamepad over Bluetooth.
 
-A USB cable connects the RDK X5 to the `USB2CAN` connector of the
+A USB cable connects the on-board computer to the `USB2CAN` connector of the
 board. On the board, a USB hub feeds four USB-to-CAN adapters, `CAN0` to
 `CAN3`. Each channel leaves the board in an XT30 (2+2) connector together with
 the motor supply.
 
-The udev rules in
-[`99-auto-up-devs-sunrise.rules`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules)
-of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
-bring the channels up as classic CAN at 1 Mbit/s. They match only the RDK X5
-port with the USB path `1-1.2`. In any other port, the channels stay down.
-They also rename the CAN FD interface of the RDK X5 to `can4`.
+The robot software finds each limb by the name of its adapter, `can0` to
+`can3`. Linux gives these names in the order in which it detects the adapters,
+so they depend on the on-board computer. It can detect the adapters in another
+order, miss one of them, or give one of the names to a CAN interface of its
+own. The commands for a limb then go out on the wrong bus, where no motor has
+their [ID](#motors).
 
-The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
-HiPNUC HI14M0-USB, is set to 921600 baud and 500 Hz. Its rate must stay
-above 200 Hz. In
+On the Raspberry Pi 5, the names
+[follow the order of the hub ports](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
+A udev rule brings the channels up as classic CAN at 1 Mbit/s, but does not tie
+the names to the ports. After reconnecting the board or replacing the computer,
+check that the motors of each limb answer on the right bus.
+
+The IMU, a HiPNUC HI14M0-USB, plugs into a USB port of the on-board computer.
+It is set to 921600 baud and 500 Hz. Its rate must stay above 200 Hz. In
 [`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml),
-the baud rate must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`.
-They match any CP210x USB-to-UART bridge, the chip the IMU uses. A second
-CP210x device conflicts with the IMU.
+the baud rate must match the IMU. The robot software opens the IMU as
+`/dev/ttyUSB0`, the name of the first USB serial device that Linux finds. A
+second such device can take this name from the IMU.
 
 ![Communication](images/electronics-communication.svg)
 
