@@ -6,6 +6,25 @@ is the original on-board computer of ROBOTO_ORIGIN V2.0. It runs
 RoboParty's Ubuntu 22.04 image: the D-Robotics image plus a real-time kernel
 and ROS 2 Humble. The [robot software](software.md) needs both.
 
+## Power
+
+On the 5 V path of the [RBE_Board](electronics.md#power), the 48 V to 5 V
+converter delivers up to 8 A. Of that, the RDK X5 needs 5 A, which leaves about
+3 A for other devices.
+
+## Communication
+
+The udev rules in
+[`99-auto-up-devs-sunrise.rules`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules)
+of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
+bring the channels up as classic CAN at 1 Mbit/s. They match only the RDK X5
+port with the USB path `1-1.2`. In any other port, the channels stay down.
+They also rename the CAN FD interface of the RDK X5 to `can4`.
+
+The IMU plugs into a USB port of the RDK X5. The udev rules name the IMU
+`/dev/ttyUSB0`. They match any CP210x USB-to-UART bridge, the chip the IMU
+uses. A second CP210x device conflicts with the IMU.
+
 ## Get the image
 
 In `manifest.yaml`, the `revision` field of `roboto_origin` is the commit that
@@ -118,7 +137,7 @@ Raspberry Pi 5, an Orange Pi 5 Plus or a Linux laptop can replace the RDK X5.
 Its setup script installs Docker, the CAN drivers and the real-time limits on
 the host. Walking still needs a real-time kernel on the host. The udev rules
 that name the CAN buses must be adapted to the USB ports of the host, as
-described in [Communication](electronics.md#communication). The container
+described in [Communication](#communication). The container
 builds `roboparty_deploy` from its own repository at `DEPLOY_REF` in `.env`,
 which defaults to the latest revision. The project is unofficial and has not
 yet been tested on the robot.
