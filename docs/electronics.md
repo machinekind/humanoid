@@ -1,13 +1,15 @@
 # Electronics
 
-Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0 with an
-[RDK X5](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5)
-as the main computer. At the centre of the system is the
+Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0, except for the
+on-board computer. The robot came with an RDK X5, which was damaged and
+[replaced with a Raspberry Pi 5](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
+
+At the centre of the system is the
 [RBE_Board V2.0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb),
 which combines three functions on one PCB: 48 V power distribution, a 48 V to
-5 V converter and a four-channel USB-to-CAN adapter. The battery, the RDK X5
-and all 23 Damiao motors connect to this board. The RDK X5 also reads an IMU
-and a gamepad receiver over USB.
+5 V converter and a four-channel USB-to-CAN adapter. The battery, the
+on-board computer and all 23 Damiao motors connect to this board. The on-board
+computer also reads an IMU over USB and a gamepad over Bluetooth.
 
 ![RBE_Board V2.0 top view](https://raw.githubusercontent.com/Roboparty/roboto_origin/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb/00_Docs/Images/RBE_Board_v2.0_interface_top.PNG)
 
@@ -44,12 +46,21 @@ power at all. Damiao
 against hot-plugging the motors above 36 V.
 Press the emergency stop before connecting a motor harness.
 
-The 5 V path branches off before the emergency stop, so the RDK X5 keeps
-running when the motors are off. On this path, the 48 V to 5 V converter
-delivers up to 8 A. Of that, the RDK X5 needs 5 A, which leaves about 3 A for
-other devices. On the backplate, the power switch turns only the RDK X5 on and
-off. Two GH1.25 connectors for fans sit before the switch and are unused. A
+The 5 V path branches off before the emergency stop, so the on-board computer
+keeps running when the motors are off. On this path, the 48 V to 5 V converter
+is rated for up to 8 A, and the Raspberry Pi 5 needs a supply of 5 A. On the
+backplate, the power switch turns only this supply of the on-board computer on
+and off. Two GH1.25 connectors for fans sit before the switch and are unused. A
 voltmeter, connected before the emergency stop, shows the battery voltage.
+
+> [!WARNING]
+> For now, power the Raspberry Pi 5 from a USB-C Power Delivery mains supply
+> instead of the board. On the board's supply it reports undervoltage. Its 5 V
+> input [read about 4.7 V](reports/2026-12-14-rpi-service/README.md#comparing-robot-and-external-power),
+> and it
+> [shut down](reports/2026-12-14-rpi-policy-runs/README.md#powering-the-pi)
+> while the container with the robot software was starting. The power switch
+> does not turn the mains supply off.
 
 No switch disconnects the pack. To cut all power, unplug the XT60. The board
 has no fuse. Overcurrent protection relies only on the pack's BMS, and its
@@ -59,28 +70,33 @@ limits are not documented.
 
 ## Communication
 
-The RDK X5 talks to the motors over CAN and reads the IMU and the gamepad over
-USB.
+The on-board computer talks to the motors over CAN, reads the IMU over USB and
+the gamepad over Bluetooth.
 
-A USB cable connects the RDK X5 to the `USB2CAN` connector of the
+A USB cable connects the on-board computer to the `USB2CAN` connector of the
 board. On the board, a USB hub feeds four USB-to-CAN adapters, `CAN0` to
 `CAN3`. Each channel leaves the board in an XT30 (2+2) connector together with
 the motor supply.
 
-The udev rules in
-[`99-auto-up-devs-sunrise.rules`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/assets/99-auto-up-devs-sunrise.rules)
-of `roboparty_deploy` name the adapters `can0` to `can3` by hub port. They
-bring the channels up as classic CAN at 1 Mbit/s. They match only the RDK X5
-port with the USB path `1-1.2`. In any other port, the channels stay down.
-They also rename the CAN FD interface of the RDK X5 to `can4`.
+The robot software finds each limb by the name of its adapter, `can0` to
+`can3`. Linux gives these names in the order in which it detects the adapters,
+so they depend on the on-board computer. It can detect the adapters in another
+order, miss one of them, or give one of the names to a CAN interface of its
+own. The commands for a limb then go out on the wrong bus, where no motor has
+their [ID](#motors).
 
-The IMU and the gamepad receiver plug into USB ports of the RDK X5. The IMU, a
-HiPNUC HI14M0-USB, is set to 921600 baud and 500 Hz. Its rate must stay
-above 200 Hz. In
+On the Raspberry Pi 5, the names
+[follow the order of the hub ports](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
+A udev rule brings the channels up as classic CAN at 1 Mbit/s, but does not tie
+the names to the ports. After reconnecting the board or replacing the computer,
+check that the motors of each limb answer on the right bus.
+
+The IMU, a HiPNUC HI14M0-USB, plugs into a USB port of the on-board computer.
+It is set to 921600 baud and 500 Hz. Its rate must stay above 200 Hz. In
 [`robot.yaml`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/src/inference/robots/rpo/robot.yaml),
-the baud rate must match the IMU. The udev rules name the IMU `/dev/ttyUSB0`.
-They match any CP210x USB-to-UART bridge, the chip the IMU uses. A second
-CP210x device conflicts with the IMU.
+the baud rate must match the IMU. The robot software opens the IMU as
+`/dev/ttyUSB0`, the name of the first USB serial device that Linux finds. A
+second such device can take this name from the IMU.
 
 ![Communication](images/electronics-communication.svg)
 
@@ -112,21 +128,3 @@ in Chinese, shows the chain of every limb.
 
 *Motors, viewed from the front. Line colors match the tape on Czesio's harnesses
 at the RBE_Board.*
-
-## Free interfaces
-
-The GH1.25 connectors draw from the 5 V budget described in [Power](#power).
-
-| Interface | Board | Use |
-| --- | --- | --- |
-| USB 3.0 Type-A ×4 | RDK X5 | `USB2CAN`, IMU, gamepad receiver, one free |
-| USB 2.0 Type-C | RDK X5 | Free, device mode by default, host with a jumper |
-| MIPI CSI, 4-lane ×2 | RDK X5 | Free |
-| Gigabit Ethernet with PoE | RDK X5 | Free |
-| Wi-Fi, Bluetooth | RDK X5 | Free |
-| 40-pin GPIO | RDK X5 | Free |
-| HDMI, MIPI DSI | RDK X5 | Free |
-| Audio jack, input and output | RDK X5 | Free |
-| CAN FD | RDK X5 | Free, named `can4` by the udev rules |
-| XT30 48 V | RBE_Board | Free, behind the emergency stop |
-| GH1.25 5 V ×2 | RBE_Board | Free, intended for fans |
