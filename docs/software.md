@@ -5,8 +5,9 @@ The robot software is
 from `roboto_origin`. One process, `inference_node`, runs
 the [control](control.md) of the robot. Its policy is trained with
 [`roboparty_train`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md).
-`roboparty_deploy` needs a real-time kernel and ROS 2 Humble, which the
-[operating system](rdk-x5.md) provides.
+It runs with ROS 2 Humble, in a container on the
+[Raspberry Pi 5](operating-system.md) and directly on the original
+[RDK X5](rdk-x5.md).
 
 ## Components
 
@@ -49,14 +50,26 @@ elevation map, so it can use the first five.
 
 ## Start and drive the robot
 
-On the RDK X5, start the robot software with a configuration name from
-[Policies](#policies):
+Start the robot software with a configuration name from [Policies](#policies).
+On the Raspberry Pi 5, [check the hardware](operating-system.md#check-the-hardware)
+first and then start the container:
+
+```bash
+cd ~/roboto-origin-runtime
+make start POLICY=default
+```
+
+The terminal then stays in a shell of the container, in which the `screen`
+commands below work. Leaving this shell stops the robot software, and the robot
+falls if its motors are on.
+
+On the RDK X5, run the start script directly:
 
 ```bash
 ~/roboparty_deploy/tools/start_robot.sh --policy default
 ```
 
-The
+Both ways run the same
 [script](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_deploy/tools/start_robot.sh)
 builds `roboparty_deploy` with colcon. It then starts `inference_node` and the
 gamepad node, `joy_node`, each in its own `screen` session in the background.
@@ -89,6 +102,8 @@ To stop the robot software, end both sessions:
 screen -S inference_session -X quit
 screen -S joy_session -X quit
 ```
+
+On the Raspberry Pi 5, then leave the container with `exit`.
 
 ## Safety
 
