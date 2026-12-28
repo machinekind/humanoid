@@ -8,7 +8,7 @@ robot software.
 | I want to… | Start here |
 | --- | --- |
 | Look up the power paths, the communication and the motor buses | [Electronics](electronics.md) |
-| Install the operating system and the robot software | [Operating system](operating-system.md) |
+| Install the operating system and the robot software | [RDK X5](rdk-x5.md) |
 | Start and drive the robot, or see which policies it can run | [Software](software.md) |
 | Understand how the policy and the motors move the joints | [Control](control.md) |
 | Learn what a motor does with a command and what it reports | [Motors](motors.md) |

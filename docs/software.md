@@ -6,7 +6,7 @@ from `roboto_origin`. One process, `inference_node`, runs
 the [control](control.md) of the robot. Its policy is trained with
 [`roboparty_train`](https://github.com/Roboparty/roboto_origin/blob/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/roboparty_train/README.md).
 `roboparty_deploy` needs a real-time kernel and ROS 2 Humble, which the
-[operating system](operating-system.md) provides.
+[operating system](rdk-x5.md) provides.
 
 ## Components
 
