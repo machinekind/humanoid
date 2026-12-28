@@ -1,8 +1,8 @@
 # Electronics
 
 Czesio uses the stock electronics of ROBOTO_ORIGIN V2.0, except for the
-on-board computer. The robot came with an RDK X5, which was damaged and
-[replaced with a Raspberry Pi 5](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
+on-board computer. The robot came with an [RDK X5](rdk-x5.md), which was
+damaged and [replaced with a Raspberry Pi 5](reports/2026-12-10-rpi-replaces-rdk-x5/README.md).
 
 At the centre of the system is the
 [RBE_Board V2.0](https://github.com/Roboparty/roboto_origin/tree/d94afba45ef029c5f77a268751ee638cc64c84d0/modules/rpo_hardware/V2.0/roboto_origin_pcb),

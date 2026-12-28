@@ -1,6 +1,8 @@
-# Operating system
+# RDK X5
 
-The RDK X5 is the robot's [main computer](electronics.md). It runs
+The
+[RDK X5](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5)
+is the original on-board computer of ROBOTO_ORIGIN V2.0. It runs
 RoboParty's Ubuntu 22.04 image: the D-Robotics image plus a real-time kernel
 and ROS 2 Humble. The [robot software](software.md) needs both.
 
