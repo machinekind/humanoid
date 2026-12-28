@@ -4,7 +4,7 @@ The
 [RDK X5](https://d-robotics.github.io/rdk_doc/en/Quick_start/hardware_introduction/rdk_x5)
 is the original on-board computer of ROBOTO_ORIGIN V2.0. It runs
 RoboParty's Ubuntu 22.04 image: the D-Robotics image plus a real-time kernel
-and ROS 2 Humble. The [robot software](software.md) needs both.
+and ROS 2 Humble. The [robot software](software.md) needs ROS 2 Humble.
 
 ## Power
 
@@ -135,9 +135,11 @@ Once installed, the robot software starts as described in
 runs `roboparty_deploy` with ROS 2 Humble in a Docker container. With it, a
 Raspberry Pi 5, an Orange Pi 5 Plus or a Linux laptop can replace the RDK X5.
 Its setup script installs Docker, the CAN drivers and the real-time limits on
-the host. Walking still needs a real-time kernel on the host. The udev rules
+the host. Czesio now has a Raspberry Pi 5, set up as described in
+[Operating system](operating-system.md), and
+[walks on its stock kernel](reports/2026-12-14-rpi-policy-runs/README.md).
+The udev rules
 that name the CAN buses must be adapted to the USB ports of the host, as
 described in [Communication](#communication). The container
 builds `roboparty_deploy` from its own repository at `DEPLOY_REF` in `.env`,
-which defaults to the latest revision. The project is unofficial and has not
-yet been tested on the robot.
+which defaults to the latest revision. The project is unofficial.
